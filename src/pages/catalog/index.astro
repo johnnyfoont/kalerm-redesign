@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import CTA from '../../components/CTA.astro';
+import { products } from '../../data/site';
+
+const filters = [
+  { id: 'all', label: 'Все модели' },
+  { id: 'office', label: 'Офисы' },
+  { id: 'horeca', label: 'Кафе и рестораны' },
+  { id: 'hotel', label: 'Отели' },
+  { id: 'retail', label: 'Ритейл и АЗС' },
+];
+
+const segmentMap: Record<string, string[]> = {
+  office: ['Офисы', 'Небольшие офисы'],
+  horeca: ['Кафе', 'Рестораны', 'Кофейни'],
+  hotel: ['Отели', 'Гостиницы'],
+  retail: ['Ритейл'],
+};
+---
+
+<BaseLayout
+  title="Каталог профессиональных кофемашин Kalerm"
+  description="Каталог профессиональных автоматических кофемашин Kalerm: P700, X580, E30 и O203. Сравните нагрузку, экран, бункеры и подключение воды. Подбор и расчёт под ваш бизнес."
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span>Каталог</span>
+      </nav>
+      <div class="page-hero__grid" style="margin-top: 28px;">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Каталог · 4 модели</span>
+          <h1 class="page-hero__title">Профессиональные кофемашины Kalerm</h1>
+          <p class="page-hero__text">
+            Автоматические машины для офисов, кафе, отелей и ритейла. Подберём модель
+            под нагрузку, формат точки и меню — от компактной E30 до P700 на 200 чашек в сутки.
+          </p>
+        </div>
+        <div class="page-hero__aside">
+          <p>
+            Цена зависит от комплектации, условий поставки или аренды. Оставьте заявку —
+            подготовим расчёт под вашу задачу.
+          </p>
+          <a class="btn btn--primary" href="#lead" style="margin-top: 20px;">
+            Получить расчёт <Icon name="arrow-up-right" size={16} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 48px;">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="Фильтр по сегменту">
+        {filters.map((f, i) => (
+          <button class="filter" type="button" data-filter={f.id} class:list={{ 'is-active': i === 0 }}>
+            {f.label}
+          </button>
+        ))}
+        <span style="margin-left: auto; font-size: 12px; color: var(--muted);">
+          Нажмите на модель, чтобы открыть характеристики
+        </span>
+      </div>
+
+      <div class="catalog-grid" id="catalog-grid">
+        {products.map((product) => (
+          <article class="catalog-item" data-segments={Object.entries(segmentMap)
+            .filter(([, values]) => values.some((v) => product.segments.includes(v)))
+            .map(([key]) => key)
+            .join(' ')}>
+            <a class="catalog-item__media" href={`/catalog/${product.slug}`} aria-label={`Kalerm ${product.model}`}>
+              <img src={product.image} alt={product.imageAlt} width="700" height="700" loading="lazy" />
+            </a>
+            <div class="catalog-item__body">
+              <span class="catalog-item__tag">{product.tagline}</span>
+              <a href={`/catalog/${product.slug}`}>
+                <h2 class="catalog-item__model">Kalerm {product.model}</h2>
+              </a>
+              <p class="catalog-item__segment">{product.segmentShort}</p>
+              <ul class="catalog-item__specs">
+                {product.highlights.map((item) => <li>{item}</li>)}
+              </ul>
+              <div class="catalog-item__foot">
+                <span class="catalog-item__price">{product.price}</span>
+                <a class="link-arrow" href={`/catalog/${product.slug}`}>
+                  Характеристики <Icon name="arrow-up-right" size={14} />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p class="filter-empty" id="filter-empty" hidden>
+        Для этого сегмента пока нет модели в каталоге — напишите нам, подберём подходящий вариант.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--soft" style="padding-top: 72px;">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Сравнение</span>
+          <h2 class="h2" style="margin-top: 16px;">Технические характеристики</h2>
+        </div>
+        <p class="section__aside">
+          Ключевые параметры линейки. Полные таблицы — на странице каждой модели.
+        </p>
+      </div>
+
+      <div class="compare">
+        <div class="compare__scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Параметр</th>
+                {products.map((p) => <th>Kalerm {p.model}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Нагрузка</th>
+                {products.map((p) => <td>{p.specs[0].value}</td>)}
+              </tr>
+              <tr>
+                <th>Экран</th>
+                {products.map((p) => <td>{p.keySpecs.find((s) => s.label.includes('экран'))?.value}</td>)}
+              </tr>
+              <tr>
+                <th>Порошковые бункеры</th>
+                {products.map((p) => <td>{p.specs[1].value}</td>)}
+              </tr>
+              <tr>
+                <th>Живое молоко</th>
+                {products.map((p) => <td>{p.specs.find((s) => s.label === 'Живое молоко')?.value}</td>)}
+              </tr>
+              <tr>
+                <th>Давление</th>
+                {products.map((p) => <td>{p.specs.find((s) => s.label === 'Давление')?.value}</td>)}
+              </tr>
+              <tr>
+                <th>Размер и вес</th>
+                {products.map((p) => <td>{p.specs.find((s) => s.label === 'Размер и вес')?.value}</td>)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="lead">
+    <CTA
+      source="catalog-cta"
+      eyebrow="Подбор модели"
+      title="Не знаете, какая модель подойдёт?"
+      text="Расскажите про формат точки и примерное число чашек в день — предложим модель и рассчитаем стоимость."
+    />
+  </div>
+</BaseLayout>

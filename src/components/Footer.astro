@@ -1,0 +1,62 @@
+---
+import { products, site } from '../data/site';
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a class="footer__logo" href="/" aria-label="Kalerm — на главную">
+          <img src="/images/logo.svg" alt="Kalerm" width="128" height="37" loading="lazy" />
+        </a>
+        <p class="footer__text">
+          Профессиональные кофемашины Kalerm для бизнеса. Подбор, поставка, установка,
+          настройка и сервис по России.
+        </p>
+        <a class="footer__mail" href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+
+      <div>
+        <div class="footer__col-title">Каталог</div>
+        <div class="footer__links">
+          {products.map((p) => <a href={`/catalog/${p.slug}`}>Kalerm {p.model}</a>)}
+          <a href="/catalog">Все модели</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer__col-title">Компания</div>
+        <div class="footer__links">
+          <a href="/solutions">Решения</a>
+          <a href="/service">Сервис</a>
+          <a href="/rental">Аренда</a>
+          <a href="/faq">Вопросы и ответы</a>
+          <a href="/contacts">Контакты</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer__col-title">Документы</div>
+        <div class="footer__links">
+          <a href="/privacy">Политика обработки ПД</a>
+          <a href="/consent">Согласие на обработку ПД</a>
+          <a href="/cookies">Политика Cookies</a>
+          <a href="/user-agreement">Пользовательское соглашение</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <div>
+        © {new Date().getFullYear()} Kalerm Russia. {site.legalName}, ОГРН {site.ogrn}.
+        <br />
+        {site.addressShort}
+      </div>
+      <div class="footer__legal">
+        <a href="/privacy">Конфиденциальность</a>
+        <a href="/cookies">Cookies</a>
+        <a href="/user-agreement">Соглашение</a>
+      </div>
+    </div>
+  </div>
+</footer>

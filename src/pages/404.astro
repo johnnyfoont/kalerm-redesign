@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout
+  title="Страница не найдена"
+  description="Страница не найдена. Перейдите в каталог профессиональных кофемашин Kalerm или на главную."
+  noindex
+>
+  <section class="section" style="min-height: 62vh; display: grid; align-items: center;">
+    <div class="container" style="text-align: center; max-width: 720px;">
+      <span class="eyebrow"><span class="eyebrow__dot"></span>Ошибка 404</span>
+      <h1 class="display" style="margin-top: 18px;">Страница<br />не найдена</h1>
+      <p class="lead" style="margin-top: 20px;">
+        Возможно, ссылка устарела или в адресе опечатка. Вернитесь на главную
+        или посмотрите каталог моделей.
+      </p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px;">
+        <a class="btn btn--primary btn--lg" href="/">На главную <Icon name="arrow-up-right" size={16} /></a>
+        <a class="btn btn--ghost btn--lg" href="/catalog">Смотреть каталог</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

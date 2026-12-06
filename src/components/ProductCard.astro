@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+import type { Product } from '../data/site';
+
+interface Props {
+  product: Product;
+  index?: number;
+}
+
+const { product, index = 0 } = Astro.props;
+---
+
+<article class="product-card reveal" style={`--reveal-delay:${index * 70}ms`}>
+  <a class="product-card__media" href={`/catalog/${product.slug}`} aria-label={`Kalerm ${product.model}`}>
+    <span class="product-card__tag">{product.tagline}</span>
+    <img src={product.image} alt={product.imageAlt} width="640" height="640" loading="lazy" />
+  </a>
+  <div class="product-card__body">
+    <a href={`/catalog/${product.slug}`}>
+      <h3 class="product-card__model">Kalerm {product.model}</h3>
+    </a>
+    <p class="product-card__segment">{product.segmentShort}</p>
+    <ul class="product-card__specs">
+      {product.highlights.map((item) => <li>{item}</li>)}
+    </ul>
+    <div class="product-card__foot">
+      <span class="product-card__price">{product.price}</span>
+      <a class="product-card__btn" href={`/catalog/${product.slug}`}>
+        Подробнее <Icon name="arrow-up-right" size={12} />
+      </a>
+    </div>
+  </div>
+</article>

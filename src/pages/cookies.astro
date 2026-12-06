@@ -1,0 +1,11 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import html from '../content/legal/cookies.html?raw';
+---
+
+<LegalLayout
+  title="Соглашение об использовании Cookies"
+  description="Информация о том, какие cookies использует сайт kalerm.ru, зачем они нужны и как отказаться от их обработки."
+  active="cookies"
+  html={html}
+/>

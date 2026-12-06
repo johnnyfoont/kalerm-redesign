@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import CTA from '../components/CTA.astro';
+import { faq } from '../data/site';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="Вопросы и ответы о кофемашинах Kalerm"
+  description="Ответы на частые вопросы о подборе, подключении, установке и сервисе профессиональных кофемашин Kalerm."
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span>Вопросы и ответы</span>
+      </nav>
+      <div class="page-hero__grid" style="margin-top: 28px;">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>FAQ</span>
+          <h1 class="page-hero__title">Вопросы<br />о кофемашинах Kalerm</h1>
+          <p class="page-hero__text">
+            Собрали то, что чаще всего спрашивают перед покупкой или арендой:
+            о нагрузке, подключении воды, установке и сервисе.
+          </p>
+        </div>
+        <div class="page-hero__aside">
+          <p>Не нашли ответ? Напишите нам — подскажем по вашей задаче.</p>
+          <a class="btn btn--primary" href="#lead" style="margin-top: 20px;">
+            Задать вопрос <Icon name="arrow-up-right" size={16} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="faq" style="max-width: 1000px;">
+        {faq.map((item, i) => (
+          <div class="faq__item" class:list={{ 'is-open': i === 0 }}>
+            <button class="faq__q" type="button" aria-expanded={i === 0 ? 'true' : 'false'}>
+              {item.q}
+              <span class="faq__icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq__a" style={i === 0 ? 'height:auto' : undefined}>
+              <div class="faq__a-inner">{item.a}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="form-card" style="margin-top: 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
+        <div>
+          <h2 class="form-card__title">Не нашли свой вопрос?</h2>
+          <p class="form-card__sub">Напишите на info@kalerm.ru или оставьте заявку — ответим и подскажем.</p>
+        </div>
+        <a class="btn btn--primary" href="#lead">Написать нам <Icon name="arrow-up-right" size={16} /></a>
+      </div>
+    </div>
+  </section>
+
+  <div id="lead">
+    <CTA
+      source="faq-cta"
+      eyebrow="Остались вопросы"
+      title="Обсудим вашу задачу"
+      text="Подберём модель, расскажем о подключении и сервисе, подготовим расчёт."
+    />
+  </div>
+</BaseLayout>

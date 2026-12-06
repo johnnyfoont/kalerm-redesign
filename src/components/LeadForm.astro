@@ -1,0 +1,100 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  source: string;
+  title?: string;
+  subtitle?: string;
+  button?: string;
+  commentPlaceholder?: string;
+}
+
+const {
+  source,
+  title = 'Получить предложение',
+  subtitle = 'Оставьте контакты — подготовим расчёт под вашу задачу.',
+  button = 'Отправить заявку',
+  commentPlaceholder = 'Город, формат бизнеса и примерное число чашек в день',
+} = Astro.props;
+
+const uid = `lf-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class="form-card">
+  <div class="form-card__title">{title}</div>
+  <p class="form-card__sub">{subtitle}</p>
+
+  <form class="form js-lead-form" data-source={source} novalidate>
+    <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+      <label for={`${uid}-website`}>Website</label>
+      <input id={`${uid}-website`} type="text" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+    <div class="form__row">
+      <div class="field">
+        <label for={`${uid}-name`}>Имя</label>
+        <input
+          id={`${uid}-name`}
+          type="text"
+          name="name"
+          placeholder="Как к вам обращаться"
+          autocomplete="name"
+          required
+        />
+      </div>
+      <div class="field">
+        <label for={`${uid}-phone`}>Телефон</label>
+        <input
+          id={`${uid}-phone`}
+          type="tel"
+          name="phone"
+          placeholder="+7 (___) ___-__-__"
+          autocomplete="tel"
+          inputmode="tel"
+          required
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for={`${uid}-email`}>Email <span style="color: var(--muted-2)">— необязательно</span></label>
+      <input
+        id={`${uid}-email`}
+        type="email"
+        name="email"
+        placeholder="name@company.ru"
+        autocomplete="email"
+      />
+    </div>
+
+    <div class="field">
+      <label for={`${uid}-comment`}>Задача</label>
+      <textarea id={`${uid}-comment`} name="comment" placeholder={commentPlaceholder}></textarea>
+    </div>
+
+    <label class="checkbox">
+      <input type="checkbox" name="consent" required />
+      <span>
+        Согласен на обработку персональных данных в соответствии с
+        <a href="/privacy" target="_blank" rel="noopener">политикой</a> и
+        <a href="/consent" target="_blank" rel="noopener">согласием</a>.
+      </span>
+    </label>
+
+    <button class="btn btn--primary btn--block" type="submit">
+      {button}
+      <Icon name="arrow-up-right" size={16} />
+    </button>
+
+    <p class="form__note">
+      Нажимая кнопку, вы соглашаетесь с условиями обработки данных. Никакого спама.
+    </p>
+
+    <div class="form__status" role="status" aria-live="polite"></div>
+
+    <div class="form__success">
+      <div class="form__success-icon"><Icon name="check" size={28} /></div>
+      <h3>Заявка отправлена</h3>
+      <p>Спасибо! Мы свяжемся с вами и подготовим расчёт под вашу задачу.</p>
+    </div>
+  </form>
+</div>

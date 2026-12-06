@@ -1,0 +1,161 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  ogType?: string;
+  noindex?: boolean;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  ogImage = '/images/og.jpg',
+  ogType = 'website',
+  noindex = false,
+  schema,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).toString();
+const fullTitle = title.includes('Kalerm') ? title : `${title} — Kalerm Russia`;
+const ogImageUrl = new URL(ogImage, Astro.site ?? site.url).toString();
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Kalerm Russia',
+  legalName: site.legalName,
+  url: Astro.site?.toString() ?? site.url,
+  logo: new URL('/images/logo.svg', Astro.site ?? site.url).toString(),
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Москва',
+    streetAddress: '2-я Мелитопольская улица, 21',
+    addressCountry: 'RU',
+  },
+  brand: { '@type': 'Brand', name: 'Kalerm' },
+};
+
+const schemaBlocks = [orgSchema, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Kalerm Russia" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <link rel="preload" href="/images/logo.svg" as="image" type="image/svg+xml" />
+
+    {schemaBlocks.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <div class="cookie" id="cookie-banner" role="dialog" aria-label="Использование cookies">
+      <p class="cookie__text">
+        Мы используем cookies, чтобы сайт работал корректно и мы понимали, какие разделы
+        полезны. Подробнее — в <a href="/cookies">политике Cookies</a>.
+      </p>
+      <div class="cookie__actions">
+        <button class="cookie__btn cookie__btn--primary" type="button" data-cookie-accept>
+          Принять
+        </button>
+        <button class="cookie__btn cookie__btn--ghost" type="button" data-cookie-decline>
+          Только необходимые
+        </button>
+      </div>
+    </div>
+
+    <script src="../scripts/main.js"></script>
+
+    <!-- Yandex.Metrika counter -->
+    <script is:inline>
+      (function (m, e, t, r, i, k, a) {
+        m[i] =
+          m[i] ||
+          function () {
+            (m[i].a = m[i].a || []).push(arguments);
+          };
+        m[i].l = 1 * new Date();
+        for (var j = 0; j < document.scripts.length; j++) {
+          if (document.scripts[j].src === r) return;
+        }
+        (k = e.createElement(t)),
+          (a = e.getElementsByTagName(t)[0]),
+          (k.async = 1),
+          (k.src = r),
+          a.parentNode.insertBefore(k, a);
+      })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+      ym(112743822, 'init', {
+        clickmap: true,
+        trackLinks: true,
+        accurateTrackBounce: true,
+        webvisor: false,
+      });
+    </script>
+    <noscript>
+      <div><img src="https://mc.yandex.ru/watch/112743822" style="position:absolute;left:-9999px" alt="" /></div>
+    </noscript>
+    <!-- /Yandex.Metrika counter -->
+  </body>
+</html>
+
+<style is:global>
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    z-index: 999;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    transition: top 0.2s var(--ease);
+  }
+
+  .skip-link:focus {
+    top: 16px;
+  }
+</style>

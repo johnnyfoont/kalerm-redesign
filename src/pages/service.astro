@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import CTA from '../components/CTA.astro';
+import { processSteps } from '../data/site';
+
+const services = [
+  {
+    icon: 'filter',
+    title: 'Подбор',
+    text: 'Анализируем задачу и нагрузку, предлагаем модель и комплектацию под ваш объект.',
+  },
+  {
+    icon: 'truck',
+    title: 'Поставка',
+    text: 'Доставляем оборудование на объект, согласуем сроки и условия разгрузки.',
+  },
+  {
+    icon: 'setup',
+    title: 'Установка',
+    text: 'Подключаем кофемашину к воде и электросети, проверяем работу всех узлов.',
+  },
+  {
+    icon: 'sparkles',
+    title: 'Настройка',
+    text: 'Настраиваем рецептуру, крепость и объёмы напитков под ваше меню.',
+  },
+  {
+    icon: 'doc',
+    title: 'Обучение',
+    text: 'Показываем команде, как готовить напитки и ухаживать за оборудованием.',
+  },
+  {
+    icon: 'support',
+    title: 'Сервис',
+    text: 'Остаёмся на связи: обслуживание, ремонт и запасные части после запуска.',
+  },
+];
+
+const considerations = [
+  { title: 'Нагрузка', text: 'Число чашек в день и пиковые часы — от этого зависит модель.' },
+  { title: 'Вода', text: 'Подключение к водопроводу, фильтрация и организация слива.' },
+  { title: 'Молоко', text: 'Свежее молоко, порошок или оба варианта — под меню и персонал.' },
+  { title: 'Пространство', text: 'Размеры машины, доступ к розетке и удобство ежедневного ухода.' },
+];
+---
+
+<BaseLayout
+  title="Сервис и сопровождение кофемашин Kalerm"
+  description="Поставка, установка, настройка, обучение и сервис кофемашин Kalerm. Подключение к воде, настройка рецептов, обслуживание и запасные части по России."
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span>Сервис</span>
+      </nav>
+      <div class="page-hero__grid" style="margin-top: 28px;">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Сервис · 6 этапов</span>
+          <h1 class="page-hero__title">Поставка, установка<br />и сервис</h1>
+          <p class="page-hero__text">
+            Берём на себя весь путь оборудования — от подбора и доставки до настройки
+            рецептов, обучения команды и сервисного сопровождения.
+          </p>
+        </div>
+        <div class="page-hero__aside">
+          <p>
+            Одна команда отвечает за подбор, поставку, запуск и обслуживание.
+            Вам не нужно собирать подрядчиков.
+          </p>
+          <a class="btn btn--primary" href="#lead" style="margin-top: 20px;">
+            Обсудить задачу <Icon name="arrow-up-right" size={16} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Что мы делаем</span>
+          <h2 class="h2" style="margin-top: 16px;">Полный цикл запуска</h2>
+        </div>
+        <p class="section__aside">
+          Каждый этап фиксируем заранее: что делаем, когда и что нужно от вас.
+        </p>
+      </div>
+
+      <div class="service-grid">
+        {services.map((service, i) => (
+          <article class="service-card reveal" style={`--reveal-delay:${i * 60}ms`}>
+            <span class="service-card__icon"><Icon name={service.icon} size={22} /></span>
+            <h3 class="service-card__title">{service.title}</h3>
+            <p class="service-card__text">{service.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="split">
+        <div class="split__media">
+          <img src="/images/sol-office.jpg" alt="Кофейная зона Kalerm в офисе после запуска" width="1400" height="1050" loading="lazy" />
+        </div>
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>После запуска</span>
+          <h2 class="h2 split__title">Сервис, который не заканчивается установкой</h2>
+          <p class="split__text">
+            Оборудование работает каждый день, поэтому важны не только характеристики,
+            но и скорость реакции на вопросы. Помогаем с обслуживанием, ремонтом
+            и запасными частями.
+          </p>
+          <ul class="check-list" style="margin-top: 26px;">
+            <li><Icon name="check" size={16} /> Обслуживание и чистка по регламенту</li>
+            <li><Icon name="check" size={16} /> Ремонт и запасные части</li>
+            <li><Icon name="check" size={16} /> Консультации по настройке меню</li>
+            <li><Icon name="check" size={16} /> Поддержка при расширении или переезде</li>
+          </ul>
+          <div class="solution-block__actions">
+            <a class="btn btn--primary" href="#lead">Получить консультацию <Icon name="arrow-up-right" size={16} /></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Подбор</span>
+          <h2 class="h2" style="margin-top: 16px;">Что учитываем<br />при подборе</h2>
+        </div>
+        <p class="section__aside">
+          Модель должна работать без очередей в час пик и оставаться простой
+          в ежедневном уходе.
+        </p>
+      </div>
+
+      <div class="features" style="grid-template-columns: repeat(4, 1fr);">
+        {considerations.map((item, i) => (
+          <article class="feature reveal" style={`--reveal-delay:${i * 60}ms; min-height: 220px;`}>
+            <span class="feature__index">0{i + 1}</span>
+            <h3 class="feature__title" style="padding-top: 0;">{item.title}</h3>
+            <p class="feature__text">{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Процесс</span>
+          <h2 class="h2" style="margin-top: 16px;">От заявки до первой чашки</h2>
+        </div>
+      </div>
+      <div class="steps">
+        {processSteps.map((step, i) => (
+          <div class="step reveal" style={`--reveal-delay:${i * 60}ms`}>
+            <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="step__title">{step.title}</h3>
+            <p class="step__text">{step.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div id="lead">
+    <CTA
+      source="service-cta"
+      eyebrow="Сервис и консультация"
+      title="Нужна помощь с запуском или обслуживанием?"
+      text="Опишите задачу — подскажем по модели, подключению, настройке или сервису."
+    />
+  </div>
+</BaseLayout>

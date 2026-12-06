@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import CTA from '../components/CTA.astro';
+import { products } from '../data/site';
+
+const included = [
+  {
+    icon: 'filter',
+    num: '01',
+    title: 'Подбор оборудования',
+    text: 'Под ваши задачи и формат бизнеса: офис, кафе, отель или точка с высоким потоком.',
+  },
+  {
+    icon: 'setup',
+    num: '02',
+    title: 'Запуск на объекте',
+    text: 'Установка и настройка кофемашины под ключ, подключение к воде и электросети.',
+  },
+  {
+    icon: 'support',
+    num: '03',
+    title: 'Сервис',
+    text: 'Полное сопровождение и поддержка на весь срок аренды, включая запчасти.',
+  },
+];
+
+const steps = [
+  { title: 'Заявка', text: 'Оставляете контакты и рассказываете о задаче.' },
+  { title: 'Расчёт', text: 'Подбираем модель и готовим условия аренды.' },
+  { title: 'Запуск', text: 'Привозим, подключаем и настраиваем рецепты.' },
+  { title: 'Сервис', text: 'Обслуживаем и остаёмся на связи весь срок.' },
+];
+---
+
+<BaseLayout
+  title="Аренда профессиональных кофемашин Kalerm"
+  description="Аренда профессиональных кофемашин Kalerm для бизнеса: подбор модели под нагрузку, установка, настройка и сервисное сопровождение на весь срок аренды."
+>
+  <section class="page-hero page-hero--soft">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span>Аренда</span>
+      </nav>
+      <div class="page-hero__grid" style="margin-top: 28px;">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Аренда · Без покупки оборудования</span>
+          <h1 class="page-hero__title">Кофемашина Kalerm<br />в аренду для бизнеса</h1>
+          <p class="page-hero__text">
+            Профессиональный кофе без крупных затрат на покупку оборудования.
+            Подберём модель под формат и ежедневную нагрузку, установим и настроим.
+          </p>
+          <div class="hero__actions" style="margin-top: 28px;">
+            <a class="btn btn--primary btn--lg" href="#lead">Рассчитать аренду <Icon name="arrow-up-right" size={16} /></a>
+            <a class="btn btn--ghost btn--lg" href="/catalog">Смотреть модели</a>
+          </div>
+        </div>
+        <div class="page-hero__aside">
+          <p>
+            В линейке — компактная E30, модели X580 и O203 на 150 чашек и P700
+            на 200 чашек в сутки.
+          </p>
+          <div class="solution-block__models" style="margin-top: 18px;">
+            {products.map((p) => <a class="solution-block__model" href={`/catalog/${p.slug}`}>{p.model}</a>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Что входит</span>
+          <h2 class="h2" style="margin-top: 16px;">Аренда под ключ</h2>
+        </div>
+        <p class="section__aside">
+          Берём на себя оборудование, запуск и обслуживание — вы занимаетесь бизнесом.
+        </p>
+      </div>
+
+      <div class="service-grid">
+        {included.map((item, i) => (
+          <article class="service-card reveal" style={`--reveal-delay:${i * 70}ms`}>
+            <span class="service-card__icon"><Icon name={item.icon} size={22} /></span>
+            <span class="mono" style="margin-top: 18px; color: var(--red);">{item.num}</span>
+            <h3 class="service-card__title" style="margin-top: 8px;">{item.title}</h3>
+            <p class="service-card__text">{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="split">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Почему аренда</span>
+          <h2 class="h2 split__title">Кофе для команды<br />и гостей без капитальных затрат</h2>
+          <p class="split__text">
+            Аренда подходит, когда нужно быстро запустить кофейную зону, протестировать
+            формат или не тратить бюджет на покупку оборудования.
+          </p>
+          <ul class="check-list" style="margin-top: 26px;">
+            <li><Icon name="check" size={16} /> Без покупки и владения оборудованием</li>
+            <li><Icon name="check" size={16} /> Сервис и запчасти на весь срок аренды</li>
+            <li><Icon name="check" size={16} /> Можно заменить модель при росте нагрузки</li>
+            <li><Icon name="check" size={16} /> Настройка рецептов под ваше меню</li>
+          </ul>
+          <div class="solution-block__actions">
+            <a class="btn btn--primary" href="#lead">Получить условия <Icon name="arrow-up-right" size={16} /></a>
+          </div>
+        </div>
+        <div class="split__media">
+          <img src="/images/cup.jpg" alt="Чашка кофе на столе" width="1600" height="1067" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Как это работает</span>
+          <h2 class="h2" style="margin-top: 16px;">Четыре шага до первой чашки</h2>
+        </div>
+      </div>
+      <div class="features">
+        {steps.map((step, i) => (
+          <article class="feature reveal" style={`--reveal-delay:${i * 70}ms; min-height: 200px;`}>
+            <span class="feature__index">0{i + 1}</span>
+            <h3 class="feature__title" style="padding-top: 0;">{step.title}</h3>
+            <p class="feature__text">{step.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div id="lead">
+    <CTA
+      source="rental-cta"
+      eyebrow="Аренда кофемашин"
+      title="Получить условия аренды"
+      text="Подберём модель под ваш бизнес и подготовим расчёт. Расскажите, сколько чашек в день вам нужно."
+    />
+  </div>
+</BaseLayout>

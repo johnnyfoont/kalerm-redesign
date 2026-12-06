@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { products } from '../../data/site';
+
+export function getStaticPaths() {
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+
+const { product } = Astro.props;
+const others = products.filter((p) => p.slug !== product.slug).slice(0, 3);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `Kalerm ${product.model}`,
+  description: product.description,
+  image: new URL(product.image, Astro.site).toString(),
+  brand: { '@type': 'Brand', name: 'Kalerm' },
+  category: product.category,
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'RUB',
+    availability: 'https://schema.org/InStock',
+    url: new URL(Astro.url.pathname, Astro.site).toString(),
+    priceSpecification: {
+      '@type': 'PriceSpecification',
+      valueAddedTaxIncluded: true,
+      description: 'Цена по запросу',
+    },
+  },
+};
+---
+
+<BaseLayout
+  title={`${product.category} Kalerm ${product.model}`}
+  description={`${product.description} Характеристики, комплектация и подбор под ваш бизнес.`}
+  ogImage={product.image}
+  ogType="product"
+  schema={schema}
+>
+  <section class="product-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <a href="/catalog">Каталог</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span>Kalerm {product.model}</span>
+      </nav>
+
+      <div class="product-hero__grid">
+        <div class="product-hero__media">
+          <img src={product.image} alt={product.imageAlt} width="700" height="700" fetchpriority="high" />
+        </div>
+
+        <div>
+          <span class="eyebrow product-hero__category">
+            <span class="eyebrow__dot"></span>{product.category}
+          </span>
+          <h1 class="product-hero__title">Kalerm {product.model}</h1>
+          <p class="product-hero__desc">{product.description}</p>
+
+          <div class="key-specs">
+            {product.keySpecs.map((spec) => (
+              <div class="key-spec">
+                <div class="key-spec__label">{spec.label}</div>
+                <div class="key-spec__value">{spec.value}</div>
+              </div>
+            ))}
+          </div>
+
+          <div class="product-hero__price">
+            <b>{product.price}</b>
+            <span>зависит от комплектации и условий поставки</span>
+          </div>
+
+          <div class="product-hero__actions">
+            <a class="btn btn--primary btn--lg" href="#lead">
+              Получить предложение <Icon name="arrow-up-right" size={16} />
+            </a>
+            <a class="btn btn--ghost btn--lg" href="/contacts">Задать вопрос</a>
+          </div>
+
+          <p class="product-hero__note">
+            <Icon name="check" size={14} />
+            Подберём комплектацию, привезём, установим и настроим под ваш объект
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" style="padding: 80px 0;">
+    <div class="container">
+      <div class="split" style="align-items: start;">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Характеристики</span>
+          <h2 class="h2 split__title">Технические параметры</h2>
+          <table class="spec-table" style="margin-top: 28px;">
+            <tbody>
+              {product.specs.map((spec) => (
+                <tr>
+                  <td>{spec.label}</td>
+                  <td>{spec.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display: grid; gap: 20px;">
+          <div class="form-card" style="padding: 30px;">
+            <span class="eyebrow"><span class="eyebrow__dot"></span>Кому подходит</span>
+            <p style="margin-top: 14px; font-size: 17px; line-height: 1.55;">{product.bestFor}</p>
+            <div class="solution-block__models" style="margin-top: 22px;">
+              {product.segments.map((segment) => <span class="solution__model">{segment}</span>)}
+            </div>
+          </div>
+
+          <div class="form-card" style="padding: 30px;">
+            <h3 class="form-card__title">Что входит в поставку</h3>
+            <ul class="check-list" style="margin-top: 16px;">
+              <li><Icon name="check" size={16} /> Подбор комплектации под нагрузку</li>
+              <li><Icon name="check" size={16} /> Доставка и подключение на объекте</li>
+              <li><Icon name="check" size={16} /> Настройка рецептов и обучение команды</li>
+              <li><Icon name="check" size={16} /> Сервис и запасные части</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="lead">
+    <div class="container">
+      <div class="cta">
+        <div class="reveal">
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Заявка на {product.model}</span>
+          <h2 class="h2 cta__title">Получить предложение<br />на Kalerm {product.model}</h2>
+          <p class="cta__text">
+            Подготовим расчёт под вашу нагрузку, расскажем о комплектации, сроках поставки
+            и сервисном сопровождении.
+          </p>
+          <ul class="check-list" style="margin-top: 28px;">
+            <li><Icon name="check" size={16} /> Ответим и уточним детали по объекту</li>
+            <li><Icon name="check" size={16} /> Подберём комплектацию и условия</li>
+            <li><Icon name="check" size={16} /> Рассчитаем стоимость поставки или аренды</li>
+          </ul>
+        </div>
+        <div class="reveal" style="--reveal-delay: 120ms">
+          <LeadForm
+            source={`product-${product.slug}`}
+            title={`Заявка на Kalerm ${product.model}`}
+            subtitle="Оставьте контакты — вернёмся с расчётом и ответим на вопросы."
+            button="Получить предложение"
+            commentPlaceholder="Город, формат бизнеса и примерное число чашек в день"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Другие модели</span>
+          <h2 class="h2" style="margin-top: 16px;">Сравните с линейкой</h2>
+        </div>
+        <a class="link-arrow" href="/catalog">Весь каталог <Icon name="arrow-up-right" size={15} /></a>
+      </div>
+      <div class="product-grid" style="grid-template-columns: repeat(3, 1fr);">
+        {others.map((item, i) => <ProductCard product={item} index={i} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

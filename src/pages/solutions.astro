@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import CTA from '../components/CTA.astro';
+import { products, solutions } from '../data/site';
+
+const details: Record<string, { bullets: string[]; text: string }> = {
+  office: {
+    text: 'Кофемашина в офисе — это не только кофе для команды, но и пространство для встреч и переговоров. Подберём модель под число сотрудников, этаж и формат кофейной зоны.',
+    bullets: [
+      'Компактная E30 для офисов до 80 чашек в сутки',
+      'X580 и P700 для больших команд и высокой нагрузки',
+      'Подключение к водопроводу и простое ежедневное обслуживание',
+    ],
+  },
+  horeca: {
+    text: 'В кафе и ресторане важна скорость и повторяемость рецепта. X580 работает со свежим молоком, O203 даёт гибкость двух бункеров зерна для разных сортов.',
+    bullets: [
+      'Автоматический капучинатор для капучино и латте',
+      'Стабильная дозировка и давление в каждой чашке',
+      'Настройка меню под концепцию заведения',
+    ],
+  },
+  hotel: {
+    text: 'На завтраках и в лобби гостям нужен понятный интерфейс и быстрый результат. Настроим меню, покажем персоналу уход и обеспечим сервис.',
+    bullets: [
+      'Самообслуживание с сенсорным экраном 10,1″',
+      'Модели для завтраков, лобби и конференц-зон',
+      'Обучение персонала и сервисное сопровождение',
+    ],
+  },
+  retail: {
+    text: 'В магазине и на АЗС важны высокая пропускная способность и простая ежедневная очистка. P700 выдерживает до 200 чашек в сутки и три вида сухих ингредиентов.',
+    bullets: [
+      'Высокая нагрузка до 200 чашек в сутки',
+      'Три порошковых бункера для разных напитков',
+      'Простая очистка и понятный экран для персонала',
+    ],
+  },
+};
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Решения Kalerm для бизнеса',
+  itemListElement: solutions.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: s.title,
+  })),
+};
+---
+
+<BaseLayout
+  title="Решения для бизнеса: офис, кафе, отель, ритейл"
+  description="Кофейные зоны Kalerm для офисов, кафе и ресторанов, отелей, магазинов и АЗС. Подберём модель под нагрузку, поставим и настроим оборудование."
+  schema={schema}
+>
+  <section class="page-hero page-hero--soft">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span>Решения</span>
+      </nav>
+      <div class="page-hero__grid" style="margin-top: 28px;">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Решения</span>
+          <h1 class="page-hero__title">Кофейная зона<br />под ваш формат</h1>
+          <p class="page-hero__text">
+            Офис, кафе, отель или магазин — подберём модель под нагрузку, пространство
+            и меню, а затем возьмём на себя запуск и сервис.
+          </p>
+        </div>
+        <div class="page-hero__aside">
+          <p>
+            В линейке четыре модели с разной производительностью и набором функций.
+            Поможем выбрать ту, что не будет простаивать и не создаст очередь.
+          </p>
+          <a class="btn btn--primary" href="/catalog" style="margin-top: 20px;">
+            Смотреть каталог <Icon name="arrow-up-right" size={16} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 32px;">
+    <div class="container">
+      {
+        solutions.map((solution, i) => {
+          const detail = details[solution.slug];
+          return (
+            <div class="solution-block" id={solution.slug}>
+              <div class="solution-block__media">
+                <img src={solution.image} alt={solution.imageAlt} width="1400" height="1050" loading={i === 0 ? 'eager' : 'lazy'} />
+              </div>
+              <div>
+                <span class="solution-block__num">{String(i + 1).padStart(2, '0')} — {solution.subtitle}</span>
+                <h2 class="solution-block__title">{solution.title}</h2>
+                <p class="solution-block__text">{detail.text}</p>
+                <ul class="check-list">
+                  {detail.bullets.map((b) => (
+                    <li><Icon name="check" size={16} /> {b}</li>
+                  ))}
+                </ul>
+                <div class="solution-block__models">
+                  {solution.models.map((model) => {
+                    const p = products.find((x) => x.model === model);
+                    return (
+                      <a class="solution-block__model" href={p ? `/catalog/${p.slug}` : '/catalog'}>
+                        Kalerm {model} <Icon name="arrow-up-right" size={12} />
+                      </a>
+                    );
+                  })}
+                </div>
+                <div class="solution-block__actions">
+                  <a class="btn btn--ghost" href="#lead">Подобрать модель <Icon name="arrow-right" size={15} /></a>
+                </div>
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <div id="lead">
+    <CTA
+      source="solutions-cta"
+      eyebrow="Подбор под ваш формат"
+      title="Соберём кофейную зону под ваш объект"
+      text="Учтём число чашек, формат точки, ассортимент напитков и способ подключения воды."
+    />
+  </div>
+</BaseLayout>

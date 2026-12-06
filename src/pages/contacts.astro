@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { site } from '../data/site';
+
+const mapSrc =
+  'https://www.openstreetmap.org/export/embed.html?bbox=37.5761%2C55.5352%2C37.5861%2C55.5412&layer=mapnik&marker=55.53824%2C37.58110';
+const yandexUrl =
+  'https://yandex.ru/maps/?text=' + encodeURIComponent('Москва, 2-я Мелитопольская улица, 21');
+---
+
+<BaseLayout
+  title="Контакты Kalerm Russia"
+  description="Контакты официального дистрибьютора Kalerm в России: Москва, 2-я Мелитопольская, 21. Почта info@kalerm.ru, консультация по подбору и сервису кофемашин."
+>
+  <section class="page-hero page-hero--soft">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span>Контакты</span>
+      </nav>
+      <div class="page-hero__grid" style="margin-top: 28px;">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Контакты</span>
+          <h1 class="page-hero__title">Свяжитесь<br />с нами</h1>
+          <p class="page-hero__text">
+            Подберём модель, рассчитаем стоимость поставки или аренды и ответим
+            на вопросы по сервису.
+          </p>
+        </div>
+        <div class="page-hero__aside">
+          <p>
+            Официальный дистрибьютор Kalerm в России. Сервис по России
+            и наличие запасных частей.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 64px;">
+    <div class="container">
+      <div class="contact-grid">
+        <div>
+          <div class="contact-list">
+            <div class="contact-item">
+              <span class="contact-item__icon"><Icon name="mail" size={17} /></span>
+              <div>
+                <div class="contact-item__label">Почта</div>
+                <div class="contact-item__value"><a href={`mailto:${site.email}`}>{site.email}</a></div>
+              </div>
+            </div>
+            <div class="contact-item">
+              <span class="contact-item__icon"><Icon name="pin" size={17} /></span>
+              <div>
+                <div class="contact-item__label">Адрес</div>
+                <div class="contact-item__value">{site.addressShort}</div>
+              </div>
+            </div>
+            <div class="contact-item">
+              <span class="contact-item__icon"><Icon name="phone" size={17} /></span>
+              <div>
+                <div class="contact-item__label">Звонок</div>
+                <div class="contact-item__value">Заказать обратный звонок</div>
+                <p style="margin-top: 4px; font-size: 13px; color: var(--muted);">
+                  Оставьте телефон в форме — перезвоним и ответим на вопросы.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="requisites" style="margin-top: 8px;">
+            <div><b>Юридическое лицо</b>{site.legalName}</div>
+            <div><b>ОГРН</b>{site.ogrn}</div>
+            <div><b>Адрес</b>{site.address}</div>
+          </div>
+        </div>
+
+        <LeadForm
+          source="contacts"
+          title="Оставить заявку"
+          subtitle="Ответим на вопросы, подберём модель и подготовим расчёт."
+          button="Отправить заявку"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" style="padding-top: 64px;">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Как нас найти</span>
+          <h2 class="h2" style="margin-top: 16px;">Офис в Москве</h2>
+        </div>
+        <p class="section__aside">2-я Мелитопольская улица, 21 — район Южное Бутово.</p>
+      </div>
+      <div class="map">
+        <iframe
+          src={mapSrc}
+          title="Карта: Москва, 2-я Мелитопольская улица, 21"
+         
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+        <a class="map__link" href={yandexUrl} target="_blank" rel="noopener">
+          Открыть в Яндекс Картах <Icon name="arrow-up-right" size={13} />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

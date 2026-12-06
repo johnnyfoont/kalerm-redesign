@@ -1,0 +1,267 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import CTA from '../components/CTA.astro';
+import { faq, features, processSteps, products, solutions } from '../data/site';
+
+const stripItems = [
+  'P700 — до 200 чашек в сутки',
+  'X580 — свежее молоко',
+  'E30 — компактный формат',
+  'O203 — два бункера зерна',
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.slice(0, 6).map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="Профессиональные кофемашины Kalerm для бизнеса"
+  description="Профессиональные автоматические кофемашины Kalerm для офисов, кафе, ресторанов, отелей и АЗС. Подбор, поставка, установка, настройка и сервис по России."
+  schema={schema}
+>
+  <section class="hero">
+    <div class="container">
+      <div class="hero__grid">
+        <div class="hero__content">
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Профессиональные кофемашины · Россия</span>
+          <h1 class="display hero__title">Профессиональные кофемашины <span class="accent">для бизнеса</span></h1>
+          <p class="hero__lead">
+            Автоматические кофемашины Kalerm для офисов, кафе, ресторанов, отелей и АЗС.
+            Подберём модель под нагрузку, поставим, настроим и останемся на связи.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="#lead">
+              Подобрать кофемашину
+              <Icon name="arrow-up-right" size={16} />
+            </a>
+            <a class="btn btn--ghost btn--lg" href="/catalog">Смотреть каталог</a>
+          </div>
+          <ul class="hero__points">
+            <li><Icon name="check" size={14} /> Подбор под нагрузку</li>
+            <li><Icon name="check" size={14} /> Запуск на объекте</li>
+            <li><Icon name="check" size={14} /> Сервис и запчасти</li>
+          </ul>
+        </div>
+
+        <div class="hero__visual">
+          <div class="hero__panel">
+            <span class="hero__badge">KALERM P700</span>
+            <img
+              class="hero__product"
+              src="/images/p700.webp"
+              alt="Профессиональная кофемашина Kalerm P700"
+              width="1100"
+              height="1100"
+              fetchpriority="high"
+            />
+            <div class="hero__chip hero__chip--1"><b>до 200</b> чашек в сутки</div>
+            <div class="hero__chip hero__chip--2"><b>10,1″</b> сенсорный экран</div>
+            <div class="hero__chip hero__chip--3"><b>3 бункера</b> для ингредиентов</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__stats">
+        <div class="stat">
+          <div class="stat__value">4 <span>модели</span></div>
+          <div class="stat__label">для офиса, HoReCa, отелей и ритейла</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value">до 200</div>
+          <div class="stat__label">чашек в сутки на старшей модели</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value">10,1<span>″</span></div>
+          <div class="stat__label">сенсорный экран управления</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value">6 <span>этапов</span></div>
+          <div class="stat__label">от подбора до сервисного сопровождения</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="model-strip" aria-hidden="true">
+    <div class="model-strip__track">
+      {[...stripItems, ...stripItems, ...stripItems, ...stripItems].map((item) => (
+        <span class="model-strip__item">{item}</span>
+      ))}
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Почему Kalerm</span>
+          <h2 class="h2" style="margin-top: 16px;">Оборудование, которое<br />не подводит в час пик</h2>
+        </div>
+        <p class="section__aside">
+          Одна команда отвечает за подбор, поставку, запуск и обслуживание —
+          вам не нужно собирать подрядчиков.
+        </p>
+      </div>
+
+      <div class="features">
+        {features.map((feature, i) => (
+          <article class="feature reveal" style={`--reveal-delay:${i * 70}ms`}>
+            <span class="feature__index">0{i + 1}</span>
+            <span class="feature__icon"><Icon name={feature.icon} size={22} /></span>
+            <h3 class="feature__title">{feature.title}</h3>
+            <p class="feature__text">{feature.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Решения</span>
+          <h2 class="h2" style="margin-top: 16px;">Кофейная зона под ваш формат</h2>
+        </div>
+        <a class="link-arrow" href="/solutions">Все решения <Icon name="arrow-up-right" size={15} /></a>
+      </div>
+
+      <div class="solutions">
+        {solutions.map((solution, i) => (
+          <a class="solution reveal" href={solution.href} style={`--reveal-delay:${i * 80}ms`}>
+            <div class="solution__media">
+              <span class="solution__label">{solution.subtitle}</span>
+              <img src={solution.image} alt={solution.imageAlt} width="1400" height="875" loading="lazy" />
+            </div>
+            <div class="solution__body">
+              <div>
+                <h3 class="solution__title">{solution.title}</h3>
+                <p class="solution__text">{solution.text}</p>
+                <div class="solution__models">
+                  {solution.models.map((model) => <span class="solution__model">{model}</span>)}
+                </div>
+              </div>
+              <span class="solution__arrow"><Icon name="arrow-up-right" size={16} /></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Каталог</span>
+          <h2 class="h2" style="margin-top: 16px;">Профессиональные кофемашины Kalerm</h2>
+        </div>
+        <p class="section__aside">
+          Сравните нагрузку, экран и объём зернового бункера. Стоимость рассчитывается
+          под комплектацию.
+        </p>
+      </div>
+
+      <div class="product-grid">
+        {products.map((product, i) => <ProductCard product={product} index={i} />)}
+      </div>
+
+      <div style="display:flex; justify-content:center; margin-top:36px;">
+        <a class="btn btn--ghost" href="/catalog">Весь каталог <Icon name="arrow-right" size={15} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Как мы работаем</span>
+          <h2 class="h2" style="margin-top: 16px;">Поставка, установка<br />и сервис</h2>
+        </div>
+        <p class="section__aside">
+          Берём на себя весь путь оборудования — от расчёта нагрузки до обучения команды
+          и сервисного сопровождения.
+        </p>
+      </div>
+
+      <div class="steps">
+        {processSteps.map((step, i) => (
+          <div class="step reveal" style={`--reveal-delay:${i * 60}ms`}>
+            <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="step__title">{step.title}</h3>
+            <p class="step__text">{step.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="rental">
+        <div class="rental__grid">
+          <div class="rental__content">
+            <span class="eyebrow rental__label"><span class="eyebrow__dot"></span>Аренда профессиональных кофемашин</span>
+            <h2 class="rental__title">Кофемашина Kalerm<br />в аренду для бизнеса</h2>
+            <p class="rental__text">
+              Профессиональный кофе без крупных затрат на покупку оборудования.
+              Подберём модель под формат и ежедневную нагрузку.
+            </p>
+            <div class="rental__list">
+              <div class="rental__item"><span>01</span> Подбор оборудования под ваш формат</div>
+              <div class="rental__item"><span>02</span> Установка и настройка под ключ</div>
+              <div class="rental__item"><span>03</span> Сервисное сопровождение на весь срок</div>
+            </div>
+            <div class="rental__actions">
+              <a class="btn btn--light" href="/rental">Рассчитать аренду <Icon name="arrow-up-right" size={16} /></a>
+              <span class="rental__note">Без крупных затрат на покупку</span>
+            </div>
+          </div>
+          <div class="rental__media">
+            <img src="/images/cup.jpg" alt="Чашка кофе, приготовленного на кофемашине Kalerm" width="1600" height="1067" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>FAQ</span>
+          <h2 class="h2" style="margin-top: 16px;">Вопросы о кофемашинах Kalerm</h2>
+        </div>
+        <a class="link-arrow" href="/faq">Все вопросы <Icon name="arrow-up-right" size={15} /></a>
+      </div>
+
+      <div class="faq">
+        {faq.slice(0, 6).map((item) => (
+          <div class="faq__item">
+            <button class="faq__q" type="button" aria-expanded="false">
+              {item.q}
+              <span class="faq__icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq__a">
+              <div class="faq__a-inner">{item.a}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div id="lead">
+    <CTA source="home-cta" />
+  </div>
+</BaseLayout>

@@ -1,0 +1,11 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import html from '../content/legal/user-agreement.html?raw';
+---
+
+<LegalLayout
+  title="Пользовательское соглашение"
+  description="Пользовательское соглашение сайта kalerm.ru: термины, порядок использования сайта и условия взаимодействия с компанией."
+  active="user-agreement"
+  html={html}
+/>

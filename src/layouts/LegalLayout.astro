@@ -1,0 +1,49 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  active: string;
+  html: string;
+}
+
+const { title, description, active, html } = Astro.props;
+
+const docs = [
+  { key: 'privacy', label: 'Политика обработки ПД', href: '/privacy' },
+  { key: 'consent', label: 'Согласие на обработку ПД', href: '/consent' },
+  { key: 'cookies', label: 'Политика Cookies', href: '/cookies' },
+  { key: 'user-agreement', label: 'Пользовательское соглашение', href: '/user-agreement' },
+];
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <section class="legal">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span>Документы</span>
+        <span class="breadcrumbs__sep">/</span>
+        <span>{title}</span>
+      </nav>
+
+      <div class="legal__grid" style="margin-top: 28px;">
+        <aside class="legal__nav" aria-label="Документы">
+          {docs.map((doc) => (
+            <a href={doc.href} class:list={{ 'is-active': doc.key === active }}>{doc.label}</a>
+          ))}
+        </aside>
+
+        <article class="legal__content">
+          <h1>{title}</h1>
+          <p class="legal__meta">
+            Документ размещён для ознакомления пользователей сайта kalerm.ru.
+          </p>
+          <div set:html={html} />
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
