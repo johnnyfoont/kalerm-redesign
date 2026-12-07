@@ -236,8 +236,8 @@ export const solutions = [
 
 export const features = [
   {
-    icon: 'support',
-    title: 'Сервис в России',
+    icon: 'gear',
+    title: 'Сервис',
     text: 'Поможем с обслуживанием, ремонтом и запасными частями после запуска.',
   },
   {
