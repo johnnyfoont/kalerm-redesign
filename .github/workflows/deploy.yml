@@ -1,0 +1,17 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages build
+        run: |
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/6c2bd0ac-57db-456c-a1ea-3de7abeef7d2"
