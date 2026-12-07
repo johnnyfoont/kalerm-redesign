@@ -30,32 +30,74 @@ const digits = (value) => (value || '').replace(/\D/g, '');
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 
+const bitrixCall = async (webhook, method, payload) => {
+  try {
+    const response = await fetch(`${String(webhook).replace(/\/$/, '')}/${method}.json`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => null);
+    if (response.ok && data && data.result !== undefined && data.result !== null) return data;
+    console.error('Bitrix24', method, response.status, JSON.stringify(data));
+    return null;
+  } catch (error) {
+    console.error('Bitrix24 request failed', error);
+    return null;
+  }
+};
+
 const bitrixAdd = async (env, lead) => {
   if (!env.BITRIX_WEBHOOK_URL) return false;
 
-  const method = env.BITRIX_ENTITY === 'deal' ? 'crm.deal.add' : 'crm.lead.add';
+  const isDeal = env.BITRIX_ENTITY === 'deal';
+  const sourceId = env.BITRIX_SOURCE_ID || 'WEB';
   const utmLine = UTM_KEYS.filter((key) => lead.utm[key])
     .map((key) => `${key}=${lead.utm[key]}`)
     .join(', ');
   const category = Number(env.BITRIX_CATEGORY_ID || 0);
 
+  const comments = [
+    lead.comment ? `Задача: ${lead.comment}` : '',
+    isDeal ? `Имя: ${lead.name}` : '',
+    isDeal ? `Телефон: ${lead.phone}` : '',
+    isDeal && lead.email ? `Email: ${lead.email}` : '',
+    `Страница: ${lead.page}`,
+    `Источник формы: ${lead.source}`,
+    utmLine ? `UTM: ${utmLine}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  let contactId = 0;
+  if (isDeal) {
+    const contactFields = {
+      NAME: lead.name,
+      PHONE: [{ VALUE: lead.phone, VALUE_TYPE: 'WORK' }],
+      SOURCE_ID: sourceId,
+      OPENED: 'Y',
+    };
+    if (lead.email) contactFields.EMAIL = [{ VALUE: lead.email, VALUE_TYPE: 'WORK' }];
+    const contact = await bitrixCall(env.BITRIX_WEBHOOK_URL, 'crm.contact.add', {
+      fields: contactFields,
+    });
+    if (contact) contactId = Number(contact.result) || 0;
+  }
+
   const fields = {
     TITLE: `Заявка с сайта — ${lead.name}`,
-    NAME: lead.name,
-    PHONE: [{ VALUE: lead.phone, VALUE_TYPE: 'WORK' }],
-    SOURCE_ID: env.BITRIX_SOURCE_ID || 'WEB',
+    SOURCE_ID: sourceId,
     SOURCE_DESCRIPTION: [lead.page, utmLine].filter(Boolean).join(' | '),
-    COMMENTS: [
-      lead.comment ? `Задача: ${lead.comment}` : '',
-      `Страница: ${lead.page}`,
-      `Источник формы: ${lead.source}`,
-      utmLine ? `UTM: ${utmLine}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n'),
+    COMMENTS: comments,
     OPENED: 'Y',
   };
-  if (lead.email) fields.EMAIL = [{ VALUE: lead.email, VALUE_TYPE: 'WORK' }];
+  if (isDeal) {
+    if (contactId > 0) fields.CONTACT_ID = contactId;
+  } else {
+    fields.NAME = lead.name;
+    fields.PHONE = [{ VALUE: lead.phone, VALUE_TYPE: 'WORK' }];
+    if (lead.email) fields.EMAIL = [{ VALUE: lead.email, VALUE_TYPE: 'WORK' }];
+  }
   if (category > 0) fields.CATEGORY_ID = category;
   if (env.BITRIX_STAGE_ID) fields.STATUS_ID = env.BITRIX_STAGE_ID;
   const assigned = Number(env.BITRIX_ASSIGNED_BY || 0);
@@ -71,23 +113,12 @@ const bitrixAdd = async (env, lead) => {
     if (lead.utm[key]) fields[field] = lead.utm[key];
   });
 
-  try {
-    const response = await fetch(
-      `${String(env.BITRIX_WEBHOOK_URL).replace(/\/$/, '')}/${method}.json`,
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ fields, params: { REGISTER_SONET_EVENT: 'Y' } }),
-      }
-    );
-    const data = await response.json().catch(() => null);
-    if (response.ok && data && data.result) return true;
-    console.error('Bitrix24 error', response.status, JSON.stringify(data));
-    return false;
-  } catch (error) {
-    console.error('Bitrix24 request failed', error);
-    return false;
-  }
+  const method = isDeal ? 'crm.deal.add' : 'crm.lead.add';
+  const result = await bitrixCall(env.BITRIX_WEBHOOK_URL, method, {
+    fields,
+    params: { REGISTER_SONET_EVENT: 'Y' },
+  });
+  return result !== null;
 };
 
 export default {
