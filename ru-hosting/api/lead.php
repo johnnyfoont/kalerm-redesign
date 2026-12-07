@@ -409,16 +409,34 @@ if (
     }
 }
 
-// Битрикс24: создаём лид в нужной воронке, если вебхук настроен.
-$bitrixSent = false;
-if ((string) $CONFIG['bitrix_webhook'] !== '') {
-    $bitrixSent = bitrix_send_lead($CONFIG, $lead);
+$bitrixConfigured = (string) $CONFIG['bitrix_webhook'] !== '';
+
+// Заявка уже сохранена в файл или отправлена письмом/в Telegram — отвечаем
+// человеку сразу, а сделку в Битрикс24 создаём после ответа, чтобы он не ждал
+// CRM (на хостинге с php-fpm для этого есть fastcgi_finish_request).
+if ($saved || $mailed || $telegramSent) {
+    http_response_code(200);
+    echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);
+
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    } else {
+        ignore_user_abort(true);
+        while (ob_get_level() > 0) {
+            ob_end_flush();
+        }
+        flush();
+    }
+
+    if ($bitrixConfigured) {
+        bitrix_send_lead($CONFIG, $lead);
+    }
+    exit;
 }
 
-// Если заявку не удалось ни записать в файл, ни отправить письмом, в Telegram
-// или в Битрикс24, честно сообщаем об ошибке — человек напишет на почту напрямую.
-if (!$saved && !$mailed && !$telegramSent && !$bitrixSent) {
-    respond(['ok' => false, 'error' => 'storage'], 500);
+// Ни файла, ни письма, ни Telegram — последний шанс сохранить заявку в CRM.
+if ($bitrixConfigured && bitrix_send_lead($CONFIG, $lead)) {
+    respond(['ok' => true]);
 }
 
-respond(['ok' => true]);
+respond(['ok' => false, 'error' => 'storage'], 500);

@@ -122,7 +122,7 @@ const bitrixAdd = async (env, lead) => {
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/lead') {
@@ -225,8 +225,15 @@ export default {
         }
       }
 
+      // Заявка уже сохранена в KV — отвечаем сразу, а сделку в Битрикс24
+      // создаём после ответа, чтобы человек не ждал CRM.
       if (env.BITRIX_WEBHOOK_URL) {
-        await bitrixAdd(env, lead);
+        const task = bitrixAdd(env, lead);
+        if (ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(task);
+        } else {
+          await task;
+        }
       }
 
       return json({ ok: true });
