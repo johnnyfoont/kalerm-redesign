@@ -59,6 +59,106 @@ const bitrixCall = async (webhook, method, payload) => {
   }
 };
 
+/**
+ * Исходящий вебхук Битрикс24: секретный ключ в URL обработчика.
+ * URL для настройки: https://kalerm.pages.dev/api/bitrix-event?key=30f223a4508e2fb9fab9b0ea
+ *
+ * По завершении входящего состоявшегося звонка ставим «Да» в поля согласия
+ * на обработку ПД и на рекламные материалы (как в форме сайта).
+ * Пропущенные и нулевые по длительности звонки не трогаем.
+ */
+const BITRIX_EVENT_KEY = '30f223a4508e2fb9fab9b0ea';
+
+const callConsentText = (duration) =>
+  'Согласен на обработку персональных данных и получение рекламных материалов ' +
+  'в соответствии с политикой (https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent). ' +
+  'Согласие подтверждено клиентом в ходе входящего звонка (озвучено оператором, разговор записывается). ' +
+  `Длительность звонка: ${duration} с.`;
+
+const secondsBetween = (start, end) => {
+  const a = Date.parse(start || '');
+  const b = Date.parse(end || '');
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a) return 0;
+  return Math.round((b - a) / 1000);
+};
+
+const bitrixEvent = async (env, request) => {
+  const webhook = env.BITRIX_WEBHOOK_URL || BITRIX_TEST.webhook;
+  const contentType = request.headers.get('content-type') || '';
+  let params = {};
+  try {
+    if (contentType.includes('application/x-www-form-urlencoded')) {
+      const form = await request.formData();
+      form.forEach((value, key) => {
+        params[key] = String(value);
+      });
+    } else {
+      params = await request.json();
+    }
+  } catch (error) {
+    return json({ ok: false, error: 'invalid_body' }, 400);
+  }
+
+  const event = params.event || '';
+  if (event !== 'ONCRMACTIVITYADD' && event !== 'ONCRMACTIVITYUPDATE') {
+    return json({ ok: true, skipped: 'event' });
+  }
+  const activityId = Number(
+    params['data[FIELDS][ID]'] || (params.data && params.data.FIELDS && params.data.FIELDS.ID) || 0
+  );
+  if (!activityId) return json({ ok: true, skipped: 'no_activity' });
+
+  const activity = await bitrixCall(webhook, 'crm.activity.get', { id: activityId });
+  const call = activity && activity.result;
+  if (!call) return json({ ok: true, skipped: 'activity_not_found' });
+  if (String(call.TYPE_ID) !== '2' || String(call.DIRECTION) !== '1') {
+    return json({ ok: true, skipped: 'not_incoming_call' });
+  }
+  if (String(call.STATUS) !== '3') return json({ ok: true, skipped: 'not_completed' });
+  const duration =
+    Number(call.DURATION) > 0 ? Number(call.DURATION) : secondsBetween(call.START_TIME, call.END_TIME);
+  if (!(duration > 0)) return json({ ok: true, skipped: 'zero_duration' });
+
+  const ownerType = String(call.OWNER_TYPE_ID);
+  const ownerId = Number(call.OWNER_ID);
+  const entity = ownerType === '1' ? 'lead' : ownerType === '2' ? 'deal' : '';
+  if (!entity || !ownerId) return json({ ok: true, skipped: 'owner' });
+
+  const getMethod = entity === 'lead' ? 'crm.lead.get' : 'crm.deal.get';
+  const updateMethod = entity === 'lead' ? 'crm.lead.update' : 'crm.deal.update';
+  const existing = await bitrixCall(webhook, getMethod, { id: ownerId });
+  const item = existing && existing.result;
+  if (!item) return json({ ok: true, skipped: 'entity_not_found' });
+  if (String(item.UF_CRM_KALERM_PD_OK) === '1' && String(item.UF_CRM_KALERM_MKT_OK) === '1') {
+    return json({ ok: true, skipped: 'already_set' });
+  }
+
+  const at = new Date().toISOString();
+  const text = callConsentText(duration);
+  const fields = {
+    UF_CRM_KALERM_PD_OK: 1,
+    UF_CRM_KALERM_PD_AT: at,
+    UF_CRM_KALERM_PD_TEXT: text,
+    UF_CRM_KALERM_MKT_OK: 1,
+    UF_CRM_KALERM_MKT_AT: at,
+    UF_CRM_KALERM_MKT_TEXT: text,
+  };
+  const updated = await bitrixCall(webhook, updateMethod, { id: ownerId, fields });
+  if (!updated) return json({ ok: false, error: 'update_failed' }, 502);
+
+  await bitrixCall(webhook, 'crm.timeline.comment.add', {
+    fields: {
+      ENTITY_ID: ownerId,
+      ENTITY_TYPE: entity,
+      COMMENT:
+        `Согласие по звонку: состоялся, длительность ${duration} с. ` +
+        'Проставлены «Да»: обработка персональных данных и рекламные материалы.',
+    },
+  });
+
+  return json({ ok: true, entity, id: ownerId, duration });
+};
+
 const bitrixAdd = async (env, lead) => {
   const webhook = env.BITRIX_WEBHOOK_URL || BITRIX_TEST.webhook;
   if (!webhook) return false;
@@ -311,6 +411,16 @@ export default {
       }
 
       return json({ ok: true });
+    }
+
+    if (url.pathname === '/api/bitrix-event') {
+      if (request.method !== 'POST') {
+        return json({ ok: false, error: 'method_not_allowed' }, 405);
+      }
+      if (url.searchParams.get('key') !== BITRIX_EVENT_KEY) {
+        return json({ ok: false, error: 'forbidden' }, 403);
+      }
+      return bitrixEvent(env, request);
     }
 
     return env.ASSETS.fetch(request);
