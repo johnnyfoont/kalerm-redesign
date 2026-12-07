@@ -116,6 +116,38 @@ const schemaBlocks = [orgSchema, ...(schema ? (Array.isArray(schema) ? schema : 
 
     <script src="../scripts/main.js"></script>
 
+    <!-- Временная диагностика Calltouch: откройте /?ctdebug=1 -->
+    <script is:inline>
+      if (new URLSearchParams(location.search).has('ctdebug')) {
+        var box = document.createElement('div');
+        box.style.cssText =
+          'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#111;color:#fff;' +
+          'font:12px/1.45 monospace;padding:10px 12px;border-radius:8px;max-height:45vh;overflow:auto;white-space:pre-wrap';
+        box.textContent = 'Calltouch: проверяю...';
+        document.addEventListener('DOMContentLoaded', function () {
+          document.body.appendChild(box);
+        });
+        setTimeout(function () {
+          var lines = [];
+          lines.push('ct loaded: ' + (typeof window.ct === 'function' ? 'yes' : 'NO'));
+          lines.push('ct.loaded: ' + (window.ct && window.ct.loaded));
+          try {
+            var p = window.ct && window.ct('calltracking_params', 'gt34z9yh');
+            lines.push('params: ' + JSON.stringify(p));
+          } catch (e) {
+            lines.push('params error: ' + e);
+          }
+          var phones = [].map.call(document.querySelectorAll('a[href^="tel:"]'), function (a) {
+            return a.getAttribute('href') + ' | ' + a.textContent.trim().replace(/\s+/g, ' ');
+          });
+          lines.push('phones:');
+          lines.push(phones.join('\n'));
+          lines.push('cookies: ' + (document.cookie || '(empty)'));
+          box.textContent = lines.join('\n');
+        }, 6000);
+      }
+    </script>
+
     <!-- Yandex.Metrika counter -->
     <script is:inline>
       (function (m, e, t, r, i, k, a) {
