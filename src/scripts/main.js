@@ -3,6 +3,27 @@
 const qs = (sel, root = document) => root.querySelector(sel);
 const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+/* UTM-метки: запоминаем на время визита, чтобы передать в CRM вместе с заявкой */
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+const readUtm = () => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const stored = JSON.parse(window.sessionStorage.getItem('kalerm_utm') || '{}') || {};
+    let changed = false;
+    UTM_KEYS.forEach((key) => {
+      const value = params.get(key);
+      if (value) {
+        stored[key] = value.slice(0, 120);
+        changed = true;
+      }
+    });
+    if (changed) window.sessionStorage.setItem('kalerm_utm', JSON.stringify(stored));
+    return stored;
+  } catch (error) {
+    return {};
+  }
+};
+
 /* Header shadow on scroll */
 const header = qs('#site-header');
 if (header) {
@@ -202,6 +223,7 @@ qsa('.js-lead-form').forEach((form) => {
       page: window.location.pathname,
       website: qs('input[name="website"]', form)?.value || '',
       consent: true,
+      utm: readUtm(),
     };
 
     const originalLabel = submit ? submit.innerHTML : '';

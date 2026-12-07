@@ -28,6 +28,22 @@ $CONFIG = [
     // узнайте chat_id и заполните оба поля.
     'telegram_bot_token' => '',
     'telegram_chat_id'   => '',
+
+    // Битрикс24 (необязательно): входящий вебхук с правами CRM.
+    // URL вида https://company.bitrix24.ru/rest/1/abcd1234efgh5678/
+    // Пока строка пустая — интеграция выключена, заявки идут только на почту.
+    'bitrix_webhook'       => '',
+    'bitrix_entity'        => 'lead', // 'lead' — лид, 'deal' — сделка
+    'bitrix_category_id'   => 0,      // ID воронки; 0 — воронка по умолчанию
+    'bitrix_stage_id'      => '',     // стадия, например 'NEW' или 'C3:NEW'; пусто — первая
+    'bitrix_assigned_by'   => 0,      // ID ответственного; 0 — по умолчанию
+    'bitrix_source_id'     => 'WEB',  // источник в CRM
+    // Разные воронки под разные формы: ключ — source формы, значение — ID воронки.
+    // Если source нет в списке, используется bitrix_category_id.
+    'bitrix_category_by_source' => [
+        // 'rental-cta'  => 3,
+        // 'service-cta' => 4,
+    ],
 ];
 
 header('Content-Type: application/json; charset=utf-8');
@@ -75,6 +91,131 @@ function clean($value, int $max = 500): string
     return text_cut($value, $max);
 }
 
+/**
+ * Создаёт лид (или сделку) в Битрикс24 через входящий вебхук.
+ * Возвращает true, если CRM приняла заявку.
+ */
+function bitrix_send_lead(array $config, array $lead): bool
+{
+    $webhook = rtrim((string) $config['bitrix_webhook'], '/');
+    $method  = $config['bitrix_entity'] === 'deal' ? 'crm.deal.add' : 'crm.lead.add';
+
+    $category = (int) $config['bitrix_category_id'];
+    $map = is_array($config['bitrix_category_by_source'] ?? null) ? $config['bitrix_category_by_source'] : [];
+    if (isset($map[$lead['source']])) {
+        $category = (int) $map[$lead['source']];
+    }
+
+    $utmLine = '';
+    if (!empty($lead['utm'])) {
+        $parts = [];
+        foreach ($lead['utm'] as $key => $value) {
+            $parts[] = $key . '=' . $value;
+        }
+        $utmLine = implode(', ', $parts);
+    }
+
+    $comments = [];
+    if ($lead['comment'] !== '') {
+        $comments[] = 'Задача: ' . $lead['comment'];
+    }
+    $comments[] = 'Страница: ' . $lead['page'];
+    $comments[] = 'Источник формы: ' . $lead['source'];
+    if ($utmLine !== '') {
+        $comments[] = 'UTM: ' . $utmLine;
+    }
+
+    $fields = [
+        'TITLE'              => 'Заявка с сайта — ' . $lead['name'],
+        'NAME'               => $lead['name'],
+        'PHONE'              => [['VALUE' => $lead['phone'], 'VALUE_TYPE' => 'WORK']],
+        'SOURCE_ID'          => (string) $config['bitrix_source_id'],
+        'SOURCE_DESCRIPTION' => $lead['page'] . ($utmLine !== '' ? ' | ' . $utmLine : ''),
+        'COMMENTS'           => implode("\n", $comments),
+        'OPENED'             => 'Y',
+    ];
+    if ($lead['email'] !== '') {
+        $fields['EMAIL'] = [['VALUE' => $lead['email'], 'VALUE_TYPE' => 'WORK']];
+    }
+    if ($category > 0) {
+        $fields['CATEGORY_ID'] = $category;
+    }
+    if ((string) $config['bitrix_stage_id'] !== '') {
+        $fields['STATUS_ID'] = (string) $config['bitrix_stage_id'];
+    }
+    $assigned = (int) $config['bitrix_assigned_by'];
+    if ($assigned > 0) {
+        $fields['ASSIGNED_BY_ID'] = $assigned;
+    }
+    $utmFields = [
+        'utm_source'   => 'UTM_SOURCE',
+        'utm_medium'   => 'UTM_MEDIUM',
+        'utm_campaign' => 'UTM_CAMPAIGN',
+        'utm_content'  => 'UTM_CONTENT',
+        'utm_term'     => 'UTM_TERM',
+    ];
+    foreach ($utmFields as $key => $field) {
+        if (isset($lead['utm'][$key])) {
+            $fields[$field] = $lead['utm'][$key];
+        }
+    }
+
+    $payload = json_encode(
+        ['fields' => $fields, 'params' => ['REGISTER_SONET_EVENT' => 'Y']],
+        JSON_UNESCAPED_UNICODE
+    );
+
+    $url = $webhook . '/' . $method . '.json';
+    $response = null;
+    $status = 0;
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        if ($ch === false) {
+            return false;
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $payload,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 6,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+        ]);
+        $response = curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+    } elseif (ini_get('allow_url_fopen')) {
+        // Запасной вариант для хостингов без curl.
+        $context = stream_context_create([
+            'http' => [
+                'method'        => 'POST',
+                'header'        => "Content-Type: application/json\r\n",
+                'content'       => $payload,
+                'timeout'       => 6,
+                'ignore_errors' => true,
+            ],
+        ]);
+        $response = @file_get_contents($url, false, $context);
+        if (isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $match)) {
+            $status = (int) $match[1];
+        }
+    } else {
+        error_log('Bitrix24: на хостинге нет ни curl, ни allow_url_fopen');
+        return false;
+    }
+
+    $data = is_string($response) ? json_decode($response, true) : null;
+    if ($status >= 200 && $status < 300 && isset($data['result'])) {
+        return true;
+    }
+
+    error_log(
+        'Bitrix24: заявка не создана (HTTP ' . $status . '): '
+        . (is_string($response) ? text_cut($response, 500) : 'нет ответа')
+    );
+    return false;
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     respond(['ok' => false, 'error' => 'method_not_allowed'], 405);
 }
@@ -97,6 +238,15 @@ $comment = clean($body['comment'] ?? '', 2000);
 $source  = clean($body['source'] ?? 'site', 120) ?: 'site';
 $page    = clean($body['page'] ?? '', 200);
 $consent = !empty($body['consent']);
+$utm = [];
+if (isset($body['utm']) && is_array($body['utm'])) {
+    foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as $utmKey) {
+        $utmValue = clean($body['utm'][$utmKey] ?? '', 120);
+        if ($utmValue !== '') {
+            $utm[$utmKey] = $utmValue;
+        }
+    }
+}
 
 $digits = preg_replace('/\D/', '', $phone) ?? '';
 if (text_len($name) < 2 || strlen($digits) < 11) {
@@ -157,6 +307,7 @@ $lead = [
     'comment'   => $comment,
     'source'    => $source,
     'page'      => $page,
+    'utm'       => $utm,
     'createdAt' => gmdate('c'),
     'ip'        => $ip,
     'referer'   => clean($_SERVER['HTTP_REFERER'] ?? '', 300),
@@ -208,14 +359,20 @@ if (
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT        => 5,
         ]);
-        $telegramSent = @curl_exec($ch) !== false;
+    $telegramSent = @curl_exec($ch) !== false;
         curl_close($ch);
     }
 }
 
-// Если заявку не удалось ни записать в файл, ни отправить письмом или в Telegram,
-// честно сообщаем об ошибке — человек напишет на почту напрямую.
-if (!$saved && !$mailed && !$telegramSent) {
+// Битрикс24: создаём лид в нужной воронке, если вебхук настроен.
+$bitrixSent = false;
+if ((string) $CONFIG['bitrix_webhook'] !== '') {
+    $bitrixSent = bitrix_send_lead($CONFIG, $lead);
+}
+
+// Если заявку не удалось ни записать в файл, ни отправить письмом, в Telegram
+// или в Битрикс24, честно сообщаем об ошибке — человек напишет на почту напрямую.
+if (!$saved && !$mailed && !$telegramSent && !$bitrixSent) {
     respond(['ok' => false, 'error' => 'storage'], 500);
 }
 

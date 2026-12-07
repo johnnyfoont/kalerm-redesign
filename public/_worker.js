@@ -5,6 +5,13 @@
  * Bindings:
  *   LEADS            — KV namespace (optional) for storing submissions
  *   LEAD_WEBHOOK_URL — optional webhook (Telegram/Slack/CRM) for instant delivery
+ *   BITRIX_WEBHOOK_URL   — Bitrix24 inbound webhook (optional), e.g.
+ *                          https://company.bitrix24.ru/rest/1/abcd1234efgh5678/
+ *   BITRIX_ENTITY        — 'lead' (default) or 'deal'
+ *   BITRIX_CATEGORY_ID   — funnel (category) ID
+ *   BITRIX_STAGE_ID      — stage code, e.g. 'NEW' or 'C3:NEW'
+ *   BITRIX_ASSIGNED_BY   — responsible user ID
+ *   BITRIX_SOURCE_ID     — CRM source, default 'WEB'
  */
 
 const json = (data, status = 200) =>
@@ -20,6 +27,68 @@ const clean = (value, max = 500) =>
   typeof value === 'string' ? value.trim().slice(0, max) : '';
 
 const digits = (value) => (value || '').replace(/\D/g, '');
+
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+
+const bitrixAdd = async (env, lead) => {
+  if (!env.BITRIX_WEBHOOK_URL) return false;
+
+  const method = env.BITRIX_ENTITY === 'deal' ? 'crm.deal.add' : 'crm.lead.add';
+  const utmLine = UTM_KEYS.filter((key) => lead.utm[key])
+    .map((key) => `${key}=${lead.utm[key]}`)
+    .join(', ');
+  const category = Number(env.BITRIX_CATEGORY_ID || 0);
+
+  const fields = {
+    TITLE: `Заявка с сайта — ${lead.name}`,
+    NAME: lead.name,
+    PHONE: [{ VALUE: lead.phone, VALUE_TYPE: 'WORK' }],
+    SOURCE_ID: env.BITRIX_SOURCE_ID || 'WEB',
+    SOURCE_DESCRIPTION: [lead.page, utmLine].filter(Boolean).join(' | '),
+    COMMENTS: [
+      lead.comment ? `Задача: ${lead.comment}` : '',
+      `Страница: ${lead.page}`,
+      `Источник формы: ${lead.source}`,
+      utmLine ? `UTM: ${utmLine}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n'),
+    OPENED: 'Y',
+  };
+  if (lead.email) fields.EMAIL = [{ VALUE: lead.email, VALUE_TYPE: 'WORK' }];
+  if (category > 0) fields.CATEGORY_ID = category;
+  if (env.BITRIX_STAGE_ID) fields.STATUS_ID = env.BITRIX_STAGE_ID;
+  const assigned = Number(env.BITRIX_ASSIGNED_BY || 0);
+  if (assigned > 0) fields.ASSIGNED_BY_ID = assigned;
+  const utmFields = {
+    utm_source: 'UTM_SOURCE',
+    utm_medium: 'UTM_MEDIUM',
+    utm_campaign: 'UTM_CAMPAIGN',
+    utm_content: 'UTM_CONTENT',
+    utm_term: 'UTM_TERM',
+  };
+  Object.entries(utmFields).forEach(([key, field]) => {
+    if (lead.utm[key]) fields[field] = lead.utm[key];
+  });
+
+  try {
+    const response = await fetch(
+      `${String(env.BITRIX_WEBHOOK_URL).replace(/\/$/, '')}/${method}.json`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ fields, params: { REGISTER_SONET_EVENT: 'Y' } }),
+      }
+    );
+    const data = await response.json().catch(() => null);
+    if (response.ok && data && data.result) return true;
+    console.error('Bitrix24 error', response.status, JSON.stringify(data));
+    return false;
+  } catch (error) {
+    console.error('Bitrix24 request failed', error);
+    return false;
+  }
+};
 
 export default {
   async fetch(request, env) {
@@ -48,6 +117,13 @@ export default {
       const comment = clean(body.comment, 2000);
       const source = clean(body.source, 120) || 'site';
       const page = clean(body.page, 200);
+      const utm = {};
+      if (body.utm && typeof body.utm === 'object') {
+        UTM_KEYS.forEach((key) => {
+          const value = clean(body.utm[key], 120);
+          if (value) utm[key] = value;
+        });
+      }
 
       if (name.length < 2 || digits(phone).length < 11) {
         return json({ ok: false, error: 'validation' }, 422);
@@ -74,6 +150,7 @@ export default {
         comment,
         source,
         page,
+        utm,
         createdAt: new Date().toISOString(),
         country: request.cf?.country || '',
         city: request.cf?.city || '',
@@ -115,6 +192,10 @@ export default {
         } catch (error) {
           console.error('Webhook failed', error);
         }
+      }
+
+      if (env.BITRIX_WEBHOOK_URL) {
+        await bitrixAdd(env, lead);
       }
 
       return json({ ok: true });
