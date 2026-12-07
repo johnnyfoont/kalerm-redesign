@@ -69,6 +69,10 @@ const bitrixCall = async (webhook, method, payload) => {
  */
 const BITRIX_EVENT_KEY = '30f223a4508e2fb9fab9b0ea';
 
+// Токен исходящего вебхука Битрикс24 (показывается при создании).
+// Приходит в auth[application_token] — по нему проверяем подлинность запроса.
+const BITRIX_EVENT_TOKEN = 'urtee9x9m6b0ynlf53s5iamj88492qx5';
+
 const callConsentText = (duration) =>
   'Согласен на обработку персональных данных и получение рекламных материалов ' +
   'в соответствии с политикой (https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent). ' +
@@ -97,6 +101,11 @@ const bitrixEvent = async (env, request) => {
     }
   } catch (error) {
     return json({ ok: false, error: 'invalid_body' }, 400);
+  }
+
+  const token = params['auth[application_token]'] || (params.auth && params.auth.application_token) || '';
+  if (token !== BITRIX_EVENT_TOKEN) {
+    return json({ ok: false, error: 'forbidden' }, 403);
   }
 
   const event = params.event || '';
