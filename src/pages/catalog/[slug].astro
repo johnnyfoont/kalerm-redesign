@@ -175,7 +175,7 @@ const schema = {
         </div>
         <a class="link-arrow" href="/catalog">Весь каталог <Icon name="arrow-up-right" size={15} /></a>
       </div>
-      <div class="product-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="product-grid product-grid--3">
         {others.map((item, i) => <ProductCard product={item} index={i} />)}
       </div>
     </div>
