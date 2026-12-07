@@ -37,7 +37,7 @@ const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ut
  * удалить отсюда и задать через Environment variables проекта Pages.
  */
 const BITRIX_TEST = {
-  webhook: 'https://multiliga.bitrix24.ru/rest/375/in1mqwa5s7u3hxq0/',
+  webhook: '', // задаётся через переменную окружения BITRIX_WEBHOOK_URL
   entity: 'deal',
   categoryId: 13,
 };
@@ -65,17 +65,17 @@ const bitrixCall = async (webhook, method, payload) => {
 
 /**
  * Исходящий вебхук Битрикс24: секретный ключ в URL обработчика.
- * URL для настройки: https://kalerm.pages.dev/api/bitrix-event?key=30f223a4508e2fb9fab9b0ea
+ * URL для настройки: https://<домен>/api/bitrix-event?key=<BITRIX_EVENT_KEY>
  *
  * По завершении входящего состоявшегося звонка ставим «Да» в поля согласия
  * на обработку ПД и на рекламные материалы (как в форме сайта).
  * Пропущенные и нулевые по длительности звонки не трогаем.
  */
-const BITRIX_EVENT_KEY = '30f223a4508e2fb9fab9b0ea';
+const BITRIX_EVENT_KEY = ''; // задаётся через переменную окружения, в коде ключей нет
 
 // Токен исходящего вебхука Битрикс24 (показывается при создании).
 // Приходит в auth[application_token] — по нему проверяем подлинность запроса.
-const BITRIX_EVENT_TOKEN = 'urtee9x9m6b0ynlf53s5iamj88492qx5';
+const BITRIX_EVENT_TOKEN = ''; // задаётся через переменную окружения, в коде ключей нет
 
 const callConsentText = (duration) =>
   'Согласен на обработку персональных данных и получение рекламных материалов ' +
@@ -108,7 +108,7 @@ const bitrixEvent = async (env, request, ctx) => {
   }
 
   const token = params['auth[application_token]'] || (params.auth && params.auth.application_token) || '';
-  if (token !== BITRIX_EVENT_TOKEN) {
+  if (!BITRIX_EVENT_TOKEN || token !== BITRIX_EVENT_TOKEN) {
     return json({ ok: false, error: 'forbidden' }, 403);
   }
 
@@ -439,7 +439,7 @@ export default {
       if (request.method !== 'POST') {
         return json({ ok: false, error: 'method_not_allowed' }, 405);
       }
-      if (url.searchParams.get('key') !== BITRIX_EVENT_KEY) {
+      if (!BITRIX_EVENT_KEY || url.searchParams.get('key') !== BITRIX_EVENT_KEY) {
         return json({ ok: false, error: 'forbidden' }, 403);
       }
       return bitrixEvent(env, request, ctx);

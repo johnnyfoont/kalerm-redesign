@@ -36,6 +36,7 @@ jobs:
           rm -rf deploy
           cp -r dist deploy
           cp ru-hosting/.htaccess deploy/.htaccess
+          rm -f deploy/_worker.js
           find deploy -name '*.map' -delete
 
       - name: Upload to REG.RU via FTP
