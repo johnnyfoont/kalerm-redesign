@@ -123,10 +123,14 @@ const bitrixEvent = async (env, request) => {
   if (String(call.TYPE_ID) !== '2' || String(call.DIRECTION) !== '1') {
     return json({ ok: true, skipped: 'not_incoming_call' });
   }
-  if (String(call.STATUS) !== '3') return json({ ok: true, skipped: 'not_completed' });
+  // Ждём именно окончания разговора: у звонка должен быть END_TIME.
+  // Статус «завершён» Битрикс иногда ставит с задержкой до 10 минут,
+  // поэтому на него не опираемся — достаточно END_TIME и длительности.
+  if (!call.END_TIME) return json({ ok: true, skipped: 'not_ended' });
   const duration =
     Number(call.DURATION) > 0 ? Number(call.DURATION) : secondsBetween(call.START_TIME, call.END_TIME);
-  if (!(duration > 0)) return json({ ok: true, skipped: 'zero_duration' });
+  // Короче 3 секунд — считаем, что фразу IVR клиент не услышал.
+  if (!(duration >= 3)) return json({ ok: true, skipped: 'too_short' });
 
   const ownerType = String(call.OWNER_TYPE_ID);
   const ownerId = Number(call.OWNER_ID);
