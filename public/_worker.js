@@ -30,6 +30,18 @@ const digits = (value) => (value || '').replace(/\D/g, '');
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 
+/**
+ * ТЕСТОВЫЕ настройки Битрикс24 (воронка «Kalerm», сделки).
+ * Используются, пока в переменных окружения Cloudflare не задан BITRIX_WEBHOOK_URL.
+ * Вебхук временный: после проверок его нужно перевыпустить в Битрикс24,
+ * удалить отсюда и задать через Environment variables проекта Pages.
+ */
+const BITRIX_TEST = {
+  webhook: 'https://multiliga.bitrix24.ru/rest/375/in1mqwa5s7u3hxq0/',
+  entity: 'deal',
+  categoryId: 13,
+};
+
 const bitrixCall = async (webhook, method, payload) => {
   try {
     const response = await fetch(`${String(webhook).replace(/\/$/, '')}/${method}.json`, {
@@ -48,14 +60,15 @@ const bitrixCall = async (webhook, method, payload) => {
 };
 
 const bitrixAdd = async (env, lead) => {
-  if (!env.BITRIX_WEBHOOK_URL) return false;
+  const webhook = env.BITRIX_WEBHOOK_URL || BITRIX_TEST.webhook;
+  if (!webhook) return false;
 
-  const isDeal = env.BITRIX_ENTITY === 'deal';
+  const isDeal = (env.BITRIX_ENTITY || BITRIX_TEST.entity) === 'deal';
   const sourceId = env.BITRIX_SOURCE_ID || 'WEB';
   const utmLine = UTM_KEYS.filter((key) => lead.utm[key])
     .map((key) => `${key}=${lead.utm[key]}`)
     .join(', ');
-  const category = Number(env.BITRIX_CATEGORY_ID || 0);
+  const category = Number(env.BITRIX_CATEGORY_ID || BITRIX_TEST.categoryId || 0);
 
   const comments = [
     lead.comment ? `Задача: ${lead.comment}` : '',
@@ -78,7 +91,7 @@ const bitrixAdd = async (env, lead) => {
       OPENED: 'Y',
     };
     if (lead.email) contactFields.EMAIL = [{ VALUE: lead.email, VALUE_TYPE: 'WORK' }];
-    const contact = await bitrixCall(env.BITRIX_WEBHOOK_URL, 'crm.contact.add', {
+    const contact = await bitrixCall(webhook, 'crm.contact.add', {
       fields: contactFields,
     });
     if (contact) contactId = Number(contact.result) || 0;
@@ -114,7 +127,7 @@ const bitrixAdd = async (env, lead) => {
   });
 
   const method = isDeal ? 'crm.deal.add' : 'crm.lead.add';
-  const result = await bitrixCall(env.BITRIX_WEBHOOK_URL, method, {
+  const result = await bitrixCall(webhook, method, {
     fields,
     params: { REGISTER_SONET_EVENT: 'Y' },
   });
@@ -227,13 +240,11 @@ export default {
 
       // Заявка уже сохранена в KV — отвечаем сразу, а сделку в Битрикс24
       // создаём после ответа, чтобы человек не ждал CRM.
-      if (env.BITRIX_WEBHOOK_URL) {
-        const task = bitrixAdd(env, lead);
-        if (ctx && typeof ctx.waitUntil === 'function') {
-          ctx.waitUntil(task);
-        } else {
-          await task;
-        }
+      const task = bitrixAdd(env, lead);
+      if (ctx && typeof ctx.waitUntil === 'function') {
+        ctx.waitUntil(task);
+      } else {
+        await task;
       }
 
       return json({ ok: true });
