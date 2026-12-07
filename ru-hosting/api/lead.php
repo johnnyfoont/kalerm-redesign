@@ -15,9 +15,10 @@ $CONFIG = [
     'email_to'   => 'info@kalerm.ru',
     'email_from' => 'site@kalerm.ru',
 
-    // Папка для заявок. По умолчанию — рядом с public_html, чтобы файлы
-    // не были доступны из браузера. Если хостинг не разрешает запись
-    // выше public_html, укажите __DIR__ . '/../leads'.
+    // Папка для заявок. Сначала пробуем положить её выше корня сайта,
+    // чтобы файлы точно не были доступны из браузера. Если хостинг не даёт
+    // писать выше корня — используем папку внутри сайта (она закрыта
+    // правилами в .htaccess и собственным .htaccess).
     'leads_dir'  => dirname(__DIR__, 2) . '/kalerm-leads',
 
     // Не чаще одной заявки с одного IP в N секунд
@@ -106,12 +107,40 @@ if (!$consent) {
 }
 
 $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-$dir = $CONFIG['leads_dir'];
-if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
-    $dir = __DIR__ . '/../leads';
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0750, true);
+
+// Выбираем первую папку, куда реально можем писать.
+$dir = null;
+$candidates = [
+    $CONFIG['leads_dir'],                 // выше корня сайта
+    dirname(__DIR__) . '/kalerm-leads',   // в корне сайта, закрыта .htaccess
+    sys_get_temp_dir() . '/kalerm-leads', // крайний случай
+];
+foreach ($candidates as $candidate) {
+    if (!is_dir($candidate)) {
+        @mkdir($candidate, 0775, true);
     }
+    if (is_dir($candidate) && is_writable($candidate)) {
+        $dir = $candidate;
+        break;
+    }
+}
+if ($dir === null) {
+    respond(['ok' => false, 'error' => 'storage'], 500);
+}
+
+// Если папка оказалась внутри сайта — дополнительно закрываем её от браузера.
+$insideRoot = strpos(realpath($dir) ?: $dir, realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '') === 0;
+if ($insideRoot && !is_file($dir . '/.htaccess')) {
+    @file_put_contents($dir . '/.htaccess', implode("\n", [
+        '<IfModule mod_authz_core.c>',
+        '  Require all denied',
+        '</IfModule>',
+        '<IfModule !mod_authz_core.c>',
+        '  Order allow,deny',
+        '  Deny from all',
+        '</IfModule>',
+        '',
+    ]));
 }
 
 // Ограничение частоты по IP
