@@ -24,6 +24,21 @@ const readUtm = () => {
   }
 };
 
+/* Сессия Calltouch — чтобы связать заявку с рекламным источником звонка */
+const CALLTOUCH_MOD_ID = 'gt34z9yh';
+const readCtSession = () => {
+  try {
+    if (typeof window.ct === 'function') {
+      const params = window.ct('calltracking_params', CALLTOUCH_MOD_ID);
+      if (params && params.sessionId) return String(params.sessionId);
+    }
+  } catch (error) {
+    /* скрипт Calltouch заблокирован или ещё не загрузился */
+  }
+  const match = document.cookie.match(/(?:^|;\s*)_ct_session_id=(\d+)/);
+  return match ? match[1] : '';
+};
+
 /* Header shadow on scroll */
 const header = qs('#site-header');
 if (header) {
@@ -224,6 +239,7 @@ qsa('.js-lead-form').forEach((form) => {
       website: qs('input[name="website"]', form)?.value || '',
       consent: true,
       utm: readUtm(),
+      ct_session_id: readCtSession(),
     };
 
     const originalLabel = submit ? submit.innerHTML : '';

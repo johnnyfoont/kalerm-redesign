@@ -48,6 +48,11 @@ $CONFIG = [
     'bitrix_mkt_at_field'       => 'UF_CRM_KALERM_MKT_AT',
     'bitrix_mkt_text_field'     => 'UF_CRM_KALERM_MKT_TEXT',
     'bitrix_consent_text'       => 'Согласен на обработку персональных данных и получение рекламных материалов в соответствии с политикой (https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent)',
+    // Calltouch: заявки с сайта попадают в журнал и связываются с сессией
+    // посетителя (рекламным источником). site_id — ID сайта в Calltouch.
+    'calltouch_enabled'         => true,
+    'calltouch_site_id'         => '85505',
+    'calltouch_require_session' => true,
     // Разные воронки под разные формы: ключ — source формы, значение — ID воронки.
     // Если source нет в списке, используется bitrix_category_id.
     'bitrix_category_by_source' => [
@@ -316,6 +321,85 @@ function bitrix_send_lead(array $config, array $lead): bool
     return $result !== null;
 }
 
+/**
+ * Передача заявки в журнал Calltouch. Без sessionId источник не определить,
+ * поэтому по умолчанию такие заявки не отправляем (в Битрикс они уже ушли).
+ */
+function calltouch_send_lead(array $config, array $lead): bool
+{
+    if (empty($config['calltouch_enabled'])) {
+        return false;
+    }
+    $siteId = (string) ($config['calltouch_site_id'] ?? '');
+    if ($siteId === '') {
+        return false;
+    }
+    $sessionId = (string) ($lead['ct_session_id'] ?? '');
+    if ($sessionId === '' && !empty($config['calltouch_require_session'])) {
+        return false;
+    }
+
+    $data = [
+        'subject'     => 'Заявка с сайта kalerm.ru — ' . (string) ($lead['source'] ?? 'site'),
+        'sessionId'   => $sessionId,
+        'fio'         => (string) ($lead['name'] ?? ''),
+        'phoneNumber' => (string) ($lead['phone'] ?? ''),
+    ];
+    if (!empty($lead['email'])) {
+        $data['email'] = (string) $lead['email'];
+    }
+    if (!empty($lead['comment'])) {
+        $data['comment'] = (string) $lead['comment'];
+    }
+    if (!empty($lead['page'])) {
+        $data['requestUrl'] = 'https://kalerm.ru' . $lead['page'];
+    }
+    $tags = array_filter([
+        (string) ($lead['utm']['utm_source'] ?? ''),
+        (string) ($lead['utm']['utm_medium'] ?? ''),
+        (string) ($lead['utm']['utm_campaign'] ?? ''),
+    ]);
+    if ($tags) {
+        $data['tags'] = implode(',', $tags);
+    }
+
+    $url = 'https://api.calltouch.ru/calls-service/RestAPI/requests/'
+        . rawurlencode($siteId) . '/register/';
+    $payload = http_build_query($data);
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        if ($ch === false) {
+            return false;
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $payload,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 6,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/x-www-form-urlencoded;charset=UTF-8'],
+        ]);
+        $response = @curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($response === false) {
+            error_log('Calltouch: request failed');
+            return false;
+        }
+        return $code >= 200 && $code < 300;
+    }
+
+    $context = stream_context_create([
+        'http' => [
+            'method'  => 'POST',
+            'header'  => "Content-Type: application/x-www-form-urlencoded;charset=UTF-8\r\n",
+            'content' => $payload,
+            'timeout' => 6,
+        ],
+    ]);
+    return @file_get_contents($url, false, $context) !== false;
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     respond(['ok' => false, 'error' => 'method_not_allowed'], 405);
 }
@@ -337,6 +421,7 @@ $email   = clean($body['email'] ?? '', 160);
 $comment = clean($body['comment'] ?? '', 2000);
 $source  = clean($body['source'] ?? 'site', 120) ?: 'site';
 $page    = clean($body['page'] ?? '', 200);
+$ctSessionId = clean($body['ct_session_id'] ?? '', 40);
 $consent = !empty($body['consent']);
 $utm = [];
 if (isset($body['utm']) && is_array($body['utm'])) {
@@ -407,6 +492,7 @@ $lead = [
     'comment'   => $comment,
     'source'    => $source,
     'page'      => $page,
+    'ct_session_id' => $ctSessionId,
     'utm'       => $utm,
     'createdAt' => gmdate('c'),
     'ip'        => $ip,
@@ -486,6 +572,7 @@ if ($saved || $mailed || $telegramSent) {
     if ($bitrixConfigured) {
         bitrix_send_lead($CONFIG, $lead);
     }
+    calltouch_send_lead($CONFIG, $lead);
     exit;
 }
 

@@ -156,6 +156,41 @@ const bitrixAdd = async (env, lead) => {
   return result !== null;
 };
 
+// Заявка в журнал Calltouch: привязываем к сессии посетителя, чтобы был виден
+// рекламный источник. Если скрипт Calltouch не отработал (домен не отслеживается
+// или скрипт заблокирован), заявку не отправляем — в Битрикс она уже ушла.
+const calltouchAdd = async (env, lead) => {
+  if (!lead.ctSessionId && (env.CALLTOUCH_REQUIRE_SESSION || '1') !== '0') return false;
+  const siteId = env.CALLTOUCH_SITE_ID || '85505';
+  const base = env.CALLTOUCH_API_BASE || 'https://api.calltouch.ru/calls-service/RestAPI';
+  const params = new URLSearchParams();
+  params.set('subject', `Заявка с сайта kalerm.ru — ${lead.source}`);
+  params.set('sessionId', lead.ctSessionId || '');
+  params.set('fio', lead.name);
+  params.set('phoneNumber', lead.phone);
+  if (lead.email) params.set('email', lead.email);
+  if (lead.comment) params.set('comment', lead.comment);
+  if (lead.page) params.set('requestUrl', `https://kalerm.ru${lead.page}`);
+  const tags = [lead.utm?.utm_source, lead.utm?.utm_medium, lead.utm?.utm_campaign].filter(Boolean);
+  if (tags.length) params.set('tags', tags.join(','));
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    const response = await fetch(`${base}/requests/${siteId}/register/`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: params.toString(),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    return response.ok;
+  } catch (error) {
+    console.error('Calltouch request failed', error);
+    return false;
+  }
+};
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -183,6 +218,7 @@ export default {
       const comment = clean(body.comment, 2000);
       const source = clean(body.source, 120) || 'site';
       const page = clean(body.page, 200);
+      const ctSessionId = clean(body.ct_session_id, 40);
       const utm = {};
       if (body.utm && typeof body.utm === 'object') {
         UTM_KEYS.forEach((key) => {
@@ -216,6 +252,7 @@ export default {
         comment,
         source,
         page,
+        ctSessionId,
         utm,
         createdAt: new Date().toISOString(),
         country: request.cf?.country || '',
@@ -265,8 +302,10 @@ export default {
       const task = bitrixAdd(env, lead);
       if (ctx && typeof ctx.waitUntil === 'function') {
         ctx.waitUntil(task);
+        ctx.waitUntil(calltouchAdd(env, lead));
       } else {
         await task;
+        await calltouchAdd(env, lead);
       }
 
       return json({ ok: true });
