@@ -38,12 +38,16 @@ $CONFIG = [
     'bitrix_stage_id'      => '',     // стадия, например 'NEW' или 'C3:NEW'; пусто — первая
     'bitrix_assigned_by'   => 0,      // ID ответственного; 0 — по умолчанию
     'bitrix_source_id'     => 'WEB',  // источник в CRM
-    // Поля карточки сделки для фиксации согласия на обработку ПД.
+    // Поля карточки сделки для фиксации согласия на обработку ПД
+    // и на получение рекламных материалов.
     // Это пользовательские поля вашего Битрикс24; пустая строка — не заполнять.
     'bitrix_consent_ok_field'   => 'UF_CRM_KALERM_PD_OK',
     'bitrix_consent_at_field'   => 'UF_CRM_KALERM_PD_AT',
     'bitrix_consent_text_field' => 'UF_CRM_KALERM_PD_TEXT',
-    'bitrix_consent_text'       => 'Согласен на обработку персональных данных в соответствии с политикой (https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent)',
+    'bitrix_mkt_ok_field'       => 'UF_CRM_KALERM_MKT_OK',
+    'bitrix_mkt_at_field'       => 'UF_CRM_KALERM_MKT_AT',
+    'bitrix_mkt_text_field'     => 'UF_CRM_KALERM_MKT_TEXT',
+    'bitrix_consent_text'       => 'Согласен на обработку персональных данных и получение рекламных материалов в соответствии с политикой (https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent)',
     // Разные воронки под разные формы: ключ — source формы, значение — ID воронки.
     // Если source нет в списке, используется bitrix_category_id.
     'bitrix_category_by_source' => [
@@ -257,19 +261,33 @@ function bitrix_send_lead(array $config, array $lead): bool
         }
     }
 
-    // Согласие на обработку ПД — в пользовательские поля карточки сделки.
+    // Согласие на обработку ПД и на рекламные материалы — в поля карточки сделки.
     if ($isDeal) {
         $consentOkField = (string) ($config['bitrix_consent_ok_field'] ?? '');
         $consentAtField = (string) ($config['bitrix_consent_at_field'] ?? '');
         $consentTextField = (string) ($config['bitrix_consent_text_field'] ?? '');
+        $mktOkField = (string) ($config['bitrix_mkt_ok_field'] ?? '');
+        $mktAtField = (string) ($config['bitrix_mkt_at_field'] ?? '');
+        $mktTextField = (string) ($config['bitrix_mkt_text_field'] ?? '');
+        $consentAt = date('c');
+        $consentText = (string) ($config['bitrix_consent_text'] ?? '');
         if ($consentOkField !== '') {
             $fields[$consentOkField] = 1;
         }
         if ($consentAtField !== '') {
-            $fields[$consentAtField] = date('c');
+            $fields[$consentAtField] = $consentAt;
         }
-        if ($consentTextField !== '' && (string) ($config['bitrix_consent_text'] ?? '') !== '') {
-            $fields[$consentTextField] = (string) $config['bitrix_consent_text'];
+        if ($consentTextField !== '' && $consentText !== '') {
+            $fields[$consentTextField] = $consentText;
+        }
+        if ($mktOkField !== '') {
+            $fields[$mktOkField] = 1;
+        }
+        if ($mktAtField !== '') {
+            $fields[$mktAtField] = $consentAt;
+        }
+        if ($mktTextField !== '' && $consentText !== '') {
+            $fields[$mktTextField] = $consentText;
         }
     }
 
