@@ -40,7 +40,7 @@ const isActive = (href: string) => current === href || current.startsWith(href +
     </nav>
 
     <div class="header__actions">
-      <a class="header__phone" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="header__phone" href={site.phoneHref}>{site.phone}</a>
       <a class="btn btn--primary btn--sm" href="/catalog">Подобрать модель</a>
       <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" data-menu-open>
         <span></span>
@@ -70,6 +70,7 @@ const isActive = (href: string) => current === href || current.startsWith(href +
   </nav>
   <div class="mobile-menu__foot">
     <a class="btn btn--primary btn--block" href="/catalog">Подобрать кофемашину</a>
+    <a class="mobile-menu__contact mobile-menu__phone" href={site.phoneHref}>{site.phone}</a>
     <a class="mobile-menu__contact" href={`mailto:${site.email}`}>{site.email}</a>
     <span class="mobile-menu__contact">{site.addressShort}</span>
   </div>

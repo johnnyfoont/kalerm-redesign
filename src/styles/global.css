@@ -602,6 +602,12 @@ ol {
   color: var(--muted);
 }
 
+.mobile-menu__phone {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
 /* --------------------------------------------------------------------------
    Hero
    -------------------------------------------------------------------------- */
@@ -2603,6 +2609,16 @@ ol {
   font-weight: 650;
   border-bottom: 1px solid var(--line-2);
   padding-bottom: 2px;
+}
+
+.footer__phone {
+  display: block;
+  font-size: 17px;
+}
+
+.footer__mail + .footer__mail {
+  display: block;
+  margin-top: 4px;
 }
 
 .footer__mail:hover {

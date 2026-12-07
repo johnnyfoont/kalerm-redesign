@@ -12,7 +12,7 @@ const yandexUrl =
 
 <BaseLayout
   title="Контакты Kalerm Russia"
-  description="Контакты официального дистрибьютора Kalerm в России: Москва, 2-я Мелитопольская, 21. Почта info@kalerm.ru, консультация по подбору и сервису кофемашин."
+  description="Контакты официального дистрибьютора Kalerm в России: Москва, 2-я Мелитопольская, 21. Телефон +7 495 129-92-29, почта info@kalerm.ru, консультация по подбору и сервису кофемашин."
 >
   <section class="page-hero page-hero--soft">
     <div class="container">
@@ -46,6 +46,16 @@ const yandexUrl =
         <div>
           <div class="contact-list">
             <div class="contact-item">
+              <span class="contact-item__icon"><Icon name="phone" size={17} /></span>
+              <div>
+                <div class="contact-item__label">Звонок</div>
+                <div class="contact-item__value"><a href={site.phoneHref}>{site.phone}</a></div>
+                <p style="margin-top: 4px; font-size: 13px; color: var(--muted);">
+                  Позвоните или оставьте телефон в форме — перезвоним и ответим на вопросы.
+                </p>
+              </div>
+            </div>
+            <div class="contact-item">
               <span class="contact-item__icon"><Icon name="mail" size={17} /></span>
               <div>
                 <div class="contact-item__label">Почта</div>
@@ -57,16 +67,6 @@ const yandexUrl =
               <div>
                 <div class="contact-item__label">Адрес</div>
                 <div class="contact-item__value">{site.addressShort}</div>
-              </div>
-            </div>
-            <div class="contact-item">
-              <span class="contact-item__icon"><Icon name="phone" size={17} /></span>
-              <div>
-                <div class="contact-item__label">Звонок</div>
-                <div class="contact-item__value">Заказать обратный звонок</div>
-                <p style="margin-top: 4px; font-size: 13px; color: var(--muted);">
-                  Оставьте телефон в форме — перезвоним и ответим на вопросы.
-                </p>
               </div>
             </div>
           </div>

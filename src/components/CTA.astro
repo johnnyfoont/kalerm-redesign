@@ -27,6 +27,13 @@ const {
         <p class="cta__text">{text}</p>
 
         <div class="cta__contacts">
+          <a class="cta__contact" href={site.phoneHref}>
+            <span class="cta__contact-icon"><Icon name="phone" size={17} /></span>
+            <span>
+              {site.phone}
+              <small>Звоните в рабочее время</small>
+            </span>
+          </a>
           <a class="cta__contact" href={`mailto:${site.email}`}>
             <span class="cta__contact-icon"><Icon name="mail" size={17} /></span>
             <span>

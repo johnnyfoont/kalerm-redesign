@@ -3,6 +3,8 @@ export const site = {
   legalName: 'АО ЦАТТ «АВАНГАРД»',
   ogrn: '1197746190608',
   email: 'info@kalerm.ru',
+  phone: '+7 495 129-92-29',
+  phoneHref: 'tel:+74951299229',
   address: 'Москва, 2-я Мелитопольская улица, 21',
   addressShort: 'Москва, 2-я Мелитопольская, 21',
   url: 'https://kalerm.ru',

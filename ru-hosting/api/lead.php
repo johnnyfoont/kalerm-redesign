@@ -38,6 +38,12 @@ $CONFIG = [
     'bitrix_stage_id'      => '',     // стадия, например 'NEW' или 'C3:NEW'; пусто — первая
     'bitrix_assigned_by'   => 0,      // ID ответственного; 0 — по умолчанию
     'bitrix_source_id'     => 'WEB',  // источник в CRM
+    // Поля карточки сделки для фиксации согласия на обработку ПД.
+    // Это пользовательские поля вашего Битрикс24; пустая строка — не заполнять.
+    'bitrix_consent_ok_field'   => 'UF_CRM_KALERM_PD_OK',
+    'bitrix_consent_at_field'   => 'UF_CRM_KALERM_PD_AT',
+    'bitrix_consent_text_field' => 'UF_CRM_KALERM_PD_TEXT',
+    'bitrix_consent_text'       => 'Согласен на обработку персональных данных в соответствии с политикой (https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent)',
     // Разные воронки под разные формы: ключ — source формы, значение — ID воронки.
     // Если source нет в списке, используется bitrix_category_id.
     'bitrix_category_by_source' => [
@@ -251,12 +257,43 @@ function bitrix_send_lead(array $config, array $lead): bool
         }
     }
 
+    // Согласие на обработку ПД — в пользовательские поля карточки сделки.
+    if ($isDeal) {
+        $consentOkField = (string) ($config['bitrix_consent_ok_field'] ?? '');
+        $consentAtField = (string) ($config['bitrix_consent_at_field'] ?? '');
+        $consentTextField = (string) ($config['bitrix_consent_text_field'] ?? '');
+        if ($consentOkField !== '') {
+            $fields[$consentOkField] = 1;
+        }
+        if ($consentAtField !== '') {
+            $fields[$consentAtField] = date('c');
+        }
+        if ($consentTextField !== '' && (string) ($config['bitrix_consent_text'] ?? '') !== '') {
+            $fields[$consentTextField] = (string) $config['bitrix_consent_text'];
+        }
+    }
+
     $method = $isDeal ? 'crm.deal.add' : 'crm.lead.add';
     $result = bitrix_call(
         $webhook,
         $method,
         ['fields' => $fields, 'params' => ['REGISTER_SONET_EVENT' => 'Y']]
     );
+
+    // Комментарий из формы — отдельной записью в ленте сделки, чтобы он был
+    // на виду в карточке, а не только в поле «Комментарий».
+    if ($isDeal && $result !== null) {
+        $dealId = (int) ($result['result'] ?? 0);
+        if ($dealId > 0) {
+            bitrix_call($webhook, 'crm.timeline.comment.add', [
+                'fields' => [
+                    'ENTITY_ID'   => $dealId,
+                    'ENTITY_TYPE' => 'deal',
+                    'COMMENT'     => implode("\n", $comments),
+                ],
+            ]);
+        }
+    }
 
     return $result !== null;
 }

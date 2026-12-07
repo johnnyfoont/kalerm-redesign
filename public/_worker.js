@@ -126,11 +126,28 @@ const bitrixAdd = async (env, lead) => {
     if (lead.utm[key]) fields[field] = lead.utm[key];
   });
 
+  // Согласие на обработку ПД — в пользовательские поля карточки сделки.
+  if (isDeal) {
+    fields[env.BITRIX_CONSENT_OK_FIELD || 'UF_CRM_KALERM_PD_OK'] = 1;
+    fields[env.BITRIX_CONSENT_AT_FIELD || 'UF_CRM_KALERM_PD_AT'] = new Date().toISOString();
+    fields[env.BITRIX_CONSENT_TEXT_FIELD || 'UF_CRM_KALERM_PD_TEXT'] =
+      'Согласен на обработку персональных данных в соответствии с политикой ' +
+      '(https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent)';
+  }
+
   const method = isDeal ? 'crm.deal.add' : 'crm.lead.add';
   const result = await bitrixCall(webhook, method, {
     fields,
     params: { REGISTER_SONET_EVENT: 'Y' },
   });
+
+  // Комментарий из формы — отдельной записью в ленте сделки.
+  if (isDeal && result && result.result) {
+    await bitrixCall(webhook, 'crm.timeline.comment.add', {
+      fields: { ENTITY_ID: Number(result.result), ENTITY_TYPE: 'deal', COMMENT: comments },
+    });
+  }
+
   return result !== null;
 };
 
