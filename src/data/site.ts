@@ -5,7 +5,7 @@ export const site = {
   email: 'info@kalerm.ru',
   address: 'Москва, 2-я Мелитопольская улица, 21',
   addressShort: 'Москва, 2-я Мелитопольская, 21',
-  url: 'https://kalerm.pages.dev',
+  url: 'https://kalerm.ru',
   description:
     'Профессиональные автоматические кофемашины Kalerm для офисов, кафе, ресторанов, отелей и АЗС. Подбор, поставка, установка, настройка и сервис по России.',
 };

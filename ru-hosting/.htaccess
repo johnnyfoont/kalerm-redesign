@@ -1,0 +1,65 @@
+# Kalerm — конфигурация Apache для статического сайта
+AddDefaultCharset UTF-8
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Красивый адрес API: /api/lead -> /api/lead.php
+  RewriteRule ^api/lead/?$ api/lead.php [L,QSA]
+  # На всякий случай закрываем папку с заявками, если она внутри public_html
+  RewriteRule ^(kalerm-)?leads(/|$) - [F,L]
+
+  # Редирект на HTTPS. Раскомментируйте после выпуска SSL-сертификата,
+  # если хостинг не включает его автоматически.
+  # RewriteCond %{HTTPS} off
+  # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Страница 404
+ErrorDocument 404 /404.html
+
+# Типы файлов
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType font/woff .woff
+  AddType image/webp .webp
+  AddType image/svg+xml .svg
+  AddType application/javascript .js
+</IfModule>
+
+# Сжатие
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json image/svg+xml
+</IfModule>
+
+# Кэширование
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 30 days"
+  ExpiresByType application/javascript "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 365 days"
+</IfModule>
+
+# Базовые заголовки безопасности
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Служебные файлы не отдаём наружу
+<FilesMatch "\.(jsonl|log|md|sh|bak)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

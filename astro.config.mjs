@@ -2,7 +2,9 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://kalerm.pages.dev',
+  // Основной адрес сайта: canonical, Open Graph, sitemap.
+  // При сборке можно переопределить переменной окружения SITE_URL.
+  site: process.env.SITE_URL || 'https://kalerm.ru',
   integrations: [sitemap()],
   build: {
     inlineStylesheets: 'auto',

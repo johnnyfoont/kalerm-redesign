@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Собирает сайт и готовит папку для загрузки на российский хостинг.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+npm run build
+
+rm -rf ru-hosting/public_html
+mkdir -p ru-hosting/public_html/api
+cp -r dist/. ru-hosting/public_html/
+cp ru-hosting/.htaccess ru-hosting/public_html/.htaccess
+cp ru-hosting/api/lead.php ru-hosting/public_html/api/lead.php
+rm -f ru-hosting/public_html/_worker.js
+
+echo "Готово: ru-hosting/public_html — загрузите её содержимое на хостинг."

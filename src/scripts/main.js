@@ -217,7 +217,18 @@ qsa('.js-lead-form').forEach((form) => {
         body: JSON.stringify(payload),
       });
 
-      if (!response.ok) throw new Error('Request failed');
+      if (!response.ok) {
+        if (response.status === 429) {
+          showError('Заявка уже отправлена. Если нужно что-то добавить, напишите на info@kalerm.ru.');
+        } else if (response.status === 422) {
+          showError('Проверьте, пожалуйста, имя и телефон — они заполнены не полностью.');
+        } else {
+          showError(
+            'Не удалось отправить заявку. Напишите нам на info@kalerm.ru — ответим в рабочее время.'
+          );
+        }
+        return;
+      }
 
       form.querySelectorAll('.field, .checkbox, .form__note, button[type="submit"]').forEach((el) => {
         el.style.display = 'none';
