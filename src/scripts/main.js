@@ -236,6 +236,7 @@ qsa('.js-lead-form').forEach((form) => {
       comment: comment ? comment.value.trim() : '',
       source: form.dataset.source || 'site',
       page: window.location.pathname,
+      page_url: window.location.href.slice(0, 300),
       website: qs('input[name="website"]', form)?.value || '',
       consent: true,
       utm: readUtm(),

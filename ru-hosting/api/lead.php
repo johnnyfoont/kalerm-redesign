@@ -351,7 +351,10 @@ function calltouch_send_lead(array $config, array $lead): bool
     if (!empty($lead['comment'])) {
         $data['comment'] = (string) $lead['comment'];
     }
-    if (!empty($lead['page'])) {
+    $pageUrl = (string) ($lead['page_url'] ?? '');
+    if ($pageUrl !== '' && preg_match('#^https?://#i', $pageUrl)) {
+        $data['requestUrl'] = $pageUrl;
+    } elseif (!empty($lead['page'])) {
         $data['requestUrl'] = 'https://kalerm.ru' . $lead['page'];
     }
     $tags = array_filter([
@@ -421,6 +424,7 @@ $email   = clean($body['email'] ?? '', 160);
 $comment = clean($body['comment'] ?? '', 2000);
 $source  = clean($body['source'] ?? 'site', 120) ?: 'site';
 $page    = clean($body['page'] ?? '', 200);
+$pageUrl = clean($body['page_url'] ?? '', 300);
 $ctSessionId = clean($body['ct_session_id'] ?? '', 40);
 $consent = !empty($body['consent']);
 $utm = [];
@@ -492,6 +496,7 @@ $lead = [
     'comment'   => $comment,
     'source'    => $source,
     'page'      => $page,
+    'page_url'  => $pageUrl,
     'ct_session_id' => $ctSessionId,
     'utm'       => $utm,
     'createdAt' => gmdate('c'),

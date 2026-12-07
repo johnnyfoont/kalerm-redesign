@@ -170,7 +170,7 @@ const calltouchAdd = async (env, lead) => {
   params.set('phoneNumber', lead.phone);
   if (lead.email) params.set('email', lead.email);
   if (lead.comment) params.set('comment', lead.comment);
-  if (lead.page) params.set('requestUrl', `https://kalerm.ru${lead.page}`);
+  params.set('requestUrl', lead.pageUrl || (lead.page ? `https://kalerm.ru${lead.page}` : 'https://kalerm.ru/'));
   const tags = [lead.utm?.utm_source, lead.utm?.utm_medium, lead.utm?.utm_campaign].filter(Boolean);
   if (tags.length) params.set('tags', tags.join(','));
 
@@ -218,6 +218,7 @@ export default {
       const comment = clean(body.comment, 2000);
       const source = clean(body.source, 120) || 'site';
       const page = clean(body.page, 200);
+      const pageUrl = clean(body.page_url, 300);
       const ctSessionId = clean(body.ct_session_id, 40);
       const utm = {};
       if (body.utm && typeof body.utm === 'object') {
@@ -252,6 +253,7 @@ export default {
         comment,
         source,
         page,
+        pageUrl,
         ctSessionId,
         utm,
         createdAt: new Date().toISOString(),
