@@ -44,11 +44,15 @@ const BITRIX_TEST = {
 
 const bitrixCall = async (webhook, method, payload) => {
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
     const response = await fetch(`${String(webhook).replace(/\/$/, '')}/${method}.json`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(payload),
+      signal: controller.signal,
     });
+    clearTimeout(timer);
     const data = await response.json().catch(() => null);
     if (response.ok && data && data.result !== undefined && data.result !== null) return data;
     console.error('Bitrix24', method, response.status, JSON.stringify(data));
@@ -86,7 +90,7 @@ const secondsBetween = (start, end) => {
   return Math.round((b - a) / 1000);
 };
 
-const bitrixEvent = async (env, request) => {
+const bitrixEvent = async (env, request, ctx) => {
   const webhook = env.BITRIX_WEBHOOK_URL || BITRIX_TEST.webhook;
   const contentType = request.headers.get('content-type') || '';
   let params = {};
@@ -159,7 +163,7 @@ const bitrixEvent = async (env, request) => {
   const updated = await bitrixCall(webhook, updateMethod, { id: ownerId, fields });
   if (!updated) return json({ ok: false, error: 'update_failed' }, 502);
 
-  await bitrixCall(webhook, 'crm.timeline.comment.add', {
+  const comment = bitrixCall(webhook, 'crm.timeline.comment.add', {
     fields: {
       ENTITY_ID: ownerId,
       ENTITY_TYPE: entity,
@@ -168,6 +172,11 @@ const bitrixEvent = async (env, request) => {
         'Проставлены «Да»: обработка персональных данных и рекламные материалы.',
     },
   });
+  if (ctx && typeof ctx.waitUntil === 'function') {
+    ctx.waitUntil(comment);
+  } else {
+    await comment;
+  }
 
   return json({ ok: true, entity, id: ownerId, duration });
 };
@@ -433,7 +442,7 @@ export default {
       if (url.searchParams.get('key') !== BITRIX_EVENT_KEY) {
         return json({ ok: false, error: 'forbidden' }, 403);
       }
-      return bitrixEvent(env, request);
+      return bitrixEvent(env, request, ctx);
     }
 
     return env.ASSETS.fetch(request);
