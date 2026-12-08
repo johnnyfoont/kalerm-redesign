@@ -132,7 +132,7 @@ const segmentMap: Record<string, string[]> = {
                 {products.map((p) => <td>{p.keySpecs.find((s) => s.label.includes('экран'))?.value}</td>)}
               </tr>
               <tr>
-                <th>Порошковые бункеры</th>
+                <th>Бункеры</th>
                 {products.map((p) => <td>{p.specs[1].value}</td>)}
               </tr>
               <tr>
@@ -142,6 +142,10 @@ const segmentMap: Record<string, string[]> = {
               <tr>
                 <th>Давление</th>
                 {products.map((p) => <td>{p.specs.find((s) => s.label === 'Давление')?.value}</td>)}
+              </tr>
+              <tr>
+                <th>Мощность</th>
+                {products.map((p) => <td>{p.specs.find((s) => s.label === 'Мощность')?.value}</td>)}
               </tr>
               <tr>
                 <th>Размер и вес</th>
