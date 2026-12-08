@@ -2,7 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import CTA from '../components/CTA.astro';
+import SeoText from '../components/SeoText.astro';
 import { products } from '../data/site';
+import { breadcrumbSchema } from '../lib/seo';
 
 const included = [
   {
@@ -34,8 +36,12 @@ const steps = [
 ---
 
 <BaseLayout
-  title="Аренда профессиональных кофемашин Kalerm"
+  title="Аренда кофемашин Kalerm для офиса и бизнеса"
   description="Аренда профессиональных кофемашин Kalerm для бизнеса: подбор модели под нагрузку, установка, настройка и сервисное сопровождение на весь срок аренды."
+  schema={breadcrumbSchema([
+    { name: 'Главная', path: '/' },
+    { name: 'Аренда', path: '/rental' },
+  ])}
 >
   <section class="page-hero page-hero--soft">
     <div class="container">
@@ -141,6 +147,16 @@ const steps = [
       </div>
     </div>
   </section>
+
+  <SeoText
+    eyebrow="Об аренде"
+    title="Аренда кофемашины Kalerm: что входит"
+    paragraphs={[
+      'Аренда подходит, если нужен профессиональный кофе без покупки оборудования: фиксированная оплата, подбор модели под нагрузку, установка и настройка на объекте.',
+      'В стоимость входят запуск, подключение к воде, настройка рецептов, обучение команды и сервисное сопровождение. Мы остаёмся на связи весь срок аренды и помогаем с обслуживанием.',
+      'Оставьте заявку — подберём модель и подготовим условия под ваш формат: офис, кафе, отель или магазин.',
+    ]}
+  />
 
   <div id="lead">
     <CTA

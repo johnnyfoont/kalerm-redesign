@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  paragraphs: string[];
+  links?: { href: string; label: string }[];
+}
+
+const { eyebrow = 'Подробнее', title, paragraphs, links = [] } = Astro.props;
+---
+
+<section class="section seo-text">
+  <div class="container">
+    <div class="seo-text__inner">
+      <span class="eyebrow"><span class="eyebrow__dot"></span>{eyebrow}</span>
+      <h2 class="h2 seo-text__title">{title}</h2>
+      {paragraphs.map((paragraph) => <p class="seo-text__p" set:html={paragraph} />)}
+      {
+        links.length > 0 && (
+          <div class="seo-text__links">
+            {links.map((link) => (
+              <a class="link-arrow" href={link.href}>
+                {link.label} <Icon name="arrow-up-right" size={15} />
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .seo-text {
+    padding: 96px 0;
+  }
+
+  .seo-text__inner {
+    max-width: 860px;
+  }
+
+  .seo-text__title {
+    margin-top: 16px;
+  }
+
+  .seo-text__p {
+    margin-top: 20px;
+    font-size: 17px;
+    line-height: 1.68;
+    color: var(--muted);
+  }
+
+  .seo-text__p :global(a) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .seo-text__links {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+  }
+
+  @media (max-width: 720px) {
+    .seo-text {
+      padding: 64px 0;
+    }
+  }
+</style>

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import ProductCard from '../components/ProductCard.astro';
 import CTA from '../components/CTA.astro';
+import SeoText from '../components/SeoText.astro';
 import { faq, features, processSteps, products, solutions } from '../data/site';
 
 const stripItems = [
@@ -25,7 +26,7 @@ const schema = {
 
 <BaseLayout
   title="Профессиональные кофемашины Kalerm для бизнеса"
-  description="Профессиональные автоматические кофемашины Kalerm для офисов, кафе, ресторанов, отелей и АЗС. Подбор, поставка, установка, настройка и сервис по России."
+  description="Профессиональные автоматические кофемашины Kalerm для офисов, кафе, ресторанов, отелей и АЗС. Подбор, поставка, аренда, установка и сервис по России."
   schema={schema}
 >
   <section class="hero">
@@ -260,6 +261,16 @@ const schema = {
       </div>
     </div>
   </section>
+
+  <SeoText
+    eyebrow="Kalerm в России"
+    title="Профессиональные кофемашины Kalerm в России"
+    paragraphs={[
+      'Kalerm — производитель профессиональных автоматических кофемашин из Китая. Модели P700, X580, E30 и O203 работают в офисах, кафе, ресторанах, отелях, магазинах и на АЗС.',
+      'Мы поставляем оборудование по России: подбираем модель под нагрузку, подключаем к воде, настраиваем рецепты и обучаем команду. Доступна <a href="/rental">аренда кофемашины</a> с установкой и сервисом на весь срок.',
+      'Сравните модели в <a href="/catalog">каталоге</a> или оставьте заявку — рассчитаем стоимость под ваш объект.',
+    ]}
+  />
 
   <div id="lead">
     <CTA source="home-cta" />

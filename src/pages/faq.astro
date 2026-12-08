@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import CTA from '../components/CTA.astro';
 import { faq } from '../data/site';
+import { breadcrumbSchema } from '../lib/seo';
 
 const schema = {
   '@context': 'https://schema.org',
@@ -18,7 +19,13 @@ const schema = {
 <BaseLayout
   title="Вопросы и ответы о кофемашинах Kalerm"
   description="Ответы на частые вопросы о подборе, подключении, установке и сервисе профессиональных кофемашин Kalerm."
-  schema={schema}
+  schema={[
+    schema,
+    breadcrumbSchema([
+      { name: 'Главная', path: '/' },
+      { name: 'Вопросы и ответы', path: '/faq' },
+    ]),
+  ]}
 >
   <section class="page-hero">
     <div class="container">

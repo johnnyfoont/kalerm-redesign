@@ -2,7 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import CTA from '../components/CTA.astro';
+import SeoText from '../components/SeoText.astro';
 import { products, solutions } from '../data/site';
+import { breadcrumbSchema } from '../lib/seo';
 
 const details: Record<string, { bullets: string[]; text: string }> = {
   office: {
@@ -52,9 +54,15 @@ const schema = {
 ---
 
 <BaseLayout
-  title="Решения для бизнеса: офис, кафе, отель, ритейл"
+  title="Кофемашины Kalerm для офиса, кафе и отеля"
   description="Кофейные зоны Kalerm для офисов, кафе и ресторанов, отелей, магазинов и АЗС. Подберём модель под нагрузку, поставим и настроим оборудование."
-  schema={schema}
+  schema={[
+    schema,
+    breadcrumbSchema([
+      { name: 'Главная', path: '/' },
+      { name: 'Решения', path: '/solutions' },
+    ]),
+  ]}
 >
   <section class="page-hero page-hero--soft">
     <div class="container">
@@ -124,6 +132,16 @@ const schema = {
       }
     </div>
   </section>
+
+  <SeoText
+    eyebrow="Подбор"
+    title="Как собрать кофейную зону под ваш формат"
+    paragraphs={[
+      'Для офиса важны простота и автономность: понятное меню, бак на 4 л, обслуживание без участия сотрудников. Для кафе и ресторана — свежее молоко и скорость в часы пик.',
+      'В отелях кофейная зона работает на завтраках и в лобби, поэтому важны производительность и самообслуживание гостей. В ритейле и на АЗС — устойчивость к высокой нагрузке и быстрый цикл приготовления.',
+      'Подберём модель и комплектацию под ваш формат, поставим и настроим оборудование, обучим команду.',
+    ]}
+  />
 
   <div id="lead">
     <CTA

@@ -3,7 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import LeadForm from '../../components/LeadForm.astro';
+import SeoText from '../../components/SeoText.astro';
 import { products } from '../../data/site';
+import { breadcrumbSchema } from '../../lib/seo';
 
 export function getStaticPaths() {
   return products.map((product) => ({
@@ -38,11 +40,18 @@ const schema = {
 ---
 
 <BaseLayout
-  title={`${product.category} Kalerm ${product.model}`}
-  description={`${product.description} Характеристики, комплектация и подбор под ваш бизнес.`}
+  title={product.seoTitle}
+  description={product.seoDescription}
   ogImage={product.image}
   ogType="product"
-  schema={schema}
+  schema={[
+    schema,
+    breadcrumbSchema([
+      { name: 'Главная', path: '/' },
+      { name: 'Каталог', path: '/catalog' },
+      { name: `Kalerm ${product.model}`, path: `/catalog/${product.slug}` },
+    ]),
+  ]}
 >
   <section class="product-hero">
     <div class="container">
@@ -165,6 +174,17 @@ const schema = {
       </div>
     </div>
   </section>
+
+  <SeoText
+    eyebrow="О модели"
+    title={product.seoText.title}
+    paragraphs={product.seoText.paragraphs}
+    links={[
+      { href: '/rental', label: 'Аренда кофемашин' },
+      { href: '/service', label: 'Сервис и обслуживание' },
+      { href: '/catalog', label: 'Сравнить с другими моделями' },
+    ]}
+  />
 
   <section class="section section--soft">
     <div class="container">

@@ -2,7 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import CTA from '../components/CTA.astro';
+import SeoText from '../components/SeoText.astro';
 import { processSteps } from '../data/site';
+import { breadcrumbSchema } from '../lib/seo';
 
 const services = [
   {
@@ -46,8 +48,12 @@ const considerations = [
 ---
 
 <BaseLayout
-  title="Сервис и сопровождение кофемашин Kalerm"
-  description="Поставка, установка, настройка, обучение и сервис кофемашин Kalerm. Подключение к воде, настройка рецептов, обслуживание и запасные части по России."
+  title="Сервис кофемашин Kalerm: установка и обслуживание"
+  description="Поставка, установка, настройка и сервис кофемашин Kalerm. Подключение к воде, настройка рецептов, обслуживание и запчасти по России."
+  schema={breadcrumbSchema([
+    { name: 'Главная', path: '/' },
+    { name: 'Сервис', path: '/service' },
+  ])}
 >
   <section class="page-hero">
     <div class="container">
@@ -174,6 +180,16 @@ const considerations = [
       </div>
     </div>
   </section>
+
+  <SeoText
+    eyebrow="Обслуживание"
+    title="Сервис и обслуживание кофемашин Kalerm"
+    paragraphs={[
+      'Профессиональная кофемашина работает каждый день, поэтому регулярное обслуживание важнее разовых настроек. Проводим чистку и профилактику по регламенту, следим за помолом, давлением и молочной системой.',
+      'Помогаем с установкой и подключением к воде, заменой расходников и запчастей, диагностикой и ремонтом. Работаем с объектами по России — от небольшого офиса до сети кофеен.',
+      'Если нужно передать оборудование на сопровождение или получить консультацию, оставьте заявку — ответим и предложим удобный формат.',
+    ]}
+  />
 
   <div id="lead">
     <CTA

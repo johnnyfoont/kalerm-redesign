@@ -2,7 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import CTA from '../../components/CTA.astro';
+import SeoText from '../../components/SeoText.astro';
 import { products } from '../../data/site';
+import { breadcrumbSchema } from '../../lib/seo';
 
 const filters = [
   { id: 'all', label: 'Все модели' },
@@ -21,8 +23,12 @@ const segmentMap: Record<string, string[]> = {
 ---
 
 <BaseLayout
-  title="Каталог профессиональных кофемашин Kalerm"
-  description="Каталог профессиональных автоматических кофемашин Kalerm: P700, X580, E30 и O203. Сравните нагрузку, экран, бункеры и подключение воды. Подбор и расчёт под ваш бизнес."
+  title="Каталог кофемашин Kalerm: модели P700, X580, E30 и O203"
+  description="Каталог профессиональных кофемашин Kalerm: P700, X580, E30 и O203. Сравните нагрузку, экран, бункеры и подключение воды. Подбор и расчёт под ваш бизнес."
+  schema={breadcrumbSchema([
+    { name: 'Главная', path: '/' },
+    { name: 'Каталог', path: '/catalog' },
+  ])}
 >
   <section class="page-hero">
     <div class="container">
@@ -157,6 +163,16 @@ const segmentMap: Record<string, string[]> = {
       </div>
     </div>
   </section>
+
+  <SeoText
+    eyebrow="Как выбрать"
+    title="Как выбрать профессиональную кофемашину Kalerm"
+    paragraphs={[
+      'Выбор начинается с ежедневной нагрузки. Для команды до 80 человек достаточно компактной <a href="/catalog/e30">E30</a>, для кафе и офиса на 100–150 чашек подойдут <a href="/catalog/x580">X580</a> и <a href="/catalog/o203">O203</a>, а для высокой проходимости — <a href="/catalog/p700">P700</a> с тремя порошковыми бункерами.',
+      'Второй параметр — молоко и ингредиенты: свежее молоко даёт более плотную пену, порошковые бункеры упрощают обслуживание и расширяют меню. Третий — вода: все модели работают от бака 4 л или от водопровода.',
+      'Сравните характеристики в таблице выше, а если нужна помощь — подберём модель под ваш формат, рассчитаем поставку или аренду и настроим рецепты.',
+    ]}
+  />
 
   <div id="lead">
     <CTA

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import LeadForm from '../components/LeadForm.astro';
 import { site } from '../data/site';
+import { breadcrumbSchema } from '../lib/seo';
 
 const mapSrc =
   'https://www.openstreetmap.org/export/embed.html?bbox=37.6216%2C55.7273%2C37.6316%2C55.7333&layer=mapnik&marker=55.73028%2C37.62658';
@@ -11,8 +12,12 @@ const yandexUrl =
 ---
 
 <BaseLayout
-  title="Контакты Kalerm Russia"
-  description="Контакты официального дистрибьютора Kalerm в России: Москва, Валовая улица, 30. Телефон +7 495 129-92-29, почта info@kalerm.ru, консультация по подбору и сервису кофемашин."
+  title="Контакты Kalerm — Москва, Валовая улица, 30"
+  description="Контакты Kalerm Russia: Москва, Валовая улица, 30. Телефон +7 495 129-92-29, info@kalerm.ru. Консультации по подбору, поставке и сервису кофемашин."
+  schema={breadcrumbSchema([
+    { name: 'Главная', path: '/' },
+    { name: 'Контакты', path: '/contacts' },
+  ])}
 >
   <section class="page-hero page-hero--soft">
     <div class="container">
