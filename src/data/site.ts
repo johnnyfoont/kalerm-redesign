@@ -5,8 +5,8 @@ export const site = {
   email: 'info@kalerm.ru',
   phone: '+7 495 129-92-29',
   phoneHref: 'tel:+74951299229',
-  address: 'Москва, 2-я Мелитопольская улица, 21',
-  addressShort: 'Москва, 2-я Мелитопольская, 21',
+  address: 'Москва, Валовая улица, 30',
+  addressShort: 'Москва, ул. Валовая, 30',
   url: 'https://kalerm.ru',
   // Calltouch: идентификатор скрипта и ID сайта (проект kalerm.ru).
   calltouchModId: 'gt34z9yh',

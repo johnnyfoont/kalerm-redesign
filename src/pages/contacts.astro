@@ -5,14 +5,14 @@ import LeadForm from '../components/LeadForm.astro';
 import { site } from '../data/site';
 
 const mapSrc =
-  'https://www.openstreetmap.org/export/embed.html?bbox=37.5761%2C55.5352%2C37.5861%2C55.5412&layer=mapnik&marker=55.53824%2C37.58110';
+  'https://www.openstreetmap.org/export/embed.html?bbox=37.6216%2C55.7273%2C37.6316%2C55.7333&layer=mapnik&marker=55.73028%2C37.62658';
 const yandexUrl =
-  'https://yandex.ru/maps/?text=' + encodeURIComponent('Москва, 2-я Мелитопольская улица, 21');
+  'https://yandex.ru/maps/?text=' + encodeURIComponent('Москва, Валовая улица, 30');
 ---
 
 <BaseLayout
   title="Контакты Kalerm Russia"
-  description="Контакты официального дистрибьютора Kalerm в России: Москва, 2-я Мелитопольская, 21. Телефон +7 495 129-92-29, почта info@kalerm.ru, консультация по подбору и сервису кофемашин."
+  description="Контакты официального дистрибьютора Kalerm в России: Москва, Валовая улица, 30. Телефон +7 495 129-92-29, почта info@kalerm.ru, консультация по подбору и сервису кофемашин."
 >
   <section class="page-hero page-hero--soft">
     <div class="container">
@@ -95,12 +95,12 @@ const yandexUrl =
           <span class="eyebrow"><span class="eyebrow__dot"></span>Как нас найти</span>
           <h2 class="h2" style="margin-top: 16px;">Офис в Москве</h2>
         </div>
-        <p class="section__aside">2-я Мелитопольская улица, 21 — район Южное Бутово.</p>
+        <p class="section__aside">Валовая улица, 30 — район Замоскворечье.</p>
       </div>
       <div class="map">
         <iframe
           src={mapSrc}
-          title="Карта: Москва, 2-я Мелитопольская улица, 21"
+          title="Карта: Москва, Валовая улица, 30"
          
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
