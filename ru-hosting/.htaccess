@@ -8,6 +8,8 @@ DirectoryIndex index.html
   # Склеиваем www с основным доменом, чтобы не было дублей в поиске
   RewriteCond %{HTTP_HOST} ^www\.kalerm\.ru$ [NC]
   RewriteRule ^ https://kalerm.ru%{REQUEST_URI} [L,R=301]
+  # Старый адрес sitemap.xml отдаём как актуальный индекс, чтобы не было 404
+  RewriteRule ^sitemap\.xml$ /sitemap-index.xml [L]
   # Красивый адрес API: /api/lead -> /api/lead.php
   RewriteRule ^api/lead/?$ api/lead.php [L,QSA]
   # На всякий случай закрываем папку с заявками, если она внутри public_html
