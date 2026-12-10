@@ -40,7 +40,6 @@ const initCheckout = () => {
   const PAYMENT_LABELS = {
     invoice: 'Счёт для юрлица',
     card_online: 'Картой онлайн',
-    card_on_delivery: 'При получении',
     installment: 'Рассрочка или аренда',
   };
 
@@ -504,7 +503,7 @@ const initCheckout = () => {
 
     const title = success.querySelector('[data-order-title]');
     if (title) {
-      title.textContent = meta.demo ? 'Заказ оформлен в тестовом режиме' : 'Спасибо, заявка принята';
+      title.textContent = meta.demo ? 'Заказ оформлен в тестовом режиме' : 'Спасибо, заказ принят';
     }
 
     const message = success.querySelector('[data-order-message]');

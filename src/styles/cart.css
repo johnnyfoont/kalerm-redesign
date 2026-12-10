@@ -11,8 +11,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
+  flex: none;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: #fff;
@@ -475,7 +476,7 @@ a.cart-steps__item:hover {
 }
 
 .choice-grid--2 {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
 .choice {
@@ -891,11 +892,6 @@ a.cart-steps__item:hover {
 @media (max-width: 640px) {
   .header__actions {
     gap: 10px;
-  }
-
-  .header__cart {
-    width: 40px;
-    height: 40px;
   }
 
   .header__cart-count {

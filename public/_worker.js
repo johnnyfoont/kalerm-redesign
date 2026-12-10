@@ -13,7 +13,7 @@
  *   BITRIX_ASSIGNED_BY   — responsible user ID
  *   BITRIX_SOURCE_ID     — CRM source, default 'WEB'
  *   ORDER_WEBHOOK_URL    — optional generic webhook for cart orders
- *   ORDER_BITRIX_ENABLED — set to '1' to create cart orders in Bitrix24
+ *   ORDER_BITRIX_ENABLED — '0' temporarily disables cart orders in Bitrix24
  */
 
 const json = (data, status = 200) =>
@@ -280,6 +280,105 @@ const bitrixAdd = async (env, lead) => {
   return result !== null;
 };
 
+/**
+ * Заказ из корзины — отдельная сделка с полным составом заказа.
+ * В комментарий сделки и ленту попадают товары, контакты, компания, ИНН,
+ * адрес и точка на карте, доставка, оплата, согласие и рекламные метки.
+ */
+const bitrixAddOrder = async (env, order) => {
+  const webhook = env.BITRIX_WEBHOOK_URL || BITRIX_TEST.webhook;
+  if (!webhook) return false;
+
+  const sourceId = env.BITRIX_SOURCE_ID || 'WEB';
+  const category = Number(env.BITRIX_CATEGORY_ID || BITRIX_TEST.categoryId || 0);
+  const comments = orderComment(order);
+
+  const contactFields = {
+    NAME: order.customer.name,
+    PHONE: [{ VALUE: order.customer.phone, VALUE_TYPE: 'WORK' }],
+    SOURCE_ID: sourceId,
+    OPENED: 'Y',
+  };
+  if (order.customer.email) {
+    contactFields.EMAIL = [{ VALUE: order.customer.email, VALUE_TYPE: 'WORK' }];
+  }
+  const contactComment = [
+    order.customer.company ? `Компания: ${order.customer.company}` : '',
+    order.customer.inn ? `ИНН: ${order.customer.inn}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+  if (contactComment) contactFields.COMMENTS = contactComment;
+
+  const contact = await bitrixCall(webhook, 'crm.contact.add', {
+    fields: contactFields,
+  });
+  const contactId = contact ? Number(contact.result) || 0 : 0;
+
+  const utmLine = UTM_KEYS.filter((key) => order.utm && order.utm[key])
+    .map((key) => `${key}=${order.utm[key]}`)
+    .join(', ');
+  const clickLine = Object.entries(order.clickIds || {})
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${key}=${value}`)
+    .join(', ');
+
+  const fields = {
+    TITLE: `Заказ с сайта ${order.orderId} — ${order.customer.name}`,
+    SOURCE_ID: sourceId,
+    SOURCE_DESCRIPTION: [`Сайт kalerm.ru · Корзина · ${order.pageUrl || '/checkout'}`, utmLine]
+      .filter(Boolean)
+      .join(' | '),
+    COMMENTS: comments,
+    OPENED: 'Y',
+  };
+  if (contactId > 0) fields.CONTACT_ID = contactId;
+  if (category > 0) fields.CATEGORY_ID = category;
+  if (env.BITRIX_STAGE_ID) fields.STATUS_ID = env.BITRIX_STAGE_ID;
+  const assigned = Number(env.BITRIX_ASSIGNED_BY || 0);
+  if (assigned > 0) fields.ASSIGNED_BY_ID = assigned;
+
+  const utmFields = {
+    utm_source: 'UTM_SOURCE',
+    utm_medium: 'UTM_MEDIUM',
+    utm_campaign: 'UTM_CAMPAIGN',
+    utm_content: 'UTM_CONTENT',
+    utm_term: 'UTM_TERM',
+  };
+  Object.entries(utmFields).forEach(([key, field]) => {
+    if (order.utm && order.utm[key]) fields[field] = order.utm[key];
+  });
+
+  const consentAt = order.consentAt || new Date().toISOString();
+  const consentText =
+    'Согласен на обработку персональных данных и получение рекламных материалов ' +
+    'в соответствии с политикой (https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent). ' +
+    `Согласие получено при оформлении заказа ${order.orderId}.`;
+  fields[env.BITRIX_CONSENT_OK_FIELD || 'UF_CRM_KALERM_PD_OK'] = 1;
+  fields[env.BITRIX_CONSENT_AT_FIELD || 'UF_CRM_KALERM_PD_AT'] = consentAt;
+  fields[env.BITRIX_CONSENT_TEXT_FIELD || 'UF_CRM_KALERM_PD_TEXT'] = consentText;
+  fields[env.BITRIX_MKT_OK_FIELD || 'UF_CRM_KALERM_MKT_OK'] = 1;
+  fields[env.BITRIX_MKT_AT_FIELD || 'UF_CRM_KALERM_MKT_AT'] = consentAt;
+  fields[env.BITRIX_MKT_TEXT_FIELD || 'UF_CRM_KALERM_MKT_TEXT'] = consentText;
+
+  const result = await bitrixCall(webhook, 'crm.deal.add', {
+    fields,
+    params: { REGISTER_SONET_EVENT: 'Y' },
+  });
+
+  if (result && result.result) {
+    await bitrixCall(webhook, 'crm.timeline.comment.add', {
+      fields: {
+        ENTITY_ID: Number(result.result),
+        ENTITY_TYPE: 'deal',
+        COMMENT: comments,
+      },
+    });
+  }
+
+  return result !== null;
+};
+
 // Заявка в журнал Calltouch: привязываем к сессии посетителя, чтобы был виден
 // рекламный источник. Если скрипт Calltouch не отработал (домен не отслеживается
 // или скрипт заблокирован), заявку не отправляем — в Битрикс она уже ушла.
@@ -316,24 +415,54 @@ const calltouchAdd = async (env, lead) => {
 };
 
 const orderComment = (order) => {
-  const address = [order.delivery.city, order.delivery.street, order.delivery.house, order.delivery.office]
+  const delivery = order.delivery || {};
+  const customer = order.customer || {};
+  const address = [delivery.city, delivery.street, delivery.house, delivery.office]
     .filter(Boolean)
     .join(', ');
-  const items = order.items
+  const items = (order.items || [])
     .map((item) => `— Kalerm ${item.model}: ${item.qty} шт. (${item.price})`)
     .join('\n');
+  const utmLine = UTM_KEYS.filter((key) => order.utm && order.utm[key])
+    .map((key) => `${key}=${order.utm[key]}`)
+    .join(', ');
+  const clickLine = Object.entries(order.clickIds || {})
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${key}=${value}`)
+    .join(', ');
+  const coords =
+    delivery.lat && delivery.lon
+      ? `https://www.openstreetmap.org/?mlat=${delivery.lat}&mlon=${delivery.lon}#map=17/${delivery.lat}/${delivery.lon}`
+      : '';
 
   return [
-    `Заказ ${order.orderId}`,
+    `Заказ: ${order.orderId}`,
     'Состав заказа:',
     items,
     '',
-    `Доставка: ${order.delivery.methodLabel}`,
-    order.delivery.method !== 'pickup' ? `Адрес: ${address}` : 'Самовывоз: Москва, Валовая, 30',
-    order.delivery.transportCompany ? `Транспортная компания: ${order.delivery.transportCompany}` : '',
-    order.delivery.comment ? `Комментарий к доставке: ${order.delivery.comment}` : '',
+    'Клиент:',
+    `Имя: ${customer.name}`,
+    `Телефон: ${customer.phone}`,
+    customer.email ? `Email: ${customer.email}` : '',
+    customer.company ? `Компания: ${customer.company}` : '',
+    customer.inn ? `ИНН: ${customer.inn}` : '',
+    '',
+    `Доставка: ${delivery.methodLabel}`,
+    delivery.method !== 'pickup' ? `Адрес: ${delivery.addressFull || address}` : 'Самовывоз: Москва, Валовая, 30',
+    delivery.method !== 'pickup' && delivery.addressFull && address ? `Адрес по полям: ${address}` : '',
+    delivery.postcode ? `Индекс: ${delivery.postcode}` : '',
+    coords ? `Точка на карте: ${coords}` : '',
+    delivery.transportCompany ? `Транспортная компания: ${delivery.transportCompany}` : '',
+    delivery.comment ? `Комментарий к доставке: ${delivery.comment}` : '',
+    '',
     `Оплата: ${order.payment.methodLabel}`,
-    order.comment ? `Комментарий: ${order.comment}` : '',
+    order.comment ? `Комментарий к заказу: ${order.comment}` : '',
+    '',
+    `Согласие на обработку ПД и рекламные материалы: да (${order.consentAt || '—'})`,
+    `Страница оформления: ${order.pageUrl || '/checkout'}`,
+    utmLine ? `UTM: ${utmLine}` : '',
+    clickLine ? `Click ID: ${clickLine}` : '',
+    order.ctSessionId ? `Calltouch session: ${order.ctSessionId}` : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -360,9 +489,9 @@ const orderAdd = async (env, order, ctx) => {
     }
   }
 
-  // По умолчанию выключено: во время тестов заказы не должны создавать сделки.
-  // Для включения задайте ORDER_BITRIX_ENABLED=1 и BITRIX_WEBHOOK_URL в Pages.
-  if (!delivered && env.ORDER_BITRIX_ENABLED === '1' && env.BITRIX_WEBHOOK_URL) {
+  // Заказы уходят в Битрикс по умолчанию, если задан BITRIX_WEBHOOK_URL.
+  // Для временного отключения достаточно ORDER_BITRIX_ENABLED=0.
+  if (env.ORDER_BITRIX_ENABLED !== '0' && (env.BITRIX_WEBHOOK_URL || BITRIX_TEST.webhook)) {
     const comment = orderComment(order);
     const lead = {
       name: order.customer.name,
@@ -375,8 +504,9 @@ const orderAdd = async (env, order, ctx) => {
       ctSessionId: order.ctSessionId,
       utm: order.utm,
     };
-    delivered = await bitrixAdd(env, lead);
-    if (delivered && ctx && typeof ctx.waitUntil === 'function') {
+    const bitrixDelivered = await bitrixAddOrder(env, order);
+    delivered = delivered || bitrixDelivered;
+    if (bitrixDelivered && ctx && typeof ctx.waitUntil === 'function') {
       ctx.waitUntil(calltouchAdd(env, lead));
     }
   }
@@ -546,7 +676,7 @@ export default {
       const method = ['courier', 'pickup', 'transport'].includes(delivery.method)
         ? delivery.method
         : 'courier';
-      const paymentMethod = ['invoice', 'card_online', 'card_on_delivery', 'installment'].includes(
+      const paymentMethod = ['invoice', 'card_online', 'installment'].includes(
         payment.method
       )
         ? payment.method
@@ -559,7 +689,6 @@ export default {
       const paymentLabels = {
         invoice: 'Счёт для юрлица',
         card_online: 'Картой онлайн',
-        card_on_delivery: 'При получении',
         installment: 'Рассрочка или аренда',
       };
 
