@@ -14,6 +14,7 @@
  *   BITRIX_SOURCE_ID     — CRM source, default 'WEB'
  *   ORDER_WEBHOOK_URL    — optional generic webhook for cart orders
  *   ORDER_BITRIX_ENABLED — '0' temporarily disables cart orders in Bitrix24
+ *   ORDER_RELAY_URL      — PHP relay for orders, default https://kalerm.ru/api/lead.php
  */
 
 const json = (data, status = 200) =>
@@ -468,6 +469,50 @@ const orderComment = (order) => {
     .join('\n');
 };
 
+/**
+ * Резервная отправка заказа через уже настроенный PHP-обработчик kalerm.ru.
+ * Нужна для pages.dev, где переменная BITRIX_WEBHOOK_URL может быть не задана:
+ * PHP-обработчик создаёт сделку в воронке 13 и проставляет согласия.
+ */
+const orderRelay = async (env, order) => {
+  const relayUrl = env.ORDER_RELAY_URL || 'https://kalerm.ru/api/lead.php';
+  if (!relayUrl) return false;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    const response = await fetch(relayUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: order.customer.name,
+        phone: order.customer.phone,
+        email: order.customer.email,
+        comment: orderComment(order),
+        source: 'site-cart',
+        page: '/checkout',
+        page_url: order.pageUrl,
+        consent: true,
+        utm: order.utm || {},
+        click_ids: order.clickIds || {},
+        ct_session_id: order.ctSessionId || '',
+        website: '',
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data || data.ok !== true) {
+      console.error('Order relay', response.status, JSON.stringify(data));
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error('Order relay failed', error);
+    return false;
+  }
+};
+
 const orderAdd = async (env, order, ctx) => {
   let delivered = false;
 
@@ -489,25 +534,31 @@ const orderAdd = async (env, order, ctx) => {
     }
   }
 
-  // Заказы уходят в Битрикс по умолчанию, если задан BITRIX_WEBHOOK_URL.
+  // Заказы уходят в Битрикс по умолчанию. Если прямой вебхук в Cloudflare
+  // не задан, используем уже настроенный PHP-обработчик kalerm.ru.
   // Для временного отключения достаточно ORDER_BITRIX_ENABLED=0.
-  if (env.ORDER_BITRIX_ENABLED !== '0' && (env.BITRIX_WEBHOOK_URL || BITRIX_TEST.webhook)) {
-    const comment = orderComment(order);
-    const lead = {
-      name: order.customer.name,
-      phone: order.customer.phone,
-      email: order.customer.email,
-      comment,
-      source: 'site-cart',
-      page: '/checkout',
-      pageUrl: order.pageUrl,
-      ctSessionId: order.ctSessionId,
-      utm: order.utm,
-    };
-    const bitrixDelivered = await bitrixAddOrder(env, order);
-    delivered = delivered || bitrixDelivered;
-    if (bitrixDelivered && ctx && typeof ctx.waitUntil === 'function') {
-      ctx.waitUntil(calltouchAdd(env, lead));
+  if (env.ORDER_BITRIX_ENABLED !== '0') {
+    const directWebhook = env.BITRIX_WEBHOOK_URL || BITRIX_TEST.webhook;
+    if (directWebhook) {
+      const comment = orderComment(order);
+      const lead = {
+        name: order.customer.name,
+        phone: order.customer.phone,
+        email: order.customer.email,
+        comment,
+        source: 'site-cart',
+        page: '/checkout',
+        pageUrl: order.pageUrl,
+        ctSessionId: order.ctSessionId,
+        utm: order.utm,
+      };
+      const bitrixDelivered = await bitrixAddOrder(env, order);
+      delivered = delivered || bitrixDelivered;
+      if (bitrixDelivered && ctx && typeof ctx.waitUntil === 'function') {
+        ctx.waitUntil(calltouchAdd(env, lead));
+      }
+    } else {
+      delivered = (await orderRelay(env, order)) || delivered;
     }
   }
 
