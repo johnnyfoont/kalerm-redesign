@@ -24,6 +24,28 @@ const readUtm = () => {
   }
 };
 
+/* Идентификаторы рекламных кликов: Яндекс Директ (yclid) и Google Ads (gclid).
+   Они нужны, когда рекламная ссылка пришла без utm-меток. */
+const CLICK_KEYS = ['yclid', 'gclid'];
+const readClickIds = () => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const stored = JSON.parse(window.sessionStorage.getItem('kalerm_click_ids') || '{}') || {};
+    let changed = false;
+    CLICK_KEYS.forEach((key) => {
+      const value = params.get(key);
+      if (value) {
+        stored[key] = value.slice(0, 200);
+        changed = true;
+      }
+    });
+    if (changed) window.sessionStorage.setItem('kalerm_click_ids', JSON.stringify(stored));
+    return stored;
+  } catch (error) {
+    return {};
+  }
+};
+
 /* Сессия Calltouch — чтобы связать заявку с рекламным источником звонка */
 const CALLTOUCH_MOD_ID = 'gt34z9yh';
 const readCtSession = () => {
@@ -240,6 +262,8 @@ qsa('.js-lead-form').forEach((form) => {
       website: qs('input[name="website"]', form)?.value || '',
       consent: true,
       utm: readUtm(),
+      click_ids: readClickIds(),
+      referrer: document.referrer.slice(0, 300),
       ct_session_id: readCtSession(),
     };
 
