@@ -27,10 +27,10 @@ const {
         <p class="cta__text">{text}</p>
 
         <div class="cta__contacts">
-          <a class="cta__contact" href={site.phoneHref}>
+          <a class="cta__contact" href={site.phoneHref} data-ct-phone>
             <span class="cta__contact-icon"><Icon name="phone" size={17} /></span>
             <span>
-              {site.phone}
+              <span data-ct-phone-text>{site.phone}</span>
               <small>Звоните в рабочее время</small>
             </span>
           </a>

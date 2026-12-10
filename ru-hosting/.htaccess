@@ -12,6 +12,8 @@ DirectoryIndex index.html
   RewriteRule ^sitemap\.xml$ /sitemap-index.xml [L]
   # Красивый адрес API: /api/lead -> /api/lead.php
   RewriteRule ^api/lead/?$ api/lead.php [L,QSA]
+  # Заказы из корзины: /api/order -> /api/order.php
+  RewriteRule ^api/order/?$ api/order.php [L,QSA]
   # На всякий случай закрываем папку с заявками, если она внутри public_html
   RewriteRule ^(kalerm-)?leads(/|$) - [F,L]
 

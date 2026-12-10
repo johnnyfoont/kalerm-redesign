@@ -491,6 +491,21 @@ const initCheckout = () => {
     return lines.filter(Boolean).join('\n');
   };
 
+  const buildLeadPayload = (order) => ({
+    name: order.customer.name,
+    phone: order.customer.phone,
+    email: order.customer.email,
+    comment: buildEmailText(order),
+    source: 'site-cart',
+    page: '/checkout',
+    page_url: order.pageUrl,
+    website: '',
+    consent: true,
+    utm: order.utm,
+    click_ids: order.clickIds,
+    ct_session_id: order.ctSessionId,
+  });
+
   const showSuccess = (order, meta = {}) => {
     if (!success) return;
     form.hidden = true;
@@ -560,13 +575,22 @@ const initCheckout = () => {
     let sent = false;
     let demo = false;
     try {
-      const response = await fetch('/api/order', {
+      let response = await fetch('/api/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(order),
       });
+      /* На старом хостинге без /api/order заказ не должен теряться:
+         отправляем его через уже работающий обработчик заявок. */
+      if (!response.ok && (response.status === 404 || response.status === 405)) {
+        response = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildLeadPayload(order)),
+        });
+      }
       if (response.ok) {
-        const result = await response.json();
+        const result = await response.json().catch(() => null);
         if (result?.orderId) order.orderId = result.orderId;
         demo = Boolean(result?.demo);
         sent = result?.ok !== false;

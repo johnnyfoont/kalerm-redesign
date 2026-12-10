@@ -91,6 +91,30 @@ ispmanager. Дальше все действия там.
 Папку для заявок создавать не нужно: обработчик сам создаст `kalerm-leads` и закроет её
 от браузера.
 
+### Заказы из корзины
+
+Для оформления заказа используется отдельный обработчик `api/order.php` и адрес
+`/api/order` (правило уже есть в `.htaccess`). Он создаёт контакт и сделку в воронке
+«Kalerm» (ID 13), передаёт состав заказа, доставку, оплату, согласия, UTM, Click ID и
+сессию Calltouch.
+
+1. В «Менеджере файлов» откройте `/www/kalerm.ru/api/`.
+2. Скопируйте `config.example.php` в `config.php` и укажите реальный вебхук Битрикс24
+   в поле `bitrix_webhook`. Файл `config.php` не хранится в Git и не перезаписывается
+   деплоем.
+3. Проверьте, что в `api/` лежат `order.php`, `config.php` и `.htaccess`, а в корне
+   сайта — `.htaccess` с правилом `RewriteRule ^api/order/?$ api/order.php`.
+4. Проверка без создания сделки:
+
+```bash
+curl -X POST https://kalerm.ru/api/order \
+  -H 'Content-Type: application/json' \
+  -d '{"dry_run":true,"items":[{"model":"P700","price":"Цена по запросу","qty":1}],"customer":{"name":"Тест Тестов","phone":"+7 900 000-00-00"},"delivery":{"method":"pickup"},"payment":{"method":"invoice"},"consent":true}'
+```
+
+Ответ должен содержать `"ok":true,"dry_run":true`. Боевой тест делайте с реальными
+данными и после проверки удаляйте тестовую сделку и контакт в Битрикс24.
+
 ## Шаг 8. Выпустите SSL-сертификат и включите HTTPS
 
 1. Раздел «Сайты» → `kalerm.ru` → «Изменить».
@@ -150,9 +174,10 @@ DNS обновляются до 24 часов. У части пользоват�
 
 Тексты и цены меняются в исходниках Astro в репозитории
 [github.com/johnnyfoont/kalerm-redesign](https://github.com/johnnyfoont/kalerm-redesign).
-После правок выполните `npm run build` (или `ru-hosting/build.sh`) и загрузите новое
-содержимое `public_html` на хостинг, заменив старые файлы. Папку `kalerm-leads` при этом
-не трогайте — там заявки.
+После пуша в `main` GitHub Actions сам собирает сайт и выгружает его на REG.RU по FTP
+(workflow `.github/workflows/deploy-regru.yml`). Папку `kalerm-leads` деплой не трогает —
+там заявки и резервные копии заказов. Обработчик `api/order.php` обновляется отдельным
+шагом workflow, а `api/config.php` и `api/lead.php` остаются на хостинге без изменений.
 
 ## Обновление 07.12.2026: как залить новый сайт в текущую панель
 

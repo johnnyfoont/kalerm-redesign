@@ -62,3 +62,20 @@ src/
 Каждый пуш в `main` запускает workflow `.github/workflows/deploy.yml`, который дергает
 deploy hook проекта Cloudflare Pages `kalerm` — Cloudflare собирает сайт из репозитория
 и публикует новую версию на `kalerm.pages.dev`.
+
+Параллельно workflow `.github/workflows/deploy-regru.yml` собирает статический сайт и
+выгружает его на REG.RU по FTP. Папка `api/` исключена из статической выгрузки, чтобы
+не затереть production-обработчики. После выгрузки workflow отдельно обновляет
+`api/order.php` через FTPS; настройки с вебхуком лежат в `api/config.php` и в Git не
+попадают.
+
+## Заказы из корзины на REG.RU
+
+Checkout отправляет JSON на `POST /api/order`. На production работает
+`ru-hosting/api/order.php`: он создаёт контакт и сделку в воронке «Kalerm» (ID 13),
+передаёт состав заказа, доставку, оплату, согласия, UTM, Click ID и сессию Calltouch,
+а резервную копию заказа пишет в `kalerm-leads/orders-YYYY-MM.jsonl`.
+
+Перед первым деплоем скопируйте `ru-hosting/api/config.example.php` в
+`ru-hosting/api/config.php` на хостинге и укажите реальный вебхук Битрикс24. Этот файл
+не коммитится. Красивый адрес `/api/order` включается правилом в `ru-hosting/.htaccess`.

@@ -61,6 +61,62 @@ const readCtSession = () => {
   return match ? match[1] : '';
 };
 
+/* Номер телефона из Calltouch: страхуем подмену в корзине и оформлении,
+   если скрипт Calltouch не успел заменить статический номер в разметке. */
+const formatPhoneNumber = (digits) => {
+  let value = String(digits || '').replace(/\D/g, '');
+  if (value.length === 10) value = `7${value}`;
+  if (value.length !== 11 || value[0] !== '7') return '';
+  return `+7 (${value.slice(1, 4)}) ${value.slice(4, 7)}-${value.slice(7, 9)}-${value.slice(9, 11)}`;
+};
+
+const syncCalltouchPhones = () => {
+  let params = null;
+  try {
+    if (typeof window.ct === 'function') {
+      params = window.ct('calltracking_params', CALLTOUCH_MOD_ID);
+    }
+  } catch (error) {
+    /* Calltouch может быть заблокирован или ещё не загрузился */
+  }
+
+  const rawNumber =
+    params && Array.isArray(params.phoneNumbers) && params.phoneNumbers.length
+      ? String(params.phoneNumbers[0])
+      : '';
+  const text = formatPhoneNumber(rawNumber);
+  const digits = String(rawNumber).replace(/\D/g, '');
+  if (!text || digits.length < 11) return false;
+
+  const href = `tel:+${digits}`;
+  qsa('[data-ct-phone]').forEach((link) => {
+    if (!(link instanceof HTMLAnchorElement)) return;
+    if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+    const textNode = link.querySelector('[data-ct-phone-text]');
+    if (textNode) {
+      if (textNode.textContent.trim() !== text) textNode.textContent = text;
+    } else if (link.textContent.trim().replace(/\s+/g, ' ') !== text) {
+      link.textContent = text;
+    }
+  });
+  return true;
+};
+
+let ctPhoneAttempts = 0;
+const startCalltouchPhoneSync = () => {
+  if (syncCalltouchPhones()) return;
+  if (ctPhoneAttempts >= 40) return;
+  ctPhoneAttempts += 1;
+  window.setTimeout(startCalltouchPhoneSync, 500);
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startCalltouchPhoneSync);
+} else {
+  startCalltouchPhoneSync();
+}
+window.addEventListener('load', () => window.setTimeout(syncCalltouchPhones, 1200));
+
 /* Header shadow on scroll */
 const header = qs('#site-header');
 if (header) {
