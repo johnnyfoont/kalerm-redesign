@@ -1,0 +1,325 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Оформление заказа"
+  description="Оформление заказа кофемашин Kalerm: контакты, доставка по адресу на карте, самовывоз и способ оплаты."
+  noindex
+>
+  <section class="page-hero page-hero--soft">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <a href="/cart">Корзина</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span>Оформление</span>
+      </nav>
+      <div class="page-hero__grid" style="margin-top: 28px;">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Заказ · 2 из 2</span>
+          <h1 class="page-hero__title">Оформление заказа</h1>
+          <p class="page-hero__text">
+            Оставьте контакты и выберите удобный адрес доставки. Менеджер подтвердит
+            стоимость, наличие и условия оплаты перед выставлением счёта.
+          </p>
+        </div>
+        <div class="page-hero__aside">
+          <p>
+            Безопасно: мы не списываем деньги до подтверждения заказа. Вопросы —
+            <a href={site.phoneHref}>{site.phone}</a>.
+          </p>
+        </div>
+      </div>
+      <div class="cart-steps" aria-label="Этапы оформления">
+        <a class="cart-steps__item" href="/cart">01 · Корзина</a>
+        <span class="cart-steps__line"></span>
+        <span class="cart-steps__item is-active">02 · Оформление</span>
+        <span class="cart-steps__line"></span>
+        <span class="cart-steps__item">03 · Подтверждение</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="checkout-empty" data-checkout-empty hidden>
+        <div class="cart-empty__icon"><Icon name="cart" size={30} /></div>
+        <h2>Корзина пока пуста</h2>
+        <p>Добавьте кофемашину из каталога, чтобы перейти к оформлению.</p>
+        <a class="btn btn--primary" href="/catalog">Перейти в каталог <Icon name="arrow-up-right" size={16} /></a>
+      </div>
+
+      <div class="checkout-layout" data-checkout-content>
+        <div class="checkout-main">
+          <form class="checkout-form" data-checkout-form novalidate>
+            <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+              <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+            </div>
+
+            <section class="checkout-step">
+              <div class="checkout-step__head">
+                <span class="checkout-step__num">01</span>
+                <div>
+                  <h2>Контакты</h2>
+                  <p>Кому подтвердить заказ и с кем согласовать доставку</p>
+                </div>
+              </div>
+              <div class="form__row">
+                <div class="field">
+                  <label for="checkout-name">Имя *</label>
+                  <input id="checkout-name" type="text" name="name" placeholder="Как к вам обращаться" autocomplete="name" required />
+                </div>
+                <div class="field">
+                  <label for="checkout-phone">Телефон *</label>
+                  <input id="checkout-phone" type="tel" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required />
+                </div>
+              </div>
+              <div class="form__row">
+                <div class="field">
+                  <label for="checkout-email">Email</label>
+                  <input id="checkout-email" type="email" name="email" placeholder="name@company.ru" autocomplete="email" />
+                </div>
+                <div class="field">
+                  <label for="checkout-company">Компания</label>
+                  <input id="checkout-company" type="text" name="company" placeholder="Название организации" autocomplete="organization" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="checkout-inn">ИНН</label>
+                <input id="checkout-inn" type="text" name="inn" placeholder="Для выставления счёта юрлицу" inputmode="numeric" autocomplete="off" />
+              </div>
+            </section>
+
+            <section class="checkout-step">
+              <div class="checkout-step__head">
+                <span class="checkout-step__num">02</span>
+                <div>
+                  <h2>Доставка</h2>
+                  <p>Выберите способ и укажите адрес — стоимость подтвердит менеджер</p>
+                </div>
+              </div>
+
+              <div class="choice-grid">
+                <label class="choice">
+                  <input type="radio" name="delivery" value="courier" checked />
+                  <span class="choice__body">
+                    <span class="choice__icon"><Icon name="truck" size={20} /></span>
+                    <span class="choice__text"><b>Курьером</b><small>По Москве и области, адрес на карте</small></span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="delivery" value="pickup" />
+                  <span class="choice__body">
+                    <span class="choice__icon"><Icon name="store" size={20} /></span>
+                    <span class="choice__text"><b>Самовывоз</b><small>{site.addressShort}</small></span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="delivery" value="transport" />
+                  <span class="choice__body">
+                    <span class="choice__icon"><Icon name="truck" size={20} /></span>
+                    <span class="choice__text"><b>Транспортной компанией</b><small>По России, до терминала перевозчика</small></span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="checkout-address" data-delivery-address>
+                <div class="form__row">
+                  <div class="field">
+                    <label for="checkout-city">Город *</label>
+                    <input id="checkout-city" type="text" name="city" placeholder="Москва" autocomplete="address-level2" />
+                  </div>
+                  <div class="field">
+                    <label for="checkout-street">Улица *</label>
+                    <input id="checkout-street" type="text" name="street" placeholder="Валовая" autocomplete="address-line1" />
+                  </div>
+                </div>
+                <div class="form__row">
+                  <div class="field">
+                    <label for="checkout-house">Дом *</label>
+                    <input id="checkout-house" type="text" name="house" placeholder="30" autocomplete="address-line2" />
+                  </div>
+                  <div class="field">
+                    <label for="checkout-office">Офис / квартира</label>
+                    <input id="checkout-office" type="text" name="office" placeholder="Помещение, этаж" autocomplete="address-line3" />
+                  </div>
+                </div>
+                <div class="form__row">
+                  <div class="field">
+                    <label for="checkout-postcode">Индекс</label>
+                    <input id="checkout-postcode" type="text" name="postcode" placeholder="119049" inputmode="numeric" autocomplete="postal-code" />
+                  </div>
+                  <div class="field">
+                    <label for="checkout-transport-company">Транспортная компания</label>
+                    <input id="checkout-transport-company" type="text" name="transport_company" placeholder="СДЭК, Деловые Линии…" data-transport-extra />
+                  </div>
+                </div>
+
+                <div class="field" data-map-block>
+                  <label for="checkout-address-query">Найдите адрес на карте</label>
+                  <div class="address-search">
+                    <input id="checkout-address-query" type="text" data-address-query placeholder="Начните вводить улицу и дом" autocomplete="off" />
+                    <button class="btn btn--ghost btn--sm" type="button" data-address-search>Найти</button>
+                  </div>
+                  <div class="address-suggestions" data-address-suggestions hidden></div>
+                  <div id="delivery-map" class="checkout-map" data-delivery-map></div>
+                  <p class="checkout-hint" data-map-status>
+                    Кликните на карту или найдите адрес — поля заполнятся автоматически.
+                  </p>
+                  <input type="hidden" name="lat" data-lat />
+                  <input type="hidden" name="lon" data-lon />
+                  <input type="hidden" name="address_full" data-address-full />
+                </div>
+              </div>
+
+              <div class="checkout-pickup" data-delivery-pickup hidden>
+                <div class="checkout-pickup__icon"><Icon name="pin" size={22} /></div>
+                <div>
+                  <b>Шоурум Kalerm Russia</b>
+                  <p>{site.address}</p>
+                  <p>Пн–Пт, 10:00–19:00. Мы свяжемся и согласуем удобное время.</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="checkout-delivery-comment">Комментарий к доставке</label>
+                <textarea id="checkout-delivery-comment" name="delivery_comment" placeholder="Подъезд, пропуск, удобное время, особенности объекта"></textarea>
+              </div>
+            </section>
+
+            <section class="checkout-step">
+              <div class="checkout-step__head">
+                <span class="checkout-step__num">03</span>
+                <div>
+                  <h2>Оплата</h2>
+                  <p>Выберите удобный вариант — окончательные условия подтвердит менеджер</p>
+                </div>
+              </div>
+
+              <div class="choice-grid choice-grid--2">
+                <label class="choice">
+                  <input type="radio" name="payment" value="invoice" checked />
+                  <span class="choice__body">
+                    <span class="choice__icon"><Icon name="bank" size={20} /></span>
+                    <span class="choice__text"><b>Счёт для юрлица</b><small>Безналичная оплата после подтверждения</small></span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="payment" value="card_online" />
+                  <span class="choice__body">
+                    <span class="choice__icon"><Icon name="credit-card" size={20} /></span>
+                    <span class="choice__text"><b>Картой онлайн</b><small>Ссылку на оплату пришлёт менеджер</small></span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="payment" value="card_on_delivery" />
+                  <span class="choice__body">
+                    <span class="choice__icon"><Icon name="credit-card" size={20} /></span>
+                    <span class="choice__text"><b>При получении</b><small>Картой или наличными курьеру</small></span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="payment" value="installment" />
+                  <span class="choice__body">
+                    <span class="choice__icon"><Icon name="clock" size={20} /></span>
+                    <span class="choice__text"><b>Рассрочка или аренда</b><small>Обсудим условия с менеджером</small></span>
+                  </span>
+                </label>
+              </div>
+            </section>
+
+            <section class="checkout-step">
+              <div class="checkout-step__head">
+                <span class="checkout-step__num">04</span>
+                <div>
+                  <h2>Подтверждение</h2>
+                  <p>Проверьте состав заказа и оставьте комментарий</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="checkout-comment">Комментарий к заказу</label>
+                <textarea id="checkout-comment" name="comment" placeholder="Комплектация, сроки, особенности объекта"></textarea>
+              </div>
+
+              <label class="checkbox">
+                <input type="checkbox" name="consent" required />
+                <span>
+                  Согласен на обработку персональных данных и получение рекламных материалов в соответствии с{' '}
+                  <a href="/privacy" target="_blank" rel="noopener">политикой</a>{' '}и{' '}
+                  <a href="/consent" target="_blank" rel="noopener">согласием</a>.
+                </span>
+              </label>
+
+              <button class="btn btn--primary btn--lg btn--block" type="submit" data-checkout-submit>
+                Отправить заказ <Icon name="arrow-up-right" size={16} />
+              </button>
+              <p class="form__note">
+                Это заявка на заказ. Мы не списываем оплату до подтверждения состава,
+                стоимости и условий доставки.
+              </p>
+              <div class="form__status" data-checkout-status role="status" aria-live="polite"></div>
+            </section>
+          </form>
+        </div>
+
+        <aside class="checkout-aside">
+          <div class="cart-summary__card">
+            <span class="eyebrow"><span class="eyebrow__dot"></span>Ваш заказ</span>
+            <h2 class="cart-summary__title">Состав заказа</h2>
+            <div class="checkout-items" data-checkout-items></div>
+            <div class="cart-summary__rows">
+              <div class="cart-summary__row">
+                <span>Товаров</span>
+                <b data-checkout-count>0</b>
+              </div>
+              <div class="cart-summary__row">
+                <span>Сумма</span>
+                <b>По запросу</b>
+              </div>
+              <div class="cart-summary__row">
+                <span>Доставка</span>
+                <b>Рассчитает менеджер</b>
+              </div>
+              <div class="cart-summary__row">
+                <span>Оплата</span>
+                <b data-payment-label>Счёт для юрлица</b>
+              </div>
+            </div>
+            <p class="cart-summary__note">
+              Итоговая стоимость зависит от комплектации. Мы согласуем её перед оплатой.
+            </p>
+            <a class="link-arrow" href="/cart">
+              <Icon name="arrow-left" size={14} /> Изменить корзину
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      <div class="checkout-success-wrap">
+        <div class="checkout-success" data-checkout-success hidden>
+          <div class="checkout-success__icon"><Icon name="check" size={30} /></div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Заказ оформлен</span>
+          <h2 data-order-title>Спасибо, заявка принята</h2>
+          <p class="checkout-success__number">Номер заказа: <b data-order-id>—</b></p>
+          <p data-order-message>
+            Менеджер свяжется с вами в рабочее время, подтвердит стоимость и условия доставки.
+          </p>
+          <div class="checkout-success__actions">
+            <a class="btn btn--primary" href="/catalog">Вернуться в каталог</a>
+            <a class="btn btn--ghost" href="/">На главную</a>
+          </div>
+          <a class="link-arrow checkout-success__mail" data-order-mail href={`mailto:${site.email}`}>
+            Продублировать заказ на почту <Icon name="mail" size={14} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="../scripts/checkout.js"></script>
+</BaseLayout>

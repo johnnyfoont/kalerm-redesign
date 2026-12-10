@@ -40,6 +40,10 @@ const isActive = (href: string) => current === href || current.startsWith(href +
     </nav>
 
     <div class="header__actions">
+      <a class="header__cart" href="/cart" aria-label="Корзина" data-cart-link>
+        <Icon name="cart" size={20} />
+        <span class="header__cart-count" data-cart-count hidden>0</span>
+      </a>
       <a class="header__phone" href={site.phoneHref}>{site.phone}</a>
       <a class="btn btn--primary btn--sm" href="/catalog">Подобрать модель</a>
       <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" data-menu-open>
@@ -69,6 +73,9 @@ const isActive = (href: string) => current === href || current.startsWith(href +
     }
   </nav>
   <div class="mobile-menu__foot">
+    <a class="mobile-menu__contact" href="/cart" data-cart-link>
+      Корзина <span data-cart-count hidden>0</span>
+    </a>
     <a class="btn btn--primary btn--block" href="/catalog">Подобрать кофемашину</a>
     <a class="mobile-menu__contact mobile-menu__phone" href={site.phoneHref}>{site.phone}</a>
     <a class="mobile-menu__contact" href={`mailto:${site.email}`}>{site.email}</a>

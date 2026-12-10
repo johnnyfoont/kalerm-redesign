@@ -1,0 +1,626 @@
+/* Kalerm Russia — оформление заказа: карта адреса, доставка, оплата и отправка. */
+
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+
+const initCheckout = () => {
+  const form = document.querySelector('[data-checkout-form]');
+  if (!form) return;
+
+  const cart = window.KalermCart;
+  if (!cart) return;
+
+  const qs = (selector, root = form) => root.querySelector(selector);
+  const qsa = (selector, root = form) => Array.from(root.querySelectorAll(selector));
+
+  const status = qs('[data-checkout-status]');
+  const submit = qs('[data-checkout-submit]');
+  const success = document.querySelector('[data-checkout-success]');
+  const paymentLabel = document.querySelector('[data-payment-label]');
+
+  const addressBlock = qs('[data-delivery-address]');
+  const mapBlock = qs('[data-map-block]');
+  const pickupBlock = qs('[data-delivery-pickup]');
+  const transportCompany = qs('[name="transport_company"]');
+  const mapElement = qs('[data-delivery-map]');
+  const mapStatus = qs('[data-map-status]');
+
+  const cityInput = qs('[name="city"]');
+  const streetInput = qs('[name="street"]');
+  const houseInput = qs('[name="house"]');
+  const officeInput = qs('[name="office"]');
+  const postcodeInput = qs('[name="postcode"]');
+  const latInput = qs('[data-lat]');
+  const lonInput = qs('[data-lon]');
+  const addressFullInput = qs('[data-address-full]');
+  const addressQuery = qs('[data-address-query]');
+  const suggestions = qs('[data-address-suggestions]');
+  const searchButton = qs('[data-address-search]');
+
+  const PAYMENT_LABELS = {
+    invoice: 'Счёт для юрлица',
+    card_online: 'Картой онлайн',
+    card_on_delivery: 'При получении',
+    installment: 'Рассрочка или аренда',
+  };
+
+  const DELIVERY_LABELS = {
+    courier: 'Курьером',
+    pickup: 'Самовывоз',
+    transport: 'Транспортной компанией',
+  };
+
+  const getChecked = (name) => form.querySelector(`input[name="${name}"]:checked`)?.value || '';
+  const digits = (value) => String(value || '').replace(/\D/g, '');
+  const safeJson = (value, fallback = {}) => {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === 'object' ? parsed : fallback;
+    } catch (error) {
+      return fallback;
+    }
+  };
+  const escapeHtml = (value) =>
+    String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+
+  const setStatus = (message, type = 'error') => {
+    if (!status) return;
+    status.textContent = message;
+    status.className = `form__status is-${type}`;
+    status.style.display = 'block';
+  };
+
+  const clearStatus = () => {
+    if (!status) return;
+    status.textContent = '';
+    status.className = 'form__status';
+    status.style.display = 'none';
+  };
+
+  const setFieldError = (input, hasError) => {
+    if (!input) return;
+    const field = input.closest('.field, .checkbox');
+    field?.classList.toggle('has-error', Boolean(hasError));
+  };
+
+  const clearErrors = () => {
+    qsa('.field.has-error, .checkbox.has-error').forEach((el) => el.classList.remove('has-error'));
+    clearStatus();
+  };
+
+  const updatePaymentLabel = () => {
+    if (!paymentLabel) return;
+    const method = getChecked('payment') || 'invoice';
+    paymentLabel.textContent = PAYMENT_LABELS[method] || 'Счёт для юрлица';
+  };
+
+  const updateDelivery = () => {
+    const method = getChecked('delivery') || 'courier';
+    const isPickup = method === 'pickup';
+    const isTransport = method === 'transport';
+
+    if (addressBlock) addressBlock.hidden = isPickup;
+    if (mapBlock) mapBlock.hidden = isPickup || isTransport;
+    if (pickupBlock) pickupBlock.hidden = !isPickup;
+    if (transportCompany) {
+      const field = transportCompany.closest('.field');
+      if (field) field.hidden = !isTransport;
+    }
+
+    qsa('input[name="delivery"]').forEach((input) => {
+      input.closest('.choice')?.classList.toggle('is-selected', input.checked);
+    });
+    qsa('input[name="payment"]').forEach((input) => {
+      input.closest('.choice')?.classList.toggle('is-selected', input.checked);
+    });
+
+    if (!isPickup && !isTransport && map) {
+      window.setTimeout(() => map?.invalidateSize(), 80);
+    }
+  };
+
+  /* ----------------------------- Map ----------------------------- */
+
+  let map = null;
+  let marker = null;
+  let searchTimer = 0;
+  let searchController = null;
+
+  const markerIcon = L.divIcon({
+    className: 'checkout-map__marker',
+    html: '<span></span>',
+    iconSize: [30, 40],
+    iconAnchor: [15, 40],
+  });
+
+  const setMapStatus = (text) => {
+    if (mapStatus) mapStatus.textContent = text;
+  };
+
+  const setPoint = (lat, lon) => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    if (latInput) latInput.value = lat.toFixed(6);
+    if (lonInput) lonInput.value = lon.toFixed(6);
+
+    if (!map) return;
+    if (!marker) {
+      marker = L.marker([lat, lon], { icon: markerIcon, draggable: true }).addTo(map);
+      marker.on('dragend', () => {
+        const point = marker.getLatLng();
+        setPoint(point.lat, point.lng);
+        reverseGeocode(point.lat, point.lng);
+      });
+    } else {
+      marker.setLatLng([lat, lon]);
+    }
+  };
+
+  const fillAddress = (address = {}, displayName = '') => {
+    const city = address.city || address.town || address.village || address.municipality || address.state || '';
+    const street = address.road || address.pedestrian || address.footway || address.house_name || '';
+    const house = address.house_number || '';
+    const postcode = address.postcode || '';
+
+    if (city && cityInput) cityInput.value = city;
+    if (street && streetInput) streetInput.value = street;
+    if (house && houseInput) houseInput.value = house;
+    if (postcode && postcodeInput) postcodeInput.value = postcode;
+    if (displayName && addressFullInput) addressFullInput.value = displayName;
+  };
+
+  const reverseGeocode = async (lat, lon) => {
+    setMapStatus('Определяем адрес…');
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=ru&lat=${encodeURIComponent(
+          lat
+        )}&lon=${encodeURIComponent(lon)}`,
+        { headers: { Accept: 'application/json' } }
+      );
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      fillAddress(data.address || {}, data.display_name || '');
+      setMapStatus('Адрес определён. Проверьте город, улицу и дом.');
+    } catch (error) {
+      setMapStatus('Не удалось определить адрес автоматически. Заполните поля вручную.');
+    }
+  };
+
+  const initMap = () => {
+    if (!mapElement || typeof L === 'undefined') {
+      setMapStatus('Карта недоступна. Заполните адрес вручную.');
+      return;
+    }
+
+    try {
+      map = L.map(mapElement, {
+        center: [55.7558, 37.6173],
+        zoom: 10,
+        scrollWheelZoom: false,
+      });
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(map);
+
+      map.on('click', (event) => {
+        setPoint(event.latlng.lat, event.latlng.lng);
+        reverseGeocode(event.latlng.lat, event.latlng.lng);
+      });
+
+      window.setTimeout(() => map?.invalidateSize(), 250);
+      window.addEventListener('resize', () => map?.invalidateSize(), { passive: true });
+    } catch (error) {
+      setMapStatus('Не удалось загрузить карту. Заполните адрес вручную.');
+    }
+  };
+
+  const hideSuggestions = () => {
+    if (!suggestions) return;
+    suggestions.hidden = true;
+    suggestions.innerHTML = '';
+  };
+
+  const renderSuggestions = (results) => {
+    if (!suggestions) return;
+    if (!Array.isArray(results) || results.length === 0) {
+      suggestions.hidden = true;
+      suggestions.innerHTML = '';
+      setMapStatus('Адрес не найден. Попробуйте уточнить улицу и дом.');
+      return;
+    }
+
+    suggestions.innerHTML = results
+      .map(
+        (item, index) => `
+          <button type="button" class="address-suggestions__item" data-address-index="${index}">
+            ${escapeHtml(item.display_name || '')}
+          </button>
+        `
+      )
+      .join('');
+    suggestions.hidden = false;
+    suggestions._results = results;
+  };
+
+  const selectSuggestion = (item) => {
+    if (!item) return;
+    const lat = Number(item.lat);
+    const lon = Number(item.lon);
+    setPoint(lat, lon);
+    fillAddress(item.address || {}, item.display_name || '');
+    if (map) map.setView([lat, lon], 16);
+    if (addressQuery) addressQuery.value = item.display_name || '';
+    hideSuggestions();
+    setMapStatus('Адрес выбран. Проверьте город, улицу и дом.');
+  };
+
+  const searchAddress = async () => {
+    if (!addressQuery) return;
+    const query = addressQuery.value.trim();
+    if (query.length < 3) {
+      setMapStatus('Введите хотя бы 3 символа адреса.');
+      return;
+    }
+
+    setMapStatus('Ищем адрес…');
+    searchController?.abort();
+    searchController = new AbortController();
+
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=ru&accept-language=ru&q=${encodeURIComponent(
+          query
+        )}`,
+        { signal: searchController.signal, headers: { Accept: 'application/json' } }
+      );
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      renderSuggestions(data);
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        setMapStatus('Не удалось найти адрес. Заполните поля вручную.');
+      }
+    }
+  };
+
+  addressQuery?.addEventListener('input', () => {
+    window.clearTimeout(searchTimer);
+    const query = addressQuery.value.trim();
+    if (query.length < 3) {
+      hideSuggestions();
+      return;
+    }
+    searchTimer = window.setTimeout(searchAddress, 550);
+  });
+
+  addressQuery?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      searchAddress();
+    }
+  });
+
+  searchButton?.addEventListener('click', searchAddress);
+
+  suggestions?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-address-index]');
+    if (!button) return;
+    const index = Number(button.getAttribute('data-address-index'));
+    const item = suggestions._results?.[index];
+    selectSuggestion(item);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.address-search, .address-suggestions')) hideSuggestions();
+  });
+
+  /* --------------------------- Validation --------------------------- */
+
+  const validate = () => {
+    clearErrors();
+    let valid = true;
+    let firstError = null;
+
+    const name = form.elements.namedItem('name');
+    if (!name || name.value.trim().length < 2) {
+      setFieldError(name, true);
+      valid = false;
+      firstError ||= name;
+    }
+
+    const phone = form.elements.namedItem('phone');
+    if (!phone || digits(phone.value).length < 11) {
+      setFieldError(phone, true);
+      valid = false;
+      firstError ||= phone;
+    }
+
+    const email = form.elements.namedItem('email');
+    if (email && email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+      setFieldError(email, true);
+      valid = false;
+      firstError ||= email;
+    }
+
+    const delivery = getChecked('delivery');
+    if (delivery !== 'pickup') {
+      [
+        [cityInput, 2],
+        [streetInput, 2],
+        [houseInput, 1],
+      ].forEach(([input, minLength]) => {
+        if (!input || input.value.trim().length < minLength) {
+          setFieldError(input, true);
+          valid = false;
+          firstError ||= input;
+        }
+      });
+    }
+
+    const consent = form.elements.namedItem('consent');
+    if (!consent || !consent.checked) {
+      setFieldError(consent, true);
+      valid = false;
+      firstError ||= consent;
+    }
+
+    if (cart.getItems().length === 0) {
+      setStatus('Корзина пуста. Добавьте кофемашину из каталога.');
+      valid = false;
+    }
+
+    if (!valid) {
+      setStatus('Проверьте, пожалуйста, выделенные поля.');
+      firstError?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstError?.focus?.({ preventScroll: true });
+    }
+
+    return valid;
+  };
+
+  /* --------------------------- Order --------------------------- */
+
+  const getCtSession = () => {
+    try {
+      if (typeof window.ct === 'function') {
+        const params = window.ct('calltracking_params', 'gt34z9yh');
+        if (params && params.sessionId) return String(params.sessionId);
+      }
+    } catch (error) {
+      /* Calltouch может быть заблокирован */
+    }
+    const match = document.cookie.match(/(?:^|;\s*)_ct_session_id=(\d+)/);
+    return match ? match[1] : '';
+  };
+
+  const makeOrderId = () => {
+    const now = new Date();
+    const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(
+      now.getDate()
+    ).padStart(2, '0')}`;
+    const random = Math.random().toString(36).slice(2, 6).toUpperCase();
+    return `KLM-${date}-${random}`;
+  };
+
+  const buildOrder = (orderId) => {
+    const data = new FormData(form);
+    const items = cart.getItems();
+    const delivery = getChecked('delivery') || 'courier';
+    const payment = getChecked('payment') || 'invoice';
+
+    return {
+      orderId,
+      source: 'site-cart',
+      website: String(data.get('website') || '').trim(),
+      items: items.map((item) => ({
+        slug: item.slug,
+        model: item.model,
+        title: item.title,
+        price: item.price,
+        qty: item.qty,
+      })),
+      customer: {
+        name: String(data.get('name') || '').trim(),
+        phone: String(data.get('phone') || '').trim(),
+        email: String(data.get('email') || '').trim(),
+        company: String(data.get('company') || '').trim(),
+        inn: String(data.get('inn') || '').trim(),
+      },
+      delivery: {
+        method: delivery,
+        methodLabel: DELIVERY_LABELS[delivery] || delivery,
+        city: String(data.get('city') || '').trim(),
+        street: String(data.get('street') || '').trim(),
+        house: String(data.get('house') || '').trim(),
+        office: String(data.get('office') || '').trim(),
+        postcode: String(data.get('postcode') || '').trim(),
+        addressFull: String(data.get('address_full') || '').trim(),
+        lat: String(data.get('lat') || '').trim(),
+        lon: String(data.get('lon') || '').trim(),
+        transportCompany: String(data.get('transport_company') || '').trim(),
+        comment: String(data.get('delivery_comment') || '').trim(),
+      },
+      payment: {
+        method: payment,
+        methodLabel: PAYMENT_LABELS[payment] || payment,
+      },
+      comment: String(data.get('comment') || '').trim(),
+      consent: true,
+      consentAt: new Date().toISOString(),
+      pageUrl: window.location.href,
+      utm: safeJson(window.sessionStorage.getItem('kalerm_utm'), {}),
+      clickIds: safeJson(window.sessionStorage.getItem('kalerm_click_ids'), {}),
+      ctSessionId: getCtSession(),
+      createdAt: new Date().toISOString(),
+    };
+  };
+
+  const buildEmailText = (order) => {
+    const lines = [
+      `Заказ ${order.orderId}`,
+      '',
+      'Состав:',
+      ...order.items.map((item) => `— Kalerm ${item.model}: ${item.qty} шт. (${item.price})`),
+      '',
+      `Имя: ${order.customer.name}`,
+      `Телефон: ${order.customer.phone}`,
+      `Email: ${order.customer.email || '—'}`,
+      `Компания: ${order.customer.company || '—'}`,
+      `ИНН: ${order.customer.inn || '—'}`,
+      '',
+      `Доставка: ${order.delivery.methodLabel}`,
+      order.delivery.method !== 'pickup'
+        ? `Адрес: ${[order.delivery.city, order.delivery.street, order.delivery.house, order.delivery.office]
+            .filter(Boolean)
+            .join(', ')}`
+        : 'Самовывоз: Москва, Валовая, 30',
+      order.delivery.transportCompany ? `Транспортная компания: ${order.delivery.transportCompany}` : '',
+      order.delivery.comment ? `Комментарий к доставке: ${order.delivery.comment}` : '',
+      '',
+      `Оплата: ${order.payment.methodLabel}`,
+      order.comment ? `Комментарий: ${order.comment}` : '',
+      '',
+      'Согласие на обработку ПД и рекламные материалы: да',
+    ];
+    return lines.filter(Boolean).join('\n');
+  };
+
+  const showSuccess = (order, meta = {}) => {
+    if (!success) return;
+    form.hidden = true;
+    success.hidden = false;
+    const emptyState = document.querySelector('[data-checkout-empty]');
+    if (emptyState) emptyState.hidden = true;
+
+    const idEl = success.querySelector('[data-order-id]');
+    if (idEl) idEl.textContent = order.orderId;
+
+    const title = success.querySelector('[data-order-title]');
+    if (title) {
+      title.textContent = meta.demo ? 'Заказ оформлен в тестовом режиме' : 'Спасибо, заявка принята';
+    }
+
+    const message = success.querySelector('[data-order-message]');
+    if (message) {
+      if (meta.demo) {
+        message.textContent =
+          'Данные проверены, но заявка не отправлена в CRM. Это тестовый режим — продублируйте заказ на почту или сообщите менеджеру.';
+      } else if (meta.sent) {
+        message.textContent =
+          'Менеджер свяжется с вами в рабочее время, подтвердит стоимость и условия доставки.';
+      } else {
+        message.textContent = 'Заказ сформирован. Продублируйте его на почту, чтобы мы получили заявку.';
+      }
+    }
+
+    const mail = success.querySelector('[data-order-mail]');
+    if (mail) {
+      mail.href = `mailto:info@kalerm.ru?subject=${encodeURIComponent(
+        `Заказ ${order.orderId}`
+      )}&body=${encodeURIComponent(buildEmailText(order))}`;
+    }
+
+    try {
+      window.sessionStorage.setItem('kalerm_last_order', JSON.stringify(order));
+    } catch (error) {
+      /* storage может быть недоступен */
+    }
+
+    success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (typeof window.ym === 'function') {
+      window.ym(112743822, 'reachGoal', 'order');
+    }
+  };
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!validate()) return;
+
+    const items = cart.getItems();
+    if (items.length === 0) {
+      setStatus('Корзина пуста. Добавьте кофемашину из каталога.');
+      return;
+    }
+
+    const order = buildOrder(makeOrderId());
+    const originalLabel = submit ? submit.innerHTML : '';
+
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = 'Отправляем…';
+    }
+    setStatus('Отправляем заказ…', 'info');
+
+    let sent = false;
+    let demo = false;
+    try {
+      const response = await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(order),
+      });
+      if (response.ok) {
+        const result = await response.json();
+        if (result?.orderId) order.orderId = result.orderId;
+        demo = Boolean(result?.demo);
+        sent = result?.ok !== false;
+      }
+    } catch (error) {
+      console.warn('Order endpoint недоступен, показываем демо-подтверждение.', error);
+    }
+
+    cart.clear();
+    showSuccess(order, { sent, demo });
+
+    if (!sent) {
+      setStatus('Демо-режим: заказ сохранён в браузере. Продублируйте его на почту.', 'error');
+    } else {
+      clearStatus();
+    }
+
+    if (submit) {
+      submit.disabled = false;
+      submit.innerHTML = originalLabel;
+    }
+  });
+
+  form.addEventListener('input', (event) => {
+    const target = event.target;
+    if (target instanceof HTMLElement) {
+      target.closest('.field, .checkbox')?.classList.remove('has-error');
+    }
+  });
+
+  qsa('input[name="delivery"]').forEach((input) => input.addEventListener('change', updateDelivery));
+  qsa('input[name="payment"]').forEach((input) => input.addEventListener('change', updatePaymentLabel));
+
+  updateDelivery();
+  updatePaymentLabel();
+  initMap();
+
+  document.addEventListener('kalerm:cart-change', () => {
+    if (map) window.setTimeout(() => map?.invalidateSize(), 80);
+  });
+};
+
+let checkoutStarted = false;
+let checkoutAttempts = 0;
+const startCheckout = () => {
+  if (checkoutStarted) return;
+  if (!window.KalermCart && checkoutAttempts < 120) {
+    checkoutAttempts += 1;
+    window.setTimeout(startCheckout, 25);
+    return;
+  }
+  checkoutStarted = true;
+  initCheckout();
+};
+
+startCheckout();

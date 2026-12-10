@@ -6,6 +6,8 @@ npm-debug.log*
 .env
 .env.*
 NOTES.md
+.tmp/
+/scripts/
 
 ru-hosting/public_html/
 kalerm-ru-hosting.zip

@@ -25,9 +25,24 @@ const { product, index = 0 } = Astro.props;
     </ul>
     <div class="product-card__foot">
       <span class="product-card__price">{product.price}</span>
-      <a class="product-card__btn" href={`/catalog/${product.slug}`}>
-        Подробнее <Icon name="arrow-up-right" size={12} />
-      </a>
+      <div class="product-card__actions">
+        <button
+          class="product-card__cart"
+          type="button"
+          data-add-to-cart
+          data-slug={product.slug}
+          data-model={product.model}
+          data-title={product.title}
+          data-image={product.image}
+          data-price={product.price}
+          aria-label={`Добавить Kalerm ${product.model} в корзину`}
+        >
+          <Icon name="cart" size={14} /> В корзину
+        </button>
+        <a class="product-card__btn" href={`/catalog/${product.slug}`}>
+          Подробнее <Icon name="arrow-up-right" size={12} />
+        </a>
+      </div>
     </div>
   </div>
 </article>

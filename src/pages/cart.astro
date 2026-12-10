@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Корзина"
+  description="Кофемашины Kalerm в корзине. Проверьте модели и оформите заявку на поставку, аренду или сервис."
+  noindex
+>
+  <section class="page-hero page-hero--soft">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span>Корзина</span>
+      </nav>
+      <div class="page-hero__grid" style="margin-top: 28px;">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__dot"></span>Заказ · 1 из 2</span>
+          <h1 class="page-hero__title">Корзина</h1>
+          <p class="page-hero__text">
+            Проверьте выбранные модели. Цена зависит от комплектации, поэтому после оформления
+            менеджер подготовит точный расчёт и согласует доставку.
+          </p>
+        </div>
+        <div class="page-hero__aside">
+          <p>
+            Нужна помощь с выбором? Позвоните по номеру
+            <a href={site.phoneHref}>{site.phone}</a> — подскажем модель под вашу нагрузку.
+          </p>
+        </div>
+      </div>
+      <div class="cart-steps" aria-label="Этапы оформления">
+        <span class="cart-steps__item is-active">01 · Корзина</span>
+        <span class="cart-steps__line"></span>
+        <span class="cart-steps__item">02 · Оформление</span>
+        <span class="cart-steps__line"></span>
+        <span class="cart-steps__item">03 · Подтверждение</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="cart-layout">
+        <div class="cart-main">
+          <div class="cart-list" data-cart-list></div>
+
+          <div class="cart-empty" data-cart-empty hidden>
+            <div class="cart-empty__icon"><Icon name="cart" size={30} /></div>
+            <h2>Корзина пока пуста</h2>
+            <p>Добавьте кофемашину из каталога — подготовим расчёт под ваш объект.</p>
+            <a class="btn btn--primary" href="/catalog">
+              Перейти в каталог <Icon name="arrow-up-right" size={16} />
+            </a>
+          </div>
+
+          <div class="cart-note">
+            <Icon name="shield" size={20} />
+            <p>
+              После оформления менеджер свяжется с вами, подтвердит стоимость, наличие,
+              доставку и способ оплаты. Онлайн-оплата подключается после согласования заказа.
+            </p>
+          </div>
+        </div>
+
+        <aside class="cart-summary" data-cart-summary hidden>
+          <div class="cart-summary__card">
+            <span class="eyebrow"><span class="eyebrow__dot"></span>Итого</span>
+            <h2 class="cart-summary__title">Ваш заказ</h2>
+
+            <div class="cart-summary__rows">
+              <div class="cart-summary__row">
+                <span>Товаров</span>
+                <b data-cart-total-count>0</b>
+              </div>
+              <div class="cart-summary__row">
+                <span>Сумма</span>
+                <b>По запросу</b>
+              </div>
+              <div class="cart-summary__row">
+                <span>Доставка</span>
+                <b>Рассчитает менеджер</b>
+              </div>
+            </div>
+
+            <p class="cart-summary__note">
+              Оформите заявку — подготовим точный расчёт и согласуем условия поставки или аренды.
+            </p>
+
+            <a class="btn btn--primary btn--block" href="/checkout">
+              Оформить заказ <Icon name="arrow-right" size={16} />
+            </a>
+            <button class="cart-summary__clear" type="button" data-cart-clear>
+              Очистить корзину
+            </button>
+            <a class="link-arrow cart-summary__back" href="/catalog">
+              Продолжить выбор <Icon name="arrow-up-right" size={14} />
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

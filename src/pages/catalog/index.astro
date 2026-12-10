@@ -92,9 +92,24 @@ const segmentMap: Record<string, string[]> = {
               </ul>
               <div class="catalog-item__foot">
                 <span class="catalog-item__price">{product.price}</span>
-                <a class="link-arrow" href={`/catalog/${product.slug}`}>
-                  Характеристики <Icon name="arrow-up-right" size={14} />
-                </a>
+                <div class="catalog-item__actions">
+                  <button
+                    class="catalog-item__cart"
+                    type="button"
+                    data-add-to-cart
+                    data-slug={product.slug}
+                    data-model={product.model}
+                    data-title={product.title}
+                    data-image={product.image}
+                    data-price={product.price}
+                    aria-label={`Добавить Kalerm ${product.model} в корзину`}
+                  >
+                    <Icon name="cart" size={14} /> В корзину
+                  </button>
+                  <a class="link-arrow" href={`/catalog/${product.slug}`}>
+                    Характеристики <Icon name="arrow-up-right" size={14} />
+                  </a>
+                </div>
               </div>
             </div>
           </article>
