@@ -2,6 +2,7 @@
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
+import '../styles/cart.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -127,6 +128,7 @@ const schemaBlocks = [orgSchema, ...(schema ? (Array.isArray(schema) ? schema : 
     </div>
 
     <script src="../scripts/main.js"></script>
+    <script src="../scripts/cart.js"></script>
 
     <!-- Временная диагностика Calltouch: откройте /?ctdebug=1 -->
     <script is:inline>

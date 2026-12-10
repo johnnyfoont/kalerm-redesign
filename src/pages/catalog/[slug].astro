@@ -90,10 +90,21 @@ const schema = {
           </div>
 
           <div class="product-hero__actions">
-            <a class="btn btn--primary btn--lg" href="#lead">
-              Получить предложение <Icon name="arrow-up-right" size={16} />
+            <button
+              class="btn btn--primary btn--lg"
+              type="button"
+              data-add-to-cart
+              data-slug={product.slug}
+              data-model={product.model}
+              data-title={product.title}
+              data-image={product.image}
+              data-price={product.price}
+            >
+              В корзину <Icon name="cart" size={16} />
+            </button>
+            <a class="btn btn--ghost btn--lg" href="#lead">
+              Получить предложение
             </a>
-            <a class="btn btn--ghost btn--lg" href="/contacts">Задать вопрос</a>
           </div>
 
           <p class="product-hero__note">
