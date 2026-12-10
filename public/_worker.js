@@ -12,6 +12,8 @@
  *   BITRIX_STAGE_ID      — stage code, e.g. 'NEW' or 'C3:NEW'
  *   BITRIX_ASSIGNED_BY   — responsible user ID
  *   BITRIX_SOURCE_ID     — CRM source, default 'WEB'
+ *   ORDER_WEBHOOK_URL    — optional generic webhook for cart orders
+ *   ORDER_BITRIX_ENABLED — set to '1' to create cart orders in Bitrix24
  */
 
 const json = (data, status = 200) =>
@@ -313,6 +315,75 @@ const calltouchAdd = async (env, lead) => {
   }
 };
 
+const orderComment = (order) => {
+  const address = [order.delivery.city, order.delivery.street, order.delivery.house, order.delivery.office]
+    .filter(Boolean)
+    .join(', ');
+  const items = order.items
+    .map((item) => `— Kalerm ${item.model}: ${item.qty} шт. (${item.price})`)
+    .join('\n');
+
+  return [
+    `Заказ ${order.orderId}`,
+    'Состав заказа:',
+    items,
+    '',
+    `Доставка: ${order.delivery.methodLabel}`,
+    order.delivery.method !== 'pickup' ? `Адрес: ${address}` : 'Самовывоз: Москва, Валовая, 30',
+    order.delivery.transportCompany ? `Транспортная компания: ${order.delivery.transportCompany}` : '',
+    order.delivery.comment ? `Комментарий к доставке: ${order.delivery.comment}` : '',
+    `Оплата: ${order.payment.methodLabel}`,
+    order.comment ? `Комментарий: ${order.comment}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+};
+
+const orderAdd = async (env, order, ctx) => {
+  let delivered = false;
+
+  if (env.ORDER_WEBHOOK_URL) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const response = await fetch(env.ORDER_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(order),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      delivered = response.ok;
+      if (!delivered) console.error('Order webhook', response.status, await response.text());
+    } catch (error) {
+      console.error('Order webhook failed', error);
+    }
+  }
+
+  // По умолчанию выключено: во время тестов заказы не должны создавать сделки.
+  // Для включения задайте ORDER_BITRIX_ENABLED=1 и BITRIX_WEBHOOK_URL в Pages.
+  if (!delivered && env.ORDER_BITRIX_ENABLED === '1' && env.BITRIX_WEBHOOK_URL) {
+    const comment = orderComment(order);
+    const lead = {
+      name: order.customer.name,
+      phone: order.customer.phone,
+      email: order.customer.email,
+      comment,
+      source: 'site-cart',
+      page: '/checkout',
+      pageUrl: order.pageUrl,
+      ctSessionId: order.ctSessionId,
+      utm: order.utm,
+    };
+    delivered = await bitrixAdd(env, lead);
+    if (delivered && ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(calltouchAdd(env, lead));
+    }
+  }
+
+  return delivered;
+};
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -433,6 +504,137 @@ export default {
       }
 
       return json({ ok: true });
+    }
+
+    if (url.pathname === '/api/order') {
+      if (request.method !== 'POST') {
+        return json({ ok: false, error: 'method_not_allowed' }, 405);
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch (error) {
+        return json({ ok: false, error: 'invalid_json' }, 400);
+      }
+
+      // Honeypot: silently accept bot submissions.
+      if (clean(body.website)) {
+        return json({ ok: true });
+      }
+
+      const items = (Array.isArray(body.items) ? body.items : [])
+        .slice(0, 20)
+        .map((item) => ({
+          slug: clean(item?.slug, 80),
+          model: clean(item?.model, 80),
+          title: clean(item?.title, 160),
+          price: clean(item?.price, 80),
+          qty: Math.min(10, Math.max(1, Number(item?.qty) || 1)),
+        }))
+        .filter((item) => item.model);
+
+      const customer = body.customer && typeof body.customer === 'object' ? body.customer : {};
+      const delivery = body.delivery && typeof body.delivery === 'object' ? body.delivery : {};
+      const payment = body.payment && typeof body.payment === 'object' ? body.payment : {};
+
+      const name = clean(customer.name, 120);
+      const phone = clean(customer.phone, 40);
+      const email = clean(customer.email, 160);
+      const company = clean(customer.company, 160);
+      const inn = clean(customer.inn, 20);
+      const method = ['courier', 'pickup', 'transport'].includes(delivery.method)
+        ? delivery.method
+        : 'courier';
+      const paymentMethod = ['invoice', 'card_online', 'card_on_delivery', 'installment'].includes(
+        payment.method
+      )
+        ? payment.method
+        : 'invoice';
+      const deliveryLabels = {
+        courier: 'Курьером',
+        pickup: 'Самовывоз',
+        transport: 'Транспортной компанией',
+      };
+      const paymentLabels = {
+        invoice: 'Счёт для юрлица',
+        card_online: 'Картой онлайн',
+        card_on_delivery: 'При получении',
+        installment: 'Рассрочка или аренда',
+      };
+
+      if (items.length === 0) {
+        return json({ ok: false, error: 'empty_cart' }, 422);
+      }
+      if (name.length < 2 || digits(phone).length < 11) {
+        return json({ ok: false, error: 'validation' }, 422);
+      }
+      if (!body.consent) {
+        return json({ ok: false, error: 'consent_required' }, 422);
+      }
+      if (
+        method !== 'pickup' &&
+        (!clean(delivery.city, 120) || !clean(delivery.street, 160) || !clean(delivery.house, 40))
+      ) {
+        return json({ ok: false, error: 'address_required' }, 422);
+      }
+
+      const utm = {};
+      if (body.utm && typeof body.utm === 'object') {
+        UTM_KEYS.forEach((key) => {
+          const value = clean(body.utm[key], 120);
+          if (value) utm[key] = value;
+        });
+      }
+
+      const order = {
+        orderId: clean(body.orderId, 40) || `KLM-${Date.now()}`,
+        source: 'site-cart',
+        items,
+        customer: { name, phone, email, company, inn },
+        delivery: {
+          method,
+          methodLabel: deliveryLabels[method],
+          city: clean(delivery.city, 120),
+          street: clean(delivery.street, 160),
+          house: clean(delivery.house, 40),
+          office: clean(delivery.office, 80),
+          postcode: clean(delivery.postcode, 20),
+          addressFull: clean(delivery.addressFull, 300),
+          lat: clean(delivery.lat, 30),
+          lon: clean(delivery.lon, 30),
+          transportCompany: clean(delivery.transportCompany, 120),
+          comment: clean(delivery.comment, 1000),
+        },
+        payment: { method: paymentMethod, methodLabel: paymentLabels[paymentMethod] },
+        comment: clean(body.comment, 2000),
+        consent: true,
+        consentAt: new Date().toISOString(),
+        pageUrl: clean(body.pageUrl, 300),
+        utm,
+        clickIds: {
+          yclid: clean(body.clickIds?.yclid, 120),
+          gclid: clean(body.clickIds?.gclid, 120),
+        },
+        ctSessionId: clean(body.ctSessionId, 40),
+        receivedAt: new Date().toISOString(),
+        referer: clean(request.headers.get('referer'), 300),
+      };
+
+      if (env.LEADS) {
+        try {
+          await env.LEADS.put(
+            `order:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`,
+            JSON.stringify(order),
+            { metadata: { orderId: order.orderId, name, phone, createdAt: order.receivedAt } }
+          );
+        } catch (error) {
+          console.error('Order KV write failed', error);
+        }
+      }
+
+      const delivered = await orderAdd(env, order, ctx);
+      return json({ ok: true, demo: !delivered, delivered, orderId: order.orderId });
     }
 
     if (url.pathname === '/api/bitrix-event') {
