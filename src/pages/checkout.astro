@@ -166,12 +166,18 @@ import { site } from '../data/site';
                     <button class="btn btn--ghost btn--sm" type="button" data-address-search>Найти</button>
                   </div>
                   <div class="address-suggestions" data-address-suggestions hidden></div>
-                  <div
-                    id="delivery-map"
-                    class="checkout-map"
-                    data-delivery-map
-                    aria-label="Карта адреса доставки"
-                  ></div>
+                  <div class="checkout-map-shell">
+                    <div
+                      id="delivery-map"
+                      class="checkout-map"
+                      data-delivery-map
+                      aria-label="Карта адреса доставки"
+                    ></div>
+                    <div class="checkout-map__zoom" data-map-zoom-controls hidden>
+                      <button type="button" data-map-zoom="in" aria-label="Приблизить карту">+</button>
+                      <button type="button" data-map-zoom="out" aria-label="Отдалить карту">−</button>
+                    </div>
+                  </div>
                   <p class="checkout-hint" data-map-status>
                     Кликните на карту, перетащите маркер или найдите адрес — поля заполнятся автоматически.
                   </p>

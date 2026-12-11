@@ -72,21 +72,3 @@ jobs:
             -T ru-hosting/api/order.php \
             "ftp://$FTP_HOST/api/order.php"
           echo "api/order.php uploaded"
-
-      # Временно: диагностика ключей Яндекс API с российского хостинга.
-      - name: Upload diagnostic API (temporary)
-        env:
-          REGRU_FTP_HOST: ${{ secrets.REGRU_FTP_HOST }}
-          REGRU_FTP_USER: ${{ secrets.REGRU_FTP_USER }}
-          REGRU_FTP_PASSWORD: ${{ secrets.REGRU_FTP_PASSWORD }}
-        run: |
-          FTP_HOST="${REGRU_FTP_HOST#ftp://}"
-          FTP_HOST="${FTP_HOST%/}"
-          curl --fail --silent --show-error \
-            --ssl-reqd --ftp-pasv --insecure \
-            --retry 8 --retry-delay 3 --retry-all-errors \
-            --connect-timeout 15 --max-time 120 \
-            --user "$REGRU_FTP_USER:$REGRU_FTP_PASSWORD" \
-            -T ru-hosting/api/ytest.php \
-            "ftp://$FTP_HOST/api/ytest.php"
-          echo "api/ytest.php uploaded"

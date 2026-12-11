@@ -21,6 +21,8 @@ const initCheckout = () => {
   const transportCompany = qs('[name="transport_company"]');
   const mapElement = qs('[data-delivery-map]');
   const mapStatus = qs('[data-map-status]');
+  const zoomControls = qs('[data-map-zoom-controls]');
+  const zoomButtons = qsa('[data-map-zoom]');
 
   const cityInput = qs('[name="city"]');
   const streetInput = qs('[name="street"]');
@@ -130,12 +132,14 @@ const initCheckout = () => {
   const YANDEX_GEOCODER_URL = 'https://geocode-maps.yandex.ru/v1/';
 
   let map = null;
+  let mapVersion = 0;
   let marker = null;
   let markerElement = null;
   let searchTimer = 0;
   let searchController = null;
   let reverseController = null;
   let ymapsPromise = null;
+  let ymaps21Promise = null;
 
   const setMapStatus = (text) => {
     if (mapStatus) mapStatus.textContent = text;
@@ -144,6 +148,10 @@ const initCheckout = () => {
   const fitMap = () => {
     if (!map) return;
     try {
+      if (mapVersion === 21) {
+        map.container.fitToViewport();
+        return;
+      }
       const center = map.center;
       map.update({
         location: {
@@ -155,6 +163,30 @@ const initCheckout = () => {
       /* контейнер мог быть скрыт */
     }
   };
+
+  const changeZoom = (delta) => {
+    if (!map) return;
+    try {
+      if (mapVersion === 21) {
+        map.setZoom(map.getZoom() + delta, { duration: 200 });
+        return;
+      }
+      const center = map.center;
+      map.setLocation({
+        center: [center[0], center[1]],
+        zoom: map.zoom + delta,
+        duration: 200,
+      });
+    } catch (error) {
+      /* карта могла быть скрыта или ещё не готова */
+    }
+  };
+
+  zoomButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      changeZoom(button.getAttribute('data-map-zoom') === 'in' ? 1 : -1);
+    });
+  });
 
   const loadYandexMaps = () => {
     if (window.ymaps3?.ready) return window.ymaps3.ready.then(() => window.ymaps3);
@@ -193,6 +225,42 @@ const initCheckout = () => {
     return ymapsPromise;
   };
 
+  const loadYmaps21 = () => {
+    if (window.ymaps?.ready) {
+      return new Promise((resolve) => window.ymaps.ready(() => resolve(window.ymaps)));
+    }
+    if (ymaps21Promise) return ymaps21Promise;
+
+    ymaps21Promise = new Promise((resolve, reject) => {
+      let settled = false;
+      const script = document.createElement('script');
+      script.src = 'https://api-maps.yandex.ru/2.1/?lang=ru_RU';
+      script.async = true;
+      script.dataset.yandexMaps21 = 'true';
+      script.onload = () => {
+        if (!window.ymaps?.ready) {
+          reject(new Error('ymaps 2.1 is not available'));
+          return;
+        }
+        window.ymaps.ready(() => {
+          settled = true;
+          resolve(window.ymaps);
+        });
+      };
+      script.onerror = () => reject(new Error('Yandex Maps 2.1 script failed to load'));
+      document.head.appendChild(script);
+
+      window.setTimeout(() => {
+        if (!settled && !window.ymaps?.ready) reject(new Error('Yandex Maps 2.1 timeout'));
+      }, 15000);
+    }).catch((error) => {
+      ymaps21Promise = null;
+      throw error;
+    });
+
+    return ymaps21Promise;
+  };
+
   const getAddressComponents = (meta = {}) =>
     Array.isArray(meta?.Address?.Components) ? meta.Address.Components : [];
 
@@ -218,7 +286,7 @@ const initCheckout = () => {
 
   const parseGeoObject = (geoObject) => {
     const meta = geoObject?.metaDataProperty?.GeocoderMetaData || {};
-    const [lon, lat] = String(meta?.Point?.pos || '')
+    const [lon, lat] = String(geoObject?.Point?.pos || meta?.Point?.pos || '')
       .split(' ')
       .map((value) => Number(value));
 
@@ -262,6 +330,28 @@ const initCheckout = () => {
     if (lonInput) lonInput.value = lon.toFixed(6);
 
     if (!map) return;
+    if (mapVersion === 21) {
+      if (!marker) {
+        marker = new window.ymaps.Placemark(
+          [lat, lon],
+          { hintContent: 'Адрес доставки', balloonContent: 'Адрес доставки' },
+          { preset: 'islands#redDotIcon', draggable: true }
+        );
+        marker.events.add('dragend', () => {
+          const coords = marker.geometry.getCoordinates();
+          setPoint(coords[0], coords[1]);
+          reverseGeocode(coords[0], coords[1]);
+        });
+        map.geoObjects.add(marker);
+      } else {
+        marker.geometry.setCoordinates([lat, lon]);
+      }
+
+      if (options.center) {
+        map.setCenter([lat, lon], options.zoom || 16, { duration: 250 });
+      }
+      return;
+    }
     if (!marker) {
       markerElement = document.createElement('div');
       markerElement.className = 'checkout-map__pin';
@@ -324,6 +414,7 @@ const initCheckout = () => {
 
   const showMapFallback = () => {
     if (!mapElement) return;
+    if (zoomControls) zoomControls.hidden = true;
     if (map) {
       try {
         map.destroy();
@@ -332,6 +423,7 @@ const initCheckout = () => {
       }
       map = null;
       marker = null;
+      mapVersion = 0;
     }
 
     mapElement.innerHTML = `<iframe src="https://yandex.ru/map-widget/v1/?ll=37.734488%2C55.74826&z=16&pt=37.734488%2C55.74826%2Cpm2rdm&text=${encodeURIComponent(
@@ -353,10 +445,12 @@ const initCheckout = () => {
         showScaleInCopyrights: true,
       });
 
+      mapVersion = 3;
       map.addChild(new ymaps3.YMapDefaultSchemeLayer({}));
       map.addChild(new ymaps3.YMapDefaultFeaturesLayer({}));
       map.addChild(
         new ymaps3.YMapListener({
+          layer: 'any',
           onClick: (object, event) => {
             if (object?.type === 'marker') return;
             const coords = event?.coordinates;
@@ -367,6 +461,7 @@ const initCheckout = () => {
         })
       );
 
+      if (zoomControls) zoomControls.hidden = false;
       window.setTimeout(fitMap, 100);
       window.addEventListener('resize', fitMap, { passive: true });
 
@@ -378,8 +473,41 @@ const initCheckout = () => {
 
       setMapStatus('Кликните на карту, перетащите маркер или найдите адрес — поля заполнятся автоматически.');
     } catch (error) {
-      console.warn('Yandex Maps API недоступен, показываем виджет.', error);
-      showMapFallback();
+      console.warn('Yandex Maps API 3.0 недоступен, пробуем 2.1.', error);
+      try {
+        if (map) {
+          map.destroy();
+          map = null;
+        }
+        mapElement.innerHTML = '';
+        mapVersion = 21;
+        const ymaps = await loadYmaps21();
+        map = new ymaps.Map(mapElement, {
+          center: [55.74826, 37.734488],
+          zoom: 12,
+          controls: ['zoomControl'],
+        });
+        map.events.add('click', (event) => {
+          const coords = event.get('coords');
+          if (!Array.isArray(coords)) return;
+          setPoint(coords[0], coords[1]);
+          reverseGeocode(coords[0], coords[1]);
+        });
+
+        if (zoomControls) zoomControls.hidden = false;
+        const initialLat = Number(latInput?.value);
+        const initialLon = Number(lonInput?.value);
+        if (Number.isFinite(initialLat) && Number.isFinite(initialLon) && initialLat && initialLon) {
+          setPoint(initialLat, initialLon);
+        }
+
+        window.setTimeout(fitMap, 100);
+        window.addEventListener('resize', fitMap, { passive: true });
+        setMapStatus('Кликните на карту, перетащите маркер или найдите адрес — поля заполнятся автоматически.');
+      } catch (fallbackError) {
+        console.warn('Yandex Maps API 2.1 недоступен, показываем виджет.', fallbackError);
+        showMapFallback();
+      }
     }
   };
 
@@ -409,6 +537,7 @@ const initCheckout = () => {
       .join('');
     suggestions.hidden = false;
     suggestions._results = results;
+    setMapStatus('Выберите адрес из списка — поля заполнятся автоматически.');
   };
 
   const selectSuggestion = (item) => {
