@@ -5,8 +5,13 @@ export const site = {
   email: 'info@kalerm.ru',
   phone: '+7 495 129-92-29',
   phoneHref: 'tel:+74951299229',
-  address: 'Москва, Валовая улица, 30',
-  addressShort: 'Москва, ул. Валовая, 30',
+  address: 'Москва, 2-я улица Энтузиастов, 5к10',
+  addressShort: 'Москва, 2-я ул. Энтузиастов, 5к10',
+  showroomAddress: 'Москва, 2-я улица Энтузиастов, 5к10',
+  showroomAddressShort: 'Москва, 2-я ул. Энтузиастов, 5к10',
+  showroomCoords: { lat: 55.74826, lon: 37.734488 },
+  legalAddress:
+    '117623, г. Москва, ул. 2-Я Мелитопольская, дом 21, корпус 2, Э 1 ПОМ X К 1 ОФ 72',
   url: 'https://kalerm.ru',
   // Calltouch: идентификатор скрипта и ID сайта (проект kalerm.ru).
   calltouchModId: 'gt34z9yh',

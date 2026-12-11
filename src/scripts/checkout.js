@@ -1,8 +1,5 @@
 /* Kalerm Russia — оформление заказа: карта адреса, доставка, оплата и отправка. */
 
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-
 const initCheckout = () => {
   const form = document.querySelector('[data-checkout-form]');
   if (!form) return;
@@ -119,51 +116,98 @@ const initCheckout = () => {
     });
 
     if (!isPickup && !isTransport && map) {
-      window.setTimeout(() => map?.invalidateSize(), 80);
+      window.setTimeout(fitMap, 80);
     }
   };
 
   /* ----------------------------- Map ----------------------------- */
 
+  const YANDEX_MAPS_API_KEY = '94bc240b-3202-410b-997c-1ed7bb07e42b';
+  const YANDEX_GEOCODER_API_KEY = '8d4d6b68-fe31-4636-b48c-94d46328c700';
+  const YANDEX_MAPS_API_URL = `https://api-maps.yandex.ru/v3/?apikey=${encodeURIComponent(
+    YANDEX_MAPS_API_KEY
+  )}&lang=ru_RU`;
+  const YANDEX_GEOCODER_URL = 'https://geocode-maps.yandex.ru/v1/';
+
   let map = null;
   let marker = null;
+  let markerElement = null;
   let searchTimer = 0;
   let searchController = null;
-
-  const markerIcon = L.divIcon({
-    className: 'checkout-map__marker',
-    html: '<span></span>',
-    iconSize: [30, 40],
-    iconAnchor: [15, 40],
-  });
+  let reverseController = null;
+  let ymapsPromise = null;
 
   const setMapStatus = (text) => {
     if (mapStatus) mapStatus.textContent = text;
   };
 
-  const setPoint = (lat, lon) => {
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-    if (latInput) latInput.value = lat.toFixed(6);
-    if (lonInput) lonInput.value = lon.toFixed(6);
-
+  const fitMap = () => {
     if (!map) return;
-    if (!marker) {
-      marker = L.marker([lat, lon], { icon: markerIcon, draggable: true }).addTo(map);
-      marker.on('dragend', () => {
-        const point = marker.getLatLng();
-        setPoint(point.lat, point.lng);
-        reverseGeocode(point.lat, point.lng);
+    try {
+      const center = map.center;
+      map.update({
+        location: {
+          center: [center[0], center[1]],
+          zoom: map.zoom,
+        },
       });
-    } else {
-      marker.setLatLng([lat, lon]);
+    } catch (error) {
+      /* контейнер мог быть скрыт */
     }
   };
 
-  const fillAddress = (address = {}, displayName = '') => {
-    const city = address.city || address.town || address.village || address.municipality || address.state || '';
-    const street = address.road || address.pedestrian || address.footway || address.house_name || '';
-    const house = address.house_number || '';
-    const postcode = address.postcode || '';
+  const loadYandexMaps = () => {
+    if (window.ymaps3?.ready) return window.ymaps3.ready.then(() => window.ymaps3);
+    if (ymapsPromise) return ymapsPromise;
+
+    ymapsPromise = new Promise((resolve, reject) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        if (!window.ymaps3?.ready) {
+          reject(new Error('ymaps3 is not available'));
+          return;
+        }
+        window.ymaps3.ready.then(() => {
+          settled = true;
+          resolve(window.ymaps3);
+        });
+      };
+
+      const script = document.createElement('script');
+      script.src = YANDEX_MAPS_API_URL;
+      script.async = true;
+      script.dataset.yandexMaps = 'true';
+      script.onload = finish;
+      script.onerror = () => reject(new Error('Yandex Maps script failed to load'));
+      document.head.appendChild(script);
+
+      window.setTimeout(() => {
+        if (!settled) reject(new Error('Yandex Maps API timeout'));
+      }, 15000);
+    }).catch((error) => {
+      ymapsPromise = null;
+      throw error;
+    });
+
+    return ymapsPromise;
+  };
+
+  const getAddressComponents = (meta = {}) =>
+    Array.isArray(meta?.Address?.Components) ? meta.Address.Components : [];
+
+  const getComponent = (meta, kind) =>
+    getAddressComponents(meta).find((component) => component.kind === kind)?.name || '';
+
+  const fillAddress = (meta = {}, displayName = '') => {
+    const city =
+      getComponent(meta, 'locality') ||
+      getComponent(meta, 'province') ||
+      getComponent(meta, 'area') ||
+      '';
+    const street = getComponent(meta, 'street') || getComponent(meta, 'route') || '';
+    const house = getComponent(meta, 'house') || '';
+    const postcode = meta?.Address?.postal_code || getComponent(meta, 'postal_code') || '';
 
     if (city && cityInput) cityInput.value = city;
     if (street && streetInput) streetInput.value = street;
@@ -172,51 +216,170 @@ const initCheckout = () => {
     if (displayName && addressFullInput) addressFullInput.value = displayName;
   };
 
+  const parseGeoObject = (geoObject) => {
+    const meta = geoObject?.metaDataProperty?.GeocoderMetaData || {};
+    const [lon, lat] = String(meta?.Point?.pos || '')
+      .split(' ')
+      .map((value) => Number(value));
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+
+    return {
+      lat,
+      lon,
+      meta,
+      displayName: meta?.text || geoObject?.name || '',
+    };
+  };
+
+  const geocode = async (params, signal) => {
+    const url = new URL(YANDEX_GEOCODER_URL);
+    url.searchParams.set('apikey', YANDEX_GEOCODER_API_KEY);
+    url.searchParams.set('format', 'json');
+    url.searchParams.set('lang', 'ru_RU');
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        url.searchParams.set(key, String(value));
+      }
+    });
+
+    const response = await fetch(url.toString(), {
+      signal,
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const data = await response.json();
+    const members = data?.response?.GeoObjectCollection?.featureMember;
+    if (!Array.isArray(members)) return [];
+
+    return members.map((item) => parseGeoObject(item?.GeoObject)).filter(Boolean);
+  };
+
+  const setPoint = (lat, lon, options = {}) => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    if (latInput) latInput.value = lat.toFixed(6);
+    if (lonInput) lonInput.value = lon.toFixed(6);
+
+    if (!map) return;
+    if (!marker) {
+      markerElement = document.createElement('div');
+      markerElement.className = 'checkout-map__pin';
+      markerElement.innerHTML = '<span class="checkout-map__pin-dot"></span>';
+
+      marker = new window.ymaps3.YMapMarker(
+        {
+          coordinates: [lon, lat],
+          draggable: true,
+          mapFollowsOnDrag: true,
+          onDragEnd: (coords) => {
+            const [nextLon, nextLat] = coords;
+            setPoint(nextLat, nextLon);
+            reverseGeocode(nextLat, nextLon);
+          },
+        },
+        markerElement
+      );
+      map.addChild(marker);
+    } else {
+      marker.update({ coordinates: [lon, lat] });
+    }
+
+    if (options.center) {
+      map.update({
+        location: {
+          center: [lon, lat],
+          zoom: options.zoom || 16,
+          duration: 250,
+        },
+      });
+    }
+  };
+
   const reverseGeocode = async (lat, lon) => {
     setMapStatus('Определяем адрес…');
+    reverseController?.abort();
+    reverseController = new AbortController();
+
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=ru&lat=${encodeURIComponent(
-          lat
-        )}&lon=${encodeURIComponent(lon)}`,
-        { headers: { Accept: 'application/json' } }
+      let results = await geocode(
+        { geocode: `${lon},${lat}`, results: 1, kind: 'house' },
+        reverseController.signal
       );
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      fillAddress(data.address || {}, data.display_name || '');
+      if (results.length === 0) {
+        results = await geocode(
+          { geocode: `${lon},${lat}`, results: 1 },
+          reverseController.signal
+        );
+      }
+      if (results.length === 0) throw new Error('Address not found');
+
+      fillAddress(results[0].meta, results[0].displayName);
       setMapStatus('Адрес определён. Проверьте город, улицу и дом.');
     } catch (error) {
+      if (error.name === 'AbortError') return;
       setMapStatus('Не удалось определить адрес автоматически. Заполните поля вручную.');
     }
   };
 
-  const initMap = () => {
-    if (!mapElement || typeof L === 'undefined') {
-      setMapStatus('Карта недоступна. Заполните адрес вручную.');
-      return;
+  const showMapFallback = () => {
+    if (!mapElement) return;
+    if (map) {
+      try {
+        map.destroy();
+      } catch (error) {
+        /* карта уже могла быть удалена */
+      }
+      map = null;
+      marker = null;
     }
 
+    mapElement.innerHTML = `<iframe src="https://yandex.ru/map-widget/v1/?ll=37.734488%2C55.74826&z=16&pt=37.734488%2C55.74826%2Cpm2rdm&text=${encodeURIComponent(
+      'Москва, 2-я улица Энтузиастов, 5к10'
+    )}" title="Карта: Москва, 2-я улица Энтузиастов, 5к10" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    setMapStatus('Карта работает в упрощённом режиме. Найдите адрес на карте и заполните поля вручную.');
+  };
+
+  const initMap = async () => {
+    if (!mapElement) return;
+    setMapStatus('Загружаем Яндекс Карту…');
     try {
-      map = L.map(mapElement, {
-        center: [55.7558, 37.6173],
-        zoom: 10,
-        scrollWheelZoom: false,
+      const ymaps3 = await loadYandexMaps();
+      map = new ymaps3.YMap(mapElement, {
+        location: {
+          center: [37.734488, 55.74826],
+          zoom: 12,
+        },
+        showScaleInCopyrights: true,
       });
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
+      map.addChild(new ymaps3.YMapDefaultSchemeLayer({}));
+      map.addChild(new ymaps3.YMapDefaultFeaturesLayer({}));
+      map.addChild(
+        new ymaps3.YMapListener({
+          onClick: (object, event) => {
+            if (object?.type === 'marker') return;
+            const coords = event?.coordinates;
+            if (!Array.isArray(coords)) return;
+            setPoint(coords[1], coords[0]);
+            reverseGeocode(coords[1], coords[0]);
+          },
+        })
+      );
 
-      map.on('click', (event) => {
-        setPoint(event.latlng.lat, event.latlng.lng);
-        reverseGeocode(event.latlng.lat, event.latlng.lng);
-      });
+      window.setTimeout(fitMap, 100);
+      window.addEventListener('resize', fitMap, { passive: true });
 
-      window.setTimeout(() => map?.invalidateSize(), 250);
-      window.addEventListener('resize', () => map?.invalidateSize(), { passive: true });
+      const initialLat = Number(latInput?.value);
+      const initialLon = Number(lonInput?.value);
+      if (Number.isFinite(initialLat) && Number.isFinite(initialLon) && initialLat && initialLon) {
+        setPoint(initialLat, initialLon);
+      }
+
+      setMapStatus('Кликните на карту, перетащите маркер или найдите адрес — поля заполнятся автоматически.');
     } catch (error) {
-      setMapStatus('Не удалось загрузить карту. Заполните адрес вручную.');
+      console.warn('Yandex Maps API недоступен, показываем виджет.', error);
+      showMapFallback();
     }
   };
 
@@ -239,7 +402,7 @@ const initCheckout = () => {
       .map(
         (item, index) => `
           <button type="button" class="address-suggestions__item" data-address-index="${index}">
-            ${escapeHtml(item.display_name || '')}
+            ${escapeHtml(item.displayName || '')}
           </button>
         `
       )
@@ -252,10 +415,9 @@ const initCheckout = () => {
     if (!item) return;
     const lat = Number(item.lat);
     const lon = Number(item.lon);
-    setPoint(lat, lon);
-    fillAddress(item.address || {}, item.display_name || '');
-    if (map) map.setView([lat, lon], 16);
-    if (addressQuery) addressQuery.value = item.display_name || '';
+    setPoint(lat, lon, { center: true, zoom: 17 });
+    fillAddress(item.meta, item.displayName);
+    if (addressQuery) addressQuery.value = item.displayName || '';
     hideSuggestions();
     setMapStatus('Адрес выбран. Проверьте город, улицу и дом.');
   };
@@ -273,15 +435,14 @@ const initCheckout = () => {
     searchController = new AbortController();
 
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=ru&accept-language=ru&q=${encodeURIComponent(
-          query
-        )}`,
-        { signal: searchController.signal, headers: { Accept: 'application/json' } }
+      const results = await geocode(
+        { geocode: query, results: 5, kind: 'house' },
+        searchController.signal
       );
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      renderSuggestions(data);
+      renderSuggestions(results.length > 0 ? results : await geocode(
+        { geocode: query, results: 5 },
+        searchController.signal
+      ));
     } catch (error) {
       if (error.name !== 'AbortError') {
         setMapStatus('Не удалось найти адрес. Заполните поля вручную.');
@@ -296,7 +457,7 @@ const initCheckout = () => {
       hideSuggestions();
       return;
     }
-    searchTimer = window.setTimeout(searchAddress, 550);
+    searchTimer = window.setTimeout(searchAddress, 700);
   });
 
   addressQuery?.addEventListener('keydown', (event) => {
@@ -479,7 +640,7 @@ const initCheckout = () => {
         ? `Адрес: ${[order.delivery.city, order.delivery.street, order.delivery.house, order.delivery.office]
             .filter(Boolean)
             .join(', ')}`
-        : 'Самовывоз: Москва, Валовая, 30',
+        : 'Самовывоз: Москва, 2-я ул. Энтузиастов, 5к10',
       order.delivery.transportCompany ? `Транспортная компания: ${order.delivery.transportCompany}` : '',
       order.delivery.comment ? `Комментарий к доставке: ${order.delivery.comment}` : '',
       '',
@@ -629,7 +790,7 @@ const initCheckout = () => {
   initMap();
 
   document.addEventListener('kalerm:cart-change', () => {
-    if (map) window.setTimeout(() => map?.invalidateSize(), 80);
+    if (map) window.setTimeout(fitMap, 80);
   });
 };
 

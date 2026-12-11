@@ -5,15 +5,16 @@ import LeadForm from '../components/LeadForm.astro';
 import { site } from '../data/site';
 import { breadcrumbSchema } from '../lib/seo';
 
+const mapPoint = `${site.showroomCoords.lon}%2C${site.showroomCoords.lat}`;
 const mapSrc =
-  'https://www.openstreetmap.org/export/embed.html?bbox=37.6216%2C55.7273%2C37.6316%2C55.7333&layer=mapnik&marker=55.73028%2C37.62658';
-const yandexUrl =
-  'https://yandex.ru/maps/?text=' + encodeURIComponent('Москва, Валовая улица, 30');
+  `https://yandex.ru/map-widget/v1/?ll=${mapPoint}&z=17&pt=${mapPoint}%2Cpm2rdm&text=` +
+  encodeURIComponent(site.showroomAddress);
+const yandexUrl = 'https://yandex.ru/maps/?text=' + encodeURIComponent(site.showroomAddress);
 ---
 
 <BaseLayout
-  title="Контакты Kalerm — Москва, Валовая улица, 30"
-  description="Контакты Kalerm Russia: Москва, Валовая улица, 30. Телефон +7 495 129-92-29, info@kalerm.ru. Консультации по подбору, поставке и сервису кофемашин."
+  title={`Контакты Kalerm — ${site.showroomAddressShort}`}
+  description={`Контакты Kalerm Russia: ${site.showroomAddressShort}. Телефон +7 495 129-92-29, info@kalerm.ru. Консультации по подбору, поставке и сервису кофемашин.`}
   schema={breadcrumbSchema([
     { name: 'Главная', path: '/' },
     { name: 'Контакты', path: '/contacts' },
@@ -71,7 +72,7 @@ const yandexUrl =
               <span class="contact-item__icon"><Icon name="pin" size={17} /></span>
               <div>
                 <div class="contact-item__label">Адрес</div>
-                <div class="contact-item__value">{site.addressShort}</div>
+                <div class="contact-item__value">{site.showroomAddressShort}</div>
               </div>
             </div>
           </div>
@@ -79,7 +80,7 @@ const yandexUrl =
           <div class="requisites" style="margin-top: 8px;">
             <div><b>Юридическое лицо</b>{site.legalName}</div>
             <div><b>ОГРН</b>{site.ogrn}</div>
-            <div><b>Адрес</b>{site.address}</div>
+            <div><b>Юридический адрес</b>{site.legalAddress}</div>
           </div>
         </div>
 
@@ -100,13 +101,13 @@ const yandexUrl =
           <span class="eyebrow"><span class="eyebrow__dot"></span>Как нас найти</span>
           <h2 class="h2" style="margin-top: 16px;">Офис в Москве</h2>
         </div>
-        <p class="section__aside">Валовая улица, 30 — район Замоскворечье.</p>
+        <p class="section__aside">2-я улица Энтузиастов, 5к10 — Москва.</p>
       </div>
       <div class="map">
         <iframe
           src={mapSrc}
-          title="Карта: Москва, Валовая улица, 30"
-         
+          title={`Карта: ${site.showroomAddress}`}
+          loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
         <a class="map__link" href={yandexUrl} target="_blank" rel="noopener">

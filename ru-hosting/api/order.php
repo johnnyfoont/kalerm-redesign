@@ -179,8 +179,8 @@ function order_comment(array $order): string
         $clickLine[] = $key . '=' . $value;
     }
     $coords = $delivery['lat'] !== '' && $delivery['lon'] !== ''
-        ? 'https://www.openstreetmap.org/?mlat=' . $delivery['lat'] . '&mlon=' . $delivery['lon']
-            . '#map=17/' . $delivery['lat'] . '/' . $delivery['lon']
+        ? 'https://yandex.ru/maps/?ll=' . $delivery['lon'] . '%2C' . $delivery['lat']
+            . '&z=17&pt=' . $delivery['lon'] . ',' . $delivery['lat'] . ',pm2rdm'
         : '';
 
     return implode("\n", array_filter([
@@ -198,7 +198,7 @@ function order_comment(array $order): string
         'Доставка: ' . $delivery['methodLabel'],
         $delivery['method'] !== 'pickup'
             ? 'Адрес: ' . ($delivery['addressFull'] !== '' ? $delivery['addressFull'] : $address)
-            : 'Самовывоз: Москва, Валовая, 30',
+            : 'Самовывоз: Москва, 2-я ул. Энтузиастов, 5к10',
         $delivery['method'] !== 'pickup' && $delivery['addressFull'] !== '' && $address !== ''
             ? 'Адрес по полям: ' . $address
             : '',

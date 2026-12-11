@@ -115,7 +115,7 @@ import { site } from '../data/site';
                   <input type="radio" name="delivery" value="pickup" />
                   <span class="choice__body">
                     <span class="choice__icon"><Icon name="store" size={20} /></span>
-                    <span class="choice__text"><b>Самовывоз</b><small>{site.addressShort}</small></span>
+                    <span class="choice__text"><b>Самовывоз</b><small>{site.showroomAddressShort}</small></span>
                   </span>
                 </label>
                 <label class="choice">
@@ -135,13 +135,13 @@ import { site } from '../data/site';
                   </div>
                   <div class="field">
                     <label for="checkout-street">Улица *</label>
-                    <input id="checkout-street" type="text" name="street" placeholder="Валовая" autocomplete="address-line1" />
+                    <input id="checkout-street" type="text" name="street" placeholder="ул. Тверская" autocomplete="address-line1" />
                   </div>
                 </div>
                 <div class="form__row">
                   <div class="field">
                     <label for="checkout-house">Дом *</label>
-                    <input id="checkout-house" type="text" name="house" placeholder="30" autocomplete="address-line2" />
+                    <input id="checkout-house" type="text" name="house" placeholder="1" autocomplete="address-line2" />
                   </div>
                   <div class="field">
                     <label for="checkout-office">Офис / квартира</label>
@@ -166,9 +166,14 @@ import { site } from '../data/site';
                     <button class="btn btn--ghost btn--sm" type="button" data-address-search>Найти</button>
                   </div>
                   <div class="address-suggestions" data-address-suggestions hidden></div>
-                  <div id="delivery-map" class="checkout-map" data-delivery-map></div>
+                  <div
+                    id="delivery-map"
+                    class="checkout-map"
+                    data-delivery-map
+                    aria-label="Карта адреса доставки"
+                  ></div>
                   <p class="checkout-hint" data-map-status>
-                    Кликните на карту или найдите адрес — поля заполнятся автоматически.
+                    Кликните на карту, перетащите маркер или найдите адрес — поля заполнятся автоматически.
                   </p>
                   <input type="hidden" name="lat" data-lat />
                   <input type="hidden" name="lon" data-lon />
@@ -180,7 +185,17 @@ import { site } from '../data/site';
                 <div class="checkout-pickup__icon"><Icon name="pin" size={22} /></div>
                 <div>
                   <b>Шоурум Kalerm Russia</b>
-                  <p>{site.address}</p>
+                  <p>{site.showroomAddress}</p>
+                  <p>
+                    <a
+                      class="checkout-pickup__link"
+                      href={`https://yandex.ru/maps/?text=${encodeURIComponent(site.showroomAddress)}`}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      Построить маршрут в Яндекс Картах
+                    </a>
+                  </p>
                   <p>Пн–Пт, 10:00–19:00. Мы свяжемся и согласуем удобное время.</p>
                 </div>
               </div>
