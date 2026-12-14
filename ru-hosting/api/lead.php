@@ -361,6 +361,15 @@ function bitrix_send_lead(array $config, array $lead): bool
         }
     }
 
+    // Битрикс при создании сделки в воронке может переставить ответственного
+    // на пользователя вебхука. Закрепляем нужного сотрудника отдельным update.
+    if ($dealId > 0 && $assigned > 0) {
+        bitrix_call($webhook, 'crm.deal.update', [
+            'id' => $dealId,
+            'fields' => ['ASSIGNED_BY_ID' => $assigned],
+        ]);
+    }
+
     $leadId = 0;
     if ($createLead) {
         $fields = [

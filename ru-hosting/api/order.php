@@ -366,6 +366,15 @@ function bitrix_add_order(array $config, array $order): ?array
         $dealId = (int) ($result['result'] ?? 0);
     }
 
+    // Битрикс при создании сделки в воронке может переставить ответственного
+    // на пользователя вебхука. Закрепляем нужного сотрудника отдельным update.
+    if ($dealId > 0 && $assigned > 0) {
+        bitrix_call($webhook, 'crm.deal.update', [
+            'id' => $dealId,
+            'fields' => ['ASSIGNED_BY_ID' => $assigned],
+        ]);
+    }
+
     // Параллельно создаём лид в разделе «Лиды». Он не заменяет сделку:
     // менеджеры видят заказ в воронке, а колл-центр — входящий лид.
     $leadId = bitrix_add_lead_order($config, $order, $comment);
