@@ -155,6 +155,15 @@ function bitrix_call(string $webhook, string $method, array $payload): ?array
     return null;
 }
 
+function order_item_label(array $item): string
+{
+    $name = trim((string) ($item['model'] ?? ''));
+    if ($name === '') {
+        $name = trim((string) ($item['title'] ?? ''));
+    }
+    return preg_match('/^kalerm\b/iu', $name) === 1 ? $name : 'Kalerm ' . $name;
+}
+
 function order_comment(array $order): string
 {
     $customer = $order['customer'];
@@ -167,7 +176,7 @@ function order_comment(array $order): string
     ]));
     $items = [];
     foreach ($order['items'] as $item) {
-        $items[] = '— Kalerm ' . $item['model'] . ': ' . $item['qty'] . ' шт. (' . $item['price'] . ')';
+        $items[] = '— ' . order_item_label($item) . ': ' . $item['qty'] . ' шт. (' . $item['price'] . ')';
     }
 
     $utmLine = [];
@@ -212,6 +221,7 @@ function order_comment(array $order): string
         '',
         'Согласие на обработку ПД и рекламные материалы: да (' . $order['consentAt'] . ')',
         'Страница оформления: ' . $order['pageUrl'],
+        $order['referrer'] !== '' ? 'Источник перехода: ' . $order['referrer'] : '',
         $utmLine ? 'UTM: ' . implode(', ', $utmLine) : '',
         $clickLine ? 'Click ID: ' . implode(', ', $clickLine) : '',
         $order['ctSessionId'] !== '' ? 'Calltouch session: ' . $order['ctSessionId'] : '',
@@ -556,6 +566,9 @@ $delivery = [
     'transportCompany' => clean($deliveryBody['transportCompany'] ?? '', 160),
     'comment'          => clean($deliveryBody['comment'] ?? '', 500),
 ];
+if ($deliveryMethod !== 'pickup' && ($delivery['city'] === '' || $delivery['street'] === '' || $delivery['house'] === '')) {
+    respond(['ok' => false, 'error' => 'address_required', 'field' => 'delivery'], 422);
+}
 
 $paymentBody = is_array($body['payment'] ?? null) ? $body['payment'] : [];
 $paymentMethods = [

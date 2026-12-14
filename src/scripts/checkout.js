@@ -744,6 +744,7 @@ const initCheckout = () => {
       consent: true,
       consentAt: new Date().toISOString(),
       pageUrl: window.location.href,
+      referrer: document.referrer || '',
       utm: safeJson(window.sessionStorage.getItem('kalerm_utm'), {}),
       clickIds: safeJson(window.sessionStorage.getItem('kalerm_click_ids'), {}),
       ctSessionId: getCtSession(),
@@ -751,12 +752,17 @@ const initCheckout = () => {
     };
   };
 
+  const itemLabel = (item) => {
+    const name = String(item.model || item.title || '').trim();
+    return /^kalerm\b/i.test(name) ? name : `Kalerm ${name}`;
+  };
+
   const buildEmailText = (order) => {
     const lines = [
       `Заказ ${order.orderId}`,
       '',
       'Состав:',
-      ...order.items.map((item) => `— Kalerm ${item.model}: ${item.qty} шт. (${item.price})`),
+      ...order.items.map((item) => `— ${itemLabel(item)}: ${item.qty} шт. (${item.price})`),
       '',
       `Имя: ${order.customer.name}`,
       `Телефон: ${order.customer.phone}`,
@@ -882,8 +888,8 @@ const initCheckout = () => {
       if (response.ok) {
         const result = await response.json().catch(() => null);
         if (result?.orderId) order.orderId = result.orderId;
-        demo = Boolean(result?.demo);
-        sent = result?.ok !== false;
+        demo = Boolean(result?.demo) || result?.delivered === false;
+        sent = result?.ok === true && result?.delivered !== false;
       }
     } catch (error) {
       console.warn('Order endpoint недоступен, показываем демо-подтверждение.', error);

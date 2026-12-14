@@ -14,7 +14,7 @@
  *   BITRIX_SOURCE_ID     — CRM source, default 'WEB'
  *   ORDER_WEBHOOK_URL    — optional generic webhook for cart orders
  *   ORDER_BITRIX_ENABLED — '0' temporarily disables cart orders in Bitrix24
- *   ORDER_RELAY_URL      — PHP relay for orders, default https://kalerm.ru/api/lead.php
+ *   ORDER_RELAY_URL      — PHP relay for orders, default https://kalerm.ru/api/order.php
  */
 
 const json = (data, status = 200) =>
@@ -329,7 +329,8 @@ const bitrixAddOrder = async (env, order) => {
     SOURCE_ID: sourceId,
     SOURCE_DESCRIPTION: [`Сайт kalerm.ru · Корзина · ${order.pageUrl || '/checkout'}`, utmLine]
       .filter(Boolean)
-      .join(' | '),
+      .join(' | ')
+      .slice(0, 255),
     COMMENTS: comments,
     OPENED: 'Y',
   };
@@ -349,6 +350,10 @@ const bitrixAddOrder = async (env, order) => {
   Object.entries(utmFields).forEach(([key, field]) => {
     if (order.utm && order.utm[key]) fields[field] = order.utm[key];
   });
+  if (order.pageUrl) fields.UF_CRM_KALERM_LANDING = order.pageUrl;
+  if (order.referrer) fields.UF_CRM_KALERM_REF = order.referrer;
+  if (order.clickIds?.yclid) fields.UF_CRM_KALERM_YCLID = order.clickIds.yclid;
+  if (order.clickIds?.gclid) fields.UF_CRM_KALERM_GCLID = order.clickIds.gclid;
 
   const consentAt = order.consentAt || new Date().toISOString();
   const consentText =
@@ -415,6 +420,11 @@ const calltouchAdd = async (env, lead) => {
   }
 };
 
+const orderItemLabel = (item) => {
+  const name = String(item?.model || item?.title || '').trim();
+  return /^kalerm\b/i.test(name) ? name : `Kalerm ${name}`;
+};
+
 const orderComment = (order) => {
   const delivery = order.delivery || {};
   const customer = order.customer || {};
@@ -422,7 +432,7 @@ const orderComment = (order) => {
     .filter(Boolean)
     .join(', ');
   const items = (order.items || [])
-    .map((item) => `— Kalerm ${item.model}: ${item.qty} шт. (${item.price})`)
+    .map((item) => `— ${orderItemLabel(item)}: ${item.qty} шт. (${item.price})`)
     .join('\n');
   const utmLine = UTM_KEYS.filter((key) => order.utm && order.utm[key])
     .map((key) => `${key}=${order.utm[key]}`)
@@ -461,6 +471,7 @@ const orderComment = (order) => {
     '',
     `Согласие на обработку ПД и рекламные материалы: да (${order.consentAt || '—'})`,
     `Страница оформления: ${order.pageUrl || '/checkout'}`,
+    order.referrer ? `Источник перехода: ${order.referrer}` : '',
     utmLine ? `UTM: ${utmLine}` : '',
     clickLine ? `Click ID: ${clickLine}` : '',
     order.ctSessionId ? `Calltouch session: ${order.ctSessionId}` : '',
@@ -475,7 +486,10 @@ const orderComment = (order) => {
  * PHP-обработчик создаёт сделку в воронке 13 и проставляет согласия.
  */
 const orderRelay = async (env, order) => {
-  const relayUrl = env.ORDER_RELAY_URL || 'https://kalerm.ru/api/lead.php';
+  const configuredRelay = env.ORDER_RELAY_URL || 'https://kalerm.ru/api/order.php';
+  // Если в настройках остался старый relay на lead.php, переключаем его на
+  // order.php: иначе состав заказа, доставка и кастомные поля потеряются.
+  const relayUrl = configuredRelay.replace(/\/api\/lead(?:\.php)?\/?$/, '/api/order.php');
   if (!relayUrl) return false;
 
   try {
@@ -484,20 +498,7 @@ const orderRelay = async (env, order) => {
     const response = await fetch(relayUrl, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        name: order.customer.name,
-        phone: order.customer.phone,
-        email: order.customer.email,
-        comment: orderComment(order),
-        source: 'site-cart',
-        page: '/checkout',
-        page_url: order.pageUrl,
-        consent: true,
-        utm: order.utm || {},
-        click_ids: order.clickIds || {},
-        ct_session_id: order.ctSessionId || '',
-        website: '',
-      }),
+      body: JSON.stringify({ ...order, website: '' }),
       signal: controller.signal,
     });
     clearTimeout(timer);
@@ -798,7 +799,7 @@ export default {
         },
         ctSessionId: clean(body.ctSessionId, 40),
         receivedAt: new Date().toISOString(),
-        referer: clean(request.headers.get('referer'), 300),
+        referrer: clean(body.referrer, 500) || clean(request.headers.get('referer'), 300),
       };
 
       if (env.LEADS) {
