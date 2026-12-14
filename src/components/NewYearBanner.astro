@@ -1,11 +1,11 @@
 ---
 import Icon from './Icon.astro';
-import CoffeeCup from './CoffeeCup.astro';
+import GiftBoxes from './GiftBoxes.astro';
 ---
 
 <section class="ny-banner" aria-labelledby="ny-banner-title">
   <div class="ny-banner__decor" aria-hidden="true">
-    <CoffeeCup class="ny-banner__cup" />
+    <GiftBoxes class="ny-banner__gifts" />
   </div>
 
   <div class="container ny-banner__inner">
@@ -83,15 +83,16 @@ import CoffeeCup from './CoffeeCup.astro';
     overflow: hidden;
   }
 
-  :global(.ny-banner__cup) {
+  :global(.ny-banner__gifts) {
     position: absolute;
     top: 50%;
-    right: clamp(20px, 5vw, 72px);
+    right: -24px;
     display: block;
-    width: clamp(140px, 17vw, 220px);
-    height: auto;
+    width: clamp(320px, 36vw, 520px);
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
     transform: translateY(-50%);
-    filter: drop-shadow(0 26px 20px rgba(55, 8, 8, 0.35));
   }
 
   .ny-banner__inner {
@@ -184,7 +185,6 @@ import CoffeeCup from './CoffeeCup.astro';
     background: #fff;
     color: #760008;
     font-weight: 700;
-    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.5);
     white-space: nowrap;
   }
 
@@ -200,14 +200,14 @@ import CoffeeCup from './CoffeeCup.astro';
   }
 
   @media (max-width: 1024px) {
-    :global(.ny-banner__cup) {
-      right: 16px;
-      width: 160px;
+    :global(.ny-banner__gifts) {
+      right: -16px;
+      width: 340px;
     }
   }
 
-  @media (max-width: 900px) {
-    :global(.ny-banner__cup) {
+  @media (max-width: 980px) {
+    :global(.ny-banner__gifts) {
       display: none;
     }
   }
