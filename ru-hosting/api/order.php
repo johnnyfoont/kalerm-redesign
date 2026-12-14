@@ -19,6 +19,7 @@ $CONFIG = [
     'bitrix_category_id'        => 13,
     'bitrix_stage_id'           => '',
     'bitrix_assigned_by'        => 0,
+    'bitrix_default_assigned_by' => 200, // Наталья Мусина; используется, если bitrix_assigned_by = 0
     'bitrix_source_id'          => 'WEB',
     'bitrix_consent_ok_field'   => 'UF_CRM_KALERM_PD_OK',
     'bitrix_consent_at_field'   => 'UF_CRM_KALERM_PD_AT',
@@ -231,6 +232,15 @@ function order_comment(array $order): string
 /**
  * Создаёт контакт и сделку. Возвращает dealId/contactId или null.
  */
+function bitrix_resolve_assigned_by(array $config): int
+{
+    $assigned = (int) ($config['bitrix_assigned_by'] ?? 0);
+    if ($assigned <= 0) {
+        $assigned = (int) ($config['bitrix_default_assigned_by'] ?? 0);
+    }
+    return max(0, $assigned);
+}
+
 function bitrix_add_order(array $config, array $order): ?array
 {
     $webhook = (string) ($config['bitrix_webhook'] ?? '');
@@ -241,6 +251,7 @@ function bitrix_add_order(array $config, array $order): ?array
     $comment = order_comment($order);
     $customer = $order['customer'];
     $sourceId = (string) ($config['bitrix_source_id'] ?? 'WEB');
+    $assigned = bitrix_resolve_assigned_by($config);
 
     $contactFields = [
         'NAME'      => $customer['name'],
@@ -248,6 +259,9 @@ function bitrix_add_order(array $config, array $order): ?array
         'SOURCE_ID' => $sourceId,
         'OPENED'    => 'Y',
     ];
+    if ($assigned > 0) {
+        $contactFields['ASSIGNED_BY_ID'] = $assigned;
+    }
     if ($customer['email'] !== '') {
         $contactFields['EMAIL'] = [['VALUE' => $customer['email'], 'VALUE_TYPE' => 'WORK']];
     }
@@ -293,7 +307,6 @@ function bitrix_add_order(array $config, array $order): ?array
     if ((string) ($config['bitrix_stage_id'] ?? '') !== '') {
         $fields['STATUS_ID'] = (string) $config['bitrix_stage_id'];
     }
-    $assigned = (int) ($config['bitrix_assigned_by'] ?? 0);
     if ($assigned > 0) {
         $fields['ASSIGNED_BY_ID'] = $assigned;
     }
@@ -407,7 +420,7 @@ function bitrix_add_lead_order(array $config, array $order, string $comment): in
     if ($customer['email'] !== '') {
         $fields['EMAIL'] = [['VALUE' => $customer['email'], 'VALUE_TYPE' => 'WORK']];
     }
-    $assigned = (int) ($config['bitrix_assigned_by'] ?? 0);
+    $assigned = bitrix_resolve_assigned_by($config);
     if ($assigned > 0) {
         $fields['ASSIGNED_BY_ID'] = $assigned;
     }

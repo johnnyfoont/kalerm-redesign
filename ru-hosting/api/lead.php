@@ -41,6 +41,7 @@ $CONFIG = [
     'bitrix_category_id'   => 13,      // ID воронки; 0 — воронка по умолчанию
     'bitrix_stage_id'      => '',     // стадия, например 'NEW' или 'C3:NEW'; пусто — первая
     'bitrix_assigned_by'   => 0,      // ID ответственного; 0 — по умолчанию
+    'bitrix_default_assigned_by' => 200, // Наталья Мусина; используется, если bitrix_assigned_by = 0
     'bitrix_source_id'     => 'WEB',  // источник в CRM
     // Поля карточки сделки для фиксации согласия на обработку ПД
     // и на получение рекламных материалов.
@@ -185,6 +186,15 @@ function bitrix_call(string $webhook, string $method, array $payload): ?array
  * набором полей и теми же данными формы.
  * Возвращает true, если CRM приняла хотя бы одну карточку.
  */
+function bitrix_resolve_assigned_by(array $config): int
+{
+    $assigned = (int) ($config['bitrix_assigned_by'] ?? 0);
+    if ($assigned <= 0) {
+        $assigned = (int) ($config['bitrix_default_assigned_by'] ?? 0);
+    }
+    return max(0, $assigned);
+}
+
 function bitrix_send_lead(array $config, array $lead): bool
 {
     $webhook = (string) $config['bitrix_webhook'];
@@ -242,6 +252,8 @@ function bitrix_send_lead(array $config, array $lead): bool
     }
     $commentText = implode("\n", $comments);
 
+    $assigned = bitrix_resolve_assigned_by($config);
+
     // Контакт нужен только для сделки: лид хранит имя, телефон и почту сам.
     $contactId = 0;
     if ($createDeal) {
@@ -251,6 +263,9 @@ function bitrix_send_lead(array $config, array $lead): bool
             'SOURCE_ID' => (string) $config['bitrix_source_id'],
             'OPENED'    => 'Y',
         ];
+        if ($assigned > 0) {
+            $contactFields['ASSIGNED_BY_ID'] = $assigned;
+        }
         if ($lead['email'] !== '') {
             $contactFields['EMAIL'] = [['VALUE' => $lead['email'], 'VALUE_TYPE' => 'WORK']];
         }
@@ -260,7 +275,6 @@ function bitrix_send_lead(array $config, array $lead): bool
         }
     }
 
-    $assigned = (int) $config['bitrix_assigned_by'];
     $utmFields = [
         'utm_source'   => 'UTM_SOURCE',
         'utm_medium'   => 'UTM_MEDIUM',

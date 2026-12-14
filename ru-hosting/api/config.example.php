@@ -13,6 +13,7 @@ return [
     'bitrix_category_id'        => 13, // воронка «Kalerm»
     'bitrix_stage_id'           => '',
     'bitrix_assigned_by'        => 0,
+    'bitrix_default_assigned_by' => 200, // Наталья Мусина; используется, если bitrix_assigned_by = 0
     'bitrix_source_id'          => 'WEB',
     // Создавать обе карточки: сделку в воронке и лид в разделе «Лиды».
     'bitrix_create_deal'        => true,
