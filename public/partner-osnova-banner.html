@@ -111,27 +111,6 @@
         pointer-events: none;
       }
 
-      .kalerm-ny__orbit {
-        position: absolute;
-        border: 1px solid rgba(246, 210, 122, .16);
-        border-radius: 50%;
-      }
-
-      .kalerm-ny__orbit--one {
-        width: 620px;
-        height: 620px;
-        right: -280px;
-        top: -380px;
-      }
-
-      .kalerm-ny__orbit--two {
-        width: 340px;
-        height: 340px;
-        right: -90px;
-        top: -170px;
-        border-color: rgba(255, 255, 255, .13);
-      }
-
       .kalerm-ny__flake {
         position: absolute;
         color: var(--kalerm-gold);
@@ -153,16 +132,44 @@
         transform: rotate(14deg);
       }
 
+      .kalerm-ny__flake--three {
+        width: 160px;
+        right: 3%;
+        top: -46px;
+        opacity: .11;
+        transform: rotate(-12deg);
+      }
+
+      .kalerm-ny__flake--four {
+        width: 96px;
+        right: 17%;
+        top: 30%;
+        opacity: .14;
+        transform: rotate(18deg);
+      }
+
+      .kalerm-ny__flake--five {
+        width: 58px;
+        right: 7%;
+        bottom: 20%;
+        opacity: .16;
+        transform: rotate(-14deg);
+      }
+
+      .kalerm-ny__flake--six {
+        width: 130px;
+        right: -20px;
+        bottom: -40px;
+        opacity: .11;
+        transform: rotate(6deg);
+      }
+
       .kalerm-ny__inner {
         position: relative;
         z-index: 1;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 40px;
-        align-items: center;
       }
 
-      .kalerm-ny__copy { min-width: 0; max-width: 720px; }
+      .kalerm-ny__copy { min-width: 0; max-width: 760px; }
 
       .kalerm-ny__logos {
         display: flex;
@@ -232,8 +239,8 @@
       }
 
       .kalerm-ny__text {
-        max-width: 590px;
-        margin: 16px 0 0;
+        max-width: 620px;
+        margin: 26px 0 0;
         font-size: 16px;
         line-height: 1.5;
         color: rgba(255, 255, 255, .8);
@@ -273,14 +280,17 @@
       .kalerm-ny__side {
         display: flex;
         flex-direction: column;
-        gap: 14px;
-        min-width: 260px;
+        align-items: flex-start;
+        gap: 12px;
+        min-width: 0;
+        margin-top: 24px;
       }
 
       .kalerm-ny__actions {
         display: flex;
-        flex-direction: column;
-        gap: 9px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
       }
 
       .kalerm-ny__btn {
@@ -288,7 +298,8 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        width: 100%;
+        width: auto;
+        min-width: 190px;
         min-height: 52px;
         padding: 0 20px;
         border: 1px solid transparent;
@@ -342,7 +353,7 @@
         margin: 0;
         font-size: 10.5px;
         line-height: 1.4;
-        text-align: center;
+        text-align: left;
         color: rgba(255, 255, 255, .55);
       }
 
@@ -624,14 +635,6 @@
 
       @media (max-width: 1020px) {
         .kalerm-ny__banner { padding: 38px; }
-        .kalerm-ny__inner { grid-template-columns: 1fr; gap: 28px; }
-        .kalerm-ny__side {
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-          min-width: 0;
-          max-width: 420px;
-        }
         .kalerm-ny__actions { justify-content: flex-start; }
       }
 
@@ -642,9 +645,17 @@
         .kalerm-ny__logo--osnova { height: clamp(22px, 6.5vw, 28px); transform: translateY(9px); }
         .kalerm-ny__logo-x { font-size: 24px; transform: translateY(8px); }
         .kalerm-ny__title { font-size: clamp(27px, 8.2vw, 35px); }
-        .kalerm-ny__text { font-size: 14.5px; }
-        .kalerm-ny__side { gap: 12px; }
+        .kalerm-ny__text { margin-top: 22px; font-size: 14.5px; }
+        .kalerm-ny__side { gap: 12px; margin-top: 22px; }
+        .kalerm-ny__actions { flex-direction: column; align-items: stretch; }
+        .kalerm-ny__btn { width: 100%; min-width: 0; }
         .kalerm-ny__btn { min-height: 50px; }
+        .kalerm-ny__flake--one { width: 140px; right: 12%; bottom: -60px; }
+        .kalerm-ny__flake--two { width: 70px; left: -24px; top: 20px; }
+        .kalerm-ny__flake--three { width: 90px; right: 1%; top: -30px; opacity: .1; }
+        .kalerm-ny__flake--four { width: 54px; right: 12%; top: 30%; opacity: .12; }
+        .kalerm-ny__flake--five { width: 44px; right: 4%; bottom: 18%; opacity: .12; }
+        .kalerm-ny__flake--six { width: 90px; right: -16px; bottom: -30px; opacity: .1; }
         .kalerm-ny__modal { padding: 10px; }
         .kalerm-ny__dialog { max-height: calc(100dvh - 20px); border-radius: 20px; }
         .kalerm-ny__modal-body { padding: 20px 18px 22px; }
@@ -666,13 +677,27 @@
 
     <div class="kalerm-ny__banner">
       <div class="kalerm-ny__decor" aria-hidden="true">
-        <span class="kalerm-ny__orbit kalerm-ny__orbit--one"></span>
-        <span class="kalerm-ny__orbit kalerm-ny__orbit--two"></span>
         <svg class="kalerm-ny__flake kalerm-ny__flake--one" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
           <path d="M60 8v104M14 34l92 52M14 86l92-52" />
           <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
         </svg>
         <svg class="kalerm-ny__flake kalerm-ny__flake--two" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+          <path d="M60 8v104M14 34l92 52M14 86l92-52" />
+          <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
+        </svg>
+        <svg class="kalerm-ny__flake kalerm-ny__flake--three" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+          <path d="M60 8v104M14 34l92 52M14 86l92-52" />
+          <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
+        </svg>
+        <svg class="kalerm-ny__flake kalerm-ny__flake--four" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+          <path d="M60 8v104M14 34l92 52M14 86l92-52" />
+          <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
+        </svg>
+        <svg class="kalerm-ny__flake kalerm-ny__flake--five" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+          <path d="M60 8v104M14 34l92 52M14 86l92-52" />
+          <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
+        </svg>
+        <svg class="kalerm-ny__flake kalerm-ny__flake--six" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
           <path d="M60 8v104M14 34l92 52M14 86l92-52" />
           <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
         </svg>

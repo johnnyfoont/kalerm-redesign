@@ -4,10 +4,12 @@ import Icon from './Icon.astro';
 
 <section class="ny-banner" aria-labelledby="ny-banner-title">
   <div class="ny-banner__decor" aria-hidden="true">
-    <span class="ny-banner__orbit ny-banner__orbit--one"></span>
-    <span class="ny-banner__orbit ny-banner__orbit--two"></span>
     <span class="ny-banner__flake ny-banner__flake--one"><Icon name="snowflake" size={220} /></span>
     <span class="ny-banner__flake ny-banner__flake--two"><Icon name="snowflake" size={96} /></span>
+    <span class="ny-banner__flake ny-banner__flake--three"><Icon name="snowflake" size={180} /></span>
+    <span class="ny-banner__flake ny-banner__flake--four"><Icon name="snowflake" size={110} /></span>
+    <span class="ny-banner__flake ny-banner__flake--five"><Icon name="snowflake" size={64} /></span>
+    <span class="ny-banner__flake ny-banner__flake--six"><Icon name="snowflake" size={150} /></span>
   </div>
 
   <div class="container ny-banner__inner">
@@ -30,7 +32,7 @@ import Icon from './Icon.astro';
         <span class="ny-banner__logo-x" aria-hidden="true">×</span>
         <img
           src="/images/partner-osnova.png"
-          alt="Основа FoodTech"
+          alt="Основа Фудтэк"
           width="700"
           height="136"
           class="ny-banner__logo ny-banner__logo--osnova"
@@ -40,13 +42,13 @@ import Icon from './Icon.astro';
       <p class="ny-banner__text">
         Скидки до 70 000 рублей на кофемашины Kalerm, 10% на весь каталог, 1&nbsp;кг кофе в&nbsp;подарок, а также подарок от «Основы».
       </p>
-    </div>
 
-    <div class="ny-banner__aside">
-      <button class="btn ny-banner__btn" type="button" data-ny-open>
-        Открыть акцию
-        <Icon name="arrow-up-right" size={16} />
-      </button>
+      <div class="ny-banner__actions">
+        <button class="btn ny-banner__btn" type="button" data-ny-open>
+          Открыть акцию
+          <Icon name="arrow-up-right" size={16} />
+        </button>
+      </div>
     </div>
   </div>
 </section>
@@ -56,7 +58,7 @@ import Icon from './Icon.astro';
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding: 56px 0;
+    padding: 52px 0 54px;
     color: #fff;
     background:
       radial-gradient(100% 140% at 90% 0%, rgba(255, 207, 130, 0.3) 0%, transparent 46%),
@@ -85,32 +87,11 @@ import Icon from './Icon.astro';
     overflow: hidden;
   }
 
-  .ny-banner__orbit {
-    position: absolute;
-    border: 1px solid rgba(246, 210, 122, 0.18);
-    border-radius: 50%;
-  }
-
-  .ny-banner__orbit--one {
-    width: 620px;
-    height: 620px;
-    right: -250px;
-    top: -390px;
-  }
-
-  .ny-banner__orbit--two {
-    width: 330px;
-    height: 330px;
-    right: -80px;
-    top: -190px;
-    border-color: rgba(255, 255, 255, 0.13);
-  }
-
   .ny-banner__flake {
     position: absolute;
     display: block;
     color: #f6d27a;
-    opacity: 0.16;
+    opacity: 0.14;
   }
 
   .ny-banner__flake svg {
@@ -130,19 +111,51 @@ import Icon from './Icon.astro';
   .ny-banner__flake--two {
     width: 96px;
     height: 96px;
-    right: 23%;
-    bottom: -38px;
-    opacity: 0.12;
+    right: 7%;
+    top: 9%;
+    opacity: 0.16;
     transform: rotate(-8deg);
+  }
+
+  .ny-banner__flake--three {
+    width: 180px;
+    height: 180px;
+    right: 3%;
+    top: -54px;
+    opacity: 0.12;
+    transform: rotate(-12deg);
+  }
+
+  .ny-banner__flake--four {
+    width: 110px;
+    height: 110px;
+    right: 19%;
+    top: 31%;
+    opacity: 0.16;
+    transform: rotate(18deg);
+  }
+
+  .ny-banner__flake--five {
+    width: 64px;
+    height: 64px;
+    right: 8%;
+    bottom: 20%;
+    opacity: 0.18;
+    transform: rotate(-14deg);
+  }
+
+  .ny-banner__flake--six {
+    width: 150px;
+    height: 150px;
+    right: -26px;
+    bottom: -48px;
+    opacity: 0.12;
+    transform: rotate(6deg);
   }
 
   .ny-banner__inner {
     position: relative;
     z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 40px;
-    align-items: center;
   }
 
   .ny-banner__copy {
@@ -212,16 +225,16 @@ import Icon from './Icon.astro';
 
   .ny-banner__text {
     max-width: 620px;
-    margin-top: 14px;
+    margin-top: 26px;
     font-size: 16px;
     line-height: 1.5;
     color: rgba(255, 255, 255, 0.78);
   }
 
-  .ny-banner__aside {
+  .ny-banner__actions {
     display: flex;
     align-items: center;
-    gap: 0;
+    margin-top: 24px;
   }
 
   .ny-banner__btn {
@@ -245,20 +258,9 @@ import Icon from './Icon.astro';
     outline-offset: 3px;
   }
 
-  @media (max-width: 1100px) {
-    .ny-banner__inner {
-      grid-template-columns: 1fr;
-      gap: 28px;
-    }
-
-    .ny-banner__aside {
-      justify-content: flex-start;
-    }
-  }
-
   @media (max-width: 640px) {
     .ny-banner {
-      padding: 38px 0;
+      padding: 40px 0 42px;
     }
 
     .ny-banner__title {
@@ -285,13 +287,12 @@ import Icon from './Icon.astro';
     }
 
     .ny-banner__text {
+      margin-top: 22px;
       font-size: 14.5px;
     }
 
-    .ny-banner__aside {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 14px;
+    .ny-banner__actions {
+      margin-top: 22px;
     }
 
     .ny-banner__btn {
@@ -306,7 +307,43 @@ import Icon from './Icon.astro';
     }
 
     .ny-banner__flake--two {
-      display: none;
+      width: 82px;
+      height: 82px;
+      right: 5%;
+      top: 7%;
+      opacity: 0.12;
+    }
+
+    .ny-banner__flake--three {
+      width: 90px;
+      height: 90px;
+      right: 1%;
+      top: -34px;
+      opacity: 0.1;
+    }
+
+    .ny-banner__flake--four {
+      width: 48px;
+      height: 48px;
+      right: 14%;
+      top: 30%;
+      opacity: 0.12;
+    }
+
+    .ny-banner__flake--five {
+      width: 54px;
+      height: 54px;
+      right: 3%;
+      bottom: 16%;
+      opacity: 0.12;
+    }
+
+    .ny-banner__flake--six {
+      width: 110px;
+      height: 110px;
+      right: -20px;
+      bottom: -36px;
+      opacity: 0.1;
     }
   }
 </style>
