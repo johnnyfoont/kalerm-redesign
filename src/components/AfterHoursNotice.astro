@@ -1,0 +1,255 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog
+  class="after-hours"
+  data-after-hours
+  aria-labelledby="after-hours-title"
+  aria-describedby="after-hours-text"
+>
+  <div class="after-hours__card">
+    <button
+      class="after-hours__close"
+      type="button"
+      data-after-hours-close
+      aria-label="Закрыть уведомление"
+    >
+      <Icon name="close" size={18} />
+    </button>
+
+    <div class="after-hours__icon"><Icon name="clock" size={30} /></div>
+    <p class="after-hours__eyebrow">Заявка принята</p>
+    <h2 class="after-hours__title" id="after-hours-title">Мы получили вашу заявку</h2>
+    <p class="after-hours__text" id="after-hours-text">
+      Отдел продаж работает с 08:00 до 20:00 по московскому времени. Обязательно свяжемся с вами
+      в рабочее время.
+    </p>
+    <div class="after-hours__hours">
+      <Icon name="clock" size={15} />
+      <span>08:00–20:00 МСК</span>
+    </div>
+    <button class="btn btn--primary btn--block after-hours__btn" type="button" data-after-hours-close>
+      Понятно
+    </button>
+  </div>
+</dialog>
+
+<style>
+  .after-hours {
+    width: min(440px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 28px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 30px 80px -24px rgba(16, 17, 19, 0.45);
+    overflow: auto;
+  }
+
+  .after-hours::backdrop {
+    background: rgba(16, 17, 19, 0.58);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .after-hours[open] {
+    animation: after-hours-in 0.28s var(--ease);
+  }
+
+  .after-hours__card {
+    position: relative;
+    padding: 40px 40px 32px;
+    text-align: center;
+  }
+
+  .after-hours__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.25s var(--ease), color 0.25s var(--ease);
+  }
+
+  .after-hours__close:hover {
+    background: var(--red-soft);
+    color: var(--red);
+  }
+
+  .after-hours__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: var(--red-soft);
+    color: var(--red);
+    box-shadow: 0 0 0 8px rgba(216, 0, 18, 0.04);
+  }
+
+  .after-hours__eyebrow {
+    margin: 0;
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .after-hours__title {
+    margin: 10px 0 0;
+    font-size: clamp(26px, 5vw, 34px);
+    font-weight: 760;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  .after-hours__text {
+    max-width: 340px;
+    margin: 14px auto 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .after-hours__hours {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .after-hours__btn {
+    margin-top: 24px;
+  }
+
+  :global(body.after-hours-open) {
+    overflow: hidden;
+  }
+
+  @keyframes after-hours-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .after-hours {
+      width: calc(100vw - 24px);
+      border-radius: 24px;
+    }
+
+    .after-hours__card {
+      padding: 34px 20px 24px;
+    }
+
+    .after-hours__close {
+      top: 10px;
+      right: 10px;
+    }
+
+    .after-hours__title {
+      font-size: 26px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .after-hours[open] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-after-hours]');
+    if (!dialog) return;
+
+    let lastFocus: HTMLElement | null = null;
+
+    const isAfterHours = () => {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Moscow',
+        hour: '2-digit',
+        hourCycle: 'h23',
+      }).formatToParts(new Date());
+      const hour = Number(parts.find((part) => part.type === 'hour')?.value);
+      return Number.isFinite(hour) && (hour >= 20 || hour < 8);
+    };
+
+    const close = () => {
+      if (!dialog.open) return;
+      dialog.close();
+      document.body.classList.remove('after-hours-open');
+      if (lastFocus && document.contains(lastFocus) && lastFocus.offsetParent !== null) {
+        lastFocus.focus({ preventScroll: true });
+      }
+      lastFocus = null;
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      document.body.classList.add('after-hours-open');
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+      dialog
+        .querySelector<HTMLButtonElement>('[data-after-hours-close]')
+        ?.focus({ preventScroll: true });
+    };
+
+    dialog.querySelectorAll<HTMLElement>('[data-after-hours-close]').forEach((element) => {
+      element.addEventListener('click', close);
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      close();
+    });
+
+    dialog.addEventListener('close', () => {
+      document.body.classList.remove('after-hours-open');
+    });
+
+    const scope = window as typeof window & {
+      kalermShowAfterHoursNotice?: () => boolean;
+    };
+    scope.kalermShowAfterHoursNotice = () => {
+      if (!isAfterHours()) return false;
+      open();
+      return true;
+    };
+  })();
+</script>
