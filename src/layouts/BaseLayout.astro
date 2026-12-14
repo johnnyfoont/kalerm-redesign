@@ -7,6 +7,7 @@ import '../styles/cart.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import NewYearPromo from '../components/NewYearPromo.astro';
+import AfterHoursNotice from '../components/AfterHoursNotice.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -129,6 +130,7 @@ const schemaBlocks = [orgSchema, ...(schema ? (Array.isArray(schema) ? schema : 
     </div>
 
     <NewYearPromo />
+    <AfterHoursNotice />
 
     <script src="../scripts/main.js"></script>
     <script src="../scripts/cart.js"></script>

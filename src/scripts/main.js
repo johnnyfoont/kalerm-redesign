@@ -353,6 +353,7 @@ qsa('.js-lead-form').forEach((form) => {
         el.style.display = 'none';
       });
       success?.classList.add('is-visible');
+      window.kalermShowAfterHoursNotice?.();
     } catch (error) {
       showError(
         'Не удалось отправить заявку. Напишите нам на info@kalerm.ru — ответим в рабочее время.'

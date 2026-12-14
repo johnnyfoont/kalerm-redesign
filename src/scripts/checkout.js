@@ -902,6 +902,7 @@ const initCheckout = () => {
       setStatus('Демо-режим: заказ сохранён в браузере. Продублируйте его на почту.', 'error');
     } else {
       clearStatus();
+      window.setTimeout(() => window.kalermShowAfterHoursNotice?.(), 100);
     }
 
     if (submit) {
