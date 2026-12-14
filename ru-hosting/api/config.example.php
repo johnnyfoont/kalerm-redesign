@@ -19,7 +19,7 @@ return [
     'bitrix_create_lead'        => true,
     'bitrix_lead_status_id'     => 'NEW',
 
-    // Поля согласий в карточке сделки.
+    // Поля согласий в карточках сделки и лида.
     'bitrix_consent_ok_field'   => 'UF_CRM_KALERM_PD_OK',
     'bitrix_consent_at_field'   => 'UF_CRM_KALERM_PD_AT',
     'bitrix_consent_text_field' => 'UF_CRM_KALERM_PD_TEXT',
