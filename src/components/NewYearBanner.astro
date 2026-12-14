@@ -1,15 +1,11 @@
 ---
 import Icon from './Icon.astro';
+import CoffeeCup from './CoffeeCup.astro';
 ---
 
 <section class="ny-banner" aria-labelledby="ny-banner-title">
   <div class="ny-banner__decor" aria-hidden="true">
-    <span class="ny-banner__flake ny-banner__flake--one"><Icon name="snowflake" size={220} /></span>
-    <span class="ny-banner__flake ny-banner__flake--two"><Icon name="snowflake" size={96} /></span>
-    <span class="ny-banner__flake ny-banner__flake--three"><Icon name="snowflake" size={180} /></span>
-    <span class="ny-banner__flake ny-banner__flake--four"><Icon name="snowflake" size={110} /></span>
-    <span class="ny-banner__flake ny-banner__flake--five"><Icon name="snowflake" size={64} /></span>
-    <span class="ny-banner__flake ny-banner__flake--six"><Icon name="snowflake" size={150} /></span>
+    <CoffeeCup class="ny-banner__cup" />
   </div>
 
   <div class="container ny-banner__inner">
@@ -87,70 +83,15 @@ import Icon from './Icon.astro';
     overflow: hidden;
   }
 
-  .ny-banner__flake {
+  :global(.ny-banner__cup) {
     position: absolute;
+    top: 50%;
+    right: clamp(20px, 5vw, 72px);
     display: block;
-    color: #f6d27a;
-    opacity: 0.14;
-  }
-
-  .ny-banner__flake svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .ny-banner__flake--one {
-    width: 220px;
-    height: 220px;
-    left: -170px;
-    top: -130px;
-    transform: rotate(12deg);
-  }
-
-  .ny-banner__flake--two {
-    width: 96px;
-    height: 96px;
-    right: 7%;
-    top: 9%;
-    opacity: 0.16;
-    transform: rotate(-8deg);
-  }
-
-  .ny-banner__flake--three {
-    width: 180px;
-    height: 180px;
-    right: 3%;
-    top: -54px;
-    opacity: 0.12;
-    transform: rotate(-12deg);
-  }
-
-  .ny-banner__flake--four {
-    width: 110px;
-    height: 110px;
-    right: 19%;
-    top: 31%;
-    opacity: 0.16;
-    transform: rotate(18deg);
-  }
-
-  .ny-banner__flake--five {
-    width: 64px;
-    height: 64px;
-    right: 8%;
-    bottom: 20%;
-    opacity: 0.18;
-    transform: rotate(-14deg);
-  }
-
-  .ny-banner__flake--six {
-    width: 150px;
-    height: 150px;
-    right: -26px;
-    bottom: -48px;
-    opacity: 0.12;
-    transform: rotate(6deg);
+    width: clamp(140px, 17vw, 220px);
+    height: auto;
+    transform: translateY(-50%);
+    filter: drop-shadow(0 26px 20px rgba(55, 8, 8, 0.35));
   }
 
   .ny-banner__inner {
@@ -258,6 +199,19 @@ import Icon from './Icon.astro';
     outline-offset: 3px;
   }
 
+  @media (max-width: 1024px) {
+    :global(.ny-banner__cup) {
+      right: 16px;
+      width: 160px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    :global(.ny-banner__cup) {
+      display: none;
+    }
+  }
+
   @media (max-width: 640px) {
     .ny-banner {
       padding: 40px 0 42px;
@@ -299,51 +253,5 @@ import Icon from './Icon.astro';
       width: 100%;
     }
 
-    .ny-banner__flake--one {
-      width: 150px;
-      height: 150px;
-      left: -105px;
-      top: -72px;
-    }
-
-    .ny-banner__flake--two {
-      width: 82px;
-      height: 82px;
-      right: 5%;
-      top: 7%;
-      opacity: 0.12;
-    }
-
-    .ny-banner__flake--three {
-      width: 90px;
-      height: 90px;
-      right: 1%;
-      top: -34px;
-      opacity: 0.1;
-    }
-
-    .ny-banner__flake--four {
-      width: 48px;
-      height: 48px;
-      right: 14%;
-      top: 30%;
-      opacity: 0.12;
-    }
-
-    .ny-banner__flake--five {
-      width: 54px;
-      height: 54px;
-      right: 3%;
-      bottom: 16%;
-      opacity: 0.12;
-    }
-
-    .ny-banner__flake--six {
-      width: 110px;
-      height: 110px;
-      right: -20px;
-      bottom: -36px;
-      opacity: 0.1;
-    }
   }
 </style>

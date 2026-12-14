@@ -1,0 +1,17 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<img
+  class={className}
+  src="/images/ny-cup.webp"
+  alt=""
+  width="640"
+  height="1000"
+  loading="lazy"
+  decoding="async"
+/>
