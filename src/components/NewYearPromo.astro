@@ -1,0 +1,1042 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="ny-promo" data-ny-promo hidden aria-hidden="true">
+  <div class="ny-promo__backdrop" data-ny-close></div>
+
+  <section
+    class="ny-promo__dialog"
+    id="ny-promo-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ny-promo-title"
+    aria-describedby="ny-promo-desc"
+    tabindex="-1"
+    data-ny-dialog
+  >
+    <div class="ny-promo__close-row">
+      <button class="ny-promo__close" type="button" aria-label="Закрыть новогоднюю акцию" data-ny-close>
+        <Icon name="close" size={20} />
+      </button>
+    </div>
+
+    <div class="ny-promo__decor" aria-hidden="true">
+      <span class="ny-promo__orbit ny-promo__orbit--one"></span>
+      <span class="ny-promo__orbit ny-promo__orbit--two"></span>
+
+      <svg class="ny-promo__flake ny-promo__flake--one" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+        <path d="M60 8v104M14 34l92 52M14 86l92-52" />
+        <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
+      </svg>
+
+      <svg class="ny-promo__flake ny-promo__flake--two" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+        <path d="M60 8v104M14 34l92 52M14 86l92-52" />
+        <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
+      </svg>
+
+      <svg class="ny-promo__flake ny-promo__flake--three" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+        <path d="M60 8v104M14 34l92 52M14 86l92-52" />
+        <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
+      </svg>
+    </div>
+
+    <div class="ny-promo__inner">
+      <div class="ny-promo__copy">
+        <div class="ny-promo__brand">
+          <img src="/images/logo.svg" alt="Kalerm" width="112" height="32" class="ny-promo__logo" />
+          <span class="ny-promo__brand-line"></span>
+          <span class="ny-promo__brand-label">Новогодняя акция</span>
+        </div>
+
+        <div class="ny-promo__date">
+          <Icon name="clock" size={14} />
+          <span>1–30 декабря 2026</span>
+        </div>
+
+        <h2 class="ny-promo__title" id="ny-promo-title">
+          Новый год<br />
+          <span>с Kalerm</span>
+        </h2>
+
+        <p class="ny-promo__lead" id="ny-promo-desc">
+          Скидка <strong>10%</strong> на кофемашины и холодильник C4. Подберём технику под вашу задачу и добавим подарки.
+        </p>
+
+        <div class="ny-promo__models" aria-label="Модели, участвующие в акции">
+          <span class="ny-promo__models-label">Модели</span>
+          <span>E30</span>
+          <span>X580</span>
+          <span>P700</span>
+          <span>O-серия</span>
+          <span>C4</span>
+        </div>
+
+        <div class="ny-promo__actions">
+          <a class="btn ny-promo__cta" href="/#lead" data-ny-cta>
+            Получить скидку
+            <Icon name="arrow-up-right" size={16} />
+          </a>
+          <button class="ny-promo__later" type="button" data-ny-close>Позже</button>
+        </div>
+
+        <p class="ny-promo__fine">
+          Комплектацию и условия подберём индивидуально. Количество техники ограничено складскими остатками.
+        </p>
+      </div>
+
+      <aside class="ny-promo__offer" aria-label="Условия новогодней акции">
+        <div class="ny-promo__offer-head">
+          <span class="ny-promo__offer-eyebrow">Ваша выгода</span>
+          <div class="ny-promo__discount">
+            <span class="ny-promo__minus">−</span>10<span class="ny-promo__percent">%</span>
+          </div>
+          <p class="ny-promo__offer-caption">
+            на технику Kalerm<br />
+            <span>при заказе до 30 декабря</span>
+          </p>
+        </div>
+
+        <div class="ny-promo__offer-rule"></div>
+
+        <ul class="ny-promo__gifts">
+          <li>
+            <span class="ny-promo__gift-icon"><Icon name="cup" size={16} /></span>
+            <span><strong>1 кг фирменного кофе</strong> в подарок к кофемашине</span>
+          </li>
+          <li>
+            <span class="ny-promo__gift-icon"><Icon name="sparkles" size={16} /></span>
+            <span><strong>Индивидуальный напиток</strong> — с вашим логотипом или фото на экране</span>
+          </li>
+          <li>
+            <span class="ny-promo__gift-icon"><Icon name="truck" size={16} /></span>
+            <span><strong>Доставка и пусконаладка</strong> по Москве — бесплатно</span>
+          </li>
+          <li>
+            <span class="ny-promo__gift-icon"><Icon name="shield" size={16} /></span>
+            <span><strong>Гарантия 12 месяцев</strong>, сервис и ЗИП в России</span>
+          </li>
+        </ul>
+
+        <div class="ny-promo__offer-bottom">
+          <Icon name="sparkles" size={14} />
+          <span>Акция не суммируется с другими скидками</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<button
+  class="ny-promo__mini"
+  type="button"
+  data-ny-mini
+  hidden
+  aria-controls="ny-promo-dialog"
+  aria-expanded="false"
+  aria-haspopup="dialog"
+  aria-label="Открыть новогоднюю акцию, скидка 10 процентов"
+>
+  <span class="ny-promo__mini-icon"><Icon name="sparkles" size={19} /></span>
+  <span class="ny-promo__mini-copy">
+    <span class="ny-promo__mini-title">Новогодняя акция</span>
+    <span class="ny-promo__mini-value">−10%</span>
+  </span>
+  <span class="ny-promo__mini-arrow"><Icon name="arrow-up-right" size={14} /></span>
+</button>
+
+<style>
+  .ny-promo {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
+  }
+
+  .ny-promo[hidden],
+  .ny-promo__mini[hidden] {
+    display: none !important;
+  }
+
+  .ny-promo.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .ny-promo__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 8, 8, 0.64);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .ny-promo__dialog {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 1000px);
+    max-height: calc(100dvh - 48px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 30px;
+    color: #fff;
+    background:
+      radial-gradient(120% 130% at 88% 0%, rgba(255, 207, 130, 0.3) 0%, transparent 43%),
+      radial-gradient(90% 90% at 0% 100%, rgba(255, 255, 255, 0.13) 0%, transparent 50%),
+      linear-gradient(135deg, #c90014 0%, #a4000e 48%, #740007 100%);
+    box-shadow: 0 40px 100px -30px rgba(40, 0, 4, 0.7);
+    transform: translateY(24px) scale(0.98);
+    transition: transform 0.4s var(--ease);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  }
+
+  .ny-promo.is-open .ny-promo__dialog {
+    transform: none;
+  }
+
+  .ny-promo__dialog:focus {
+    outline: none;
+  }
+
+  .ny-promo__dialog::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.2) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.13) 0 1px, transparent 1.5px);
+    background-size: 32px 32px, 48px 48px;
+    opacity: 0.28;
+  }
+
+  .ny-promo__decor {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .ny-promo__orbit {
+    position: absolute;
+    border: 1px solid rgba(246, 210, 122, 0.16);
+    border-radius: 50%;
+  }
+
+  .ny-promo__orbit--one {
+    width: 520px;
+    height: 520px;
+    right: -220px;
+    top: -260px;
+  }
+
+  .ny-promo__orbit--two {
+    width: 300px;
+    height: 300px;
+    right: -80px;
+    top: -100px;
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .ny-promo__flake {
+    position: absolute;
+    color: #f6d27a;
+    opacity: 0.16;
+    animation: ny-float 14s ease-in-out infinite;
+  }
+
+  .ny-promo__flake--one {
+    width: 150px;
+    top: 24px;
+    left: -42px;
+  }
+
+  .ny-promo__flake--two {
+    width: 80px;
+    bottom: 20px;
+    right: 180px;
+    opacity: 0.12;
+    animation-delay: -4s;
+  }
+
+  .ny-promo__flake--three {
+    width: 56px;
+    top: 48%;
+    right: 22px;
+    opacity: 0.12;
+    animation-delay: -8s;
+  }
+
+  .ny-promo__close-row {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: flex;
+    justify-content: flex-end;
+    height: 0;
+    padding: 18px 18px 0;
+    pointer-events: none;
+  }
+
+  .ny-promo__close {
+    position: relative;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    background: rgba(20, 0, 2, 0.24);
+    color: #fff;
+    pointer-events: auto;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background 0.25s var(--ease), color 0.25s var(--ease),
+      transform 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+
+  .ny-promo__close:hover {
+    background: #fff;
+    border-color: #fff;
+    color: #a4000e;
+    transform: rotate(90deg);
+  }
+
+  .ny-promo__close:focus-visible {
+    outline-color: #f6d27a;
+    outline-offset: 3px;
+  }
+
+  .ny-promo__inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+    gap: 34px;
+    align-items: stretch;
+    padding: 48px;
+  }
+
+  .ny-promo__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 4px 0;
+  }
+
+  .ny-promo__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ny-promo__logo {
+    width: 112px;
+    height: auto;
+    filter: brightness(0) invert(1);
+    opacity: 0.96;
+  }
+
+  .ny-promo__brand-line {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .ny-promo__brand-label {
+    font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .ny-promo__date {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    background: rgba(30, 0, 2, 0.12);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .ny-promo__date svg {
+    color: #f6d27a;
+  }
+
+  .ny-promo__title {
+    margin-top: 20px;
+    font-size: clamp(42px, 4.8vw, 64px);
+    line-height: 0.98;
+    font-weight: 760;
+    letter-spacing: -0.045em;
+  }
+
+  .ny-promo__title span {
+    color: #f6d27a;
+  }
+
+  .ny-promo__lead {
+    max-width: 460px;
+    margin-top: 20px;
+    font-size: 16.5px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.84);
+  }
+
+  .ny-promo__lead strong {
+    color: #f6d27a;
+    font-weight: 700;
+  }
+
+  .ny-promo__models {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 24px;
+    font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .ny-promo__models-label {
+    margin-right: 3px;
+    color: #f6d27a;
+    letter-spacing: 0.12em;
+  }
+
+  .ny-promo__models > span:not(.ny-promo__models-label) {
+    padding: 4px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+  }
+
+  .ny-promo__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 32px;
+  }
+
+  .ny-promo__cta {
+    height: 54px;
+    padding: 0 26px;
+    background: #fff;
+    color: #760008;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.55);
+  }
+
+  .ny-promo__cta:hover {
+    background: #f6d27a;
+    color: #5a0006;
+    transform: translateY(-1px);
+  }
+
+  .ny-promo__cta:focus-visible {
+    outline-color: #f6d27a;
+    outline-offset: 3px;
+  }
+
+  .ny-promo__later {
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.3);
+    text-underline-offset: 4px;
+    transition: color 0.25s var(--ease), text-decoration-color 0.25s var(--ease);
+  }
+
+  .ny-promo__later:hover {
+    color: #fff;
+    text-decoration-color: #f6d27a;
+  }
+
+  .ny-promo__later:focus-visible {
+    outline-color: #f6d27a;
+  }
+
+  .ny-promo__fine {
+    max-width: 460px;
+    margin-top: 18px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.52);
+  }
+
+  .ny-promo__offer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 28px;
+    border: 1px solid rgba(255, 224, 177, 0.24);
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.065));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .ny-promo__offer-eyebrow {
+    font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #f6d27a;
+  }
+
+  .ny-promo__discount {
+    display: flex;
+    align-items: flex-start;
+    margin-top: 14px;
+    font-size: clamp(78px, 8vw, 108px);
+    line-height: 0.8;
+    font-weight: 760;
+    letter-spacing: -0.09em;
+  }
+
+  .ny-promo__minus {
+    margin-top: 0.18em;
+    margin-right: 0.06em;
+    font-size: 0.52em;
+    font-weight: 600;
+    line-height: 1;
+    color: #f6d27a;
+  }
+
+  .ny-promo__percent {
+    margin-top: 0.2em;
+    margin-left: 0.06em;
+    font-size: 0.38em;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #f6d27a;
+  }
+
+  .ny-promo__offer-caption {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .ny-promo__offer-caption span {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .ny-promo__offer-rule {
+    height: 1px;
+    margin-bottom: 18px;
+    background: linear-gradient(90deg, rgba(246, 210, 122, 0.5), rgba(255, 255, 255, 0.08));
+  }
+
+  .ny-promo__gifts {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ny-promo__gifts li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13.5px;
+    line-height: 1.42;
+    color: rgba(255, 255, 255, 0.76);
+  }
+
+  .ny-promo__gifts strong {
+    color: #fff;
+    font-weight: 650;
+  }
+
+  .ny-promo__gift-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    margin-top: 1px;
+    border: 1px solid rgba(246, 210, 122, 0.25);
+    border-radius: 50%;
+    background: rgba(246, 210, 122, 0.12);
+    color: #f6d27a;
+  }
+
+  .ny-promo__offer-bottom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 18px;
+    font-size: 10.5px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.48);
+  }
+
+  .ny-promo__offer-bottom svg {
+    flex: none;
+    color: #f6d27a;
+  }
+
+  .ny-promo__mini {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 58px;
+    padding: 8px 16px 8px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #d80012 0%, #9e000c 100%);
+    color: #fff;
+    box-shadow:
+      0 16px 38px -14px rgba(120, 0, 8, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px);
+    transition: opacity 0.35s var(--ease), transform 0.35s var(--ease),
+      visibility 0.35s var(--ease), box-shadow 0.25s var(--ease);
+  }
+
+  .ny-promo__mini.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .ny-promo__mini:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 20px 44px -14px rgba(120, 0, 8, 0.68),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .ny-promo__mini:focus-visible {
+    outline-color: #f6d27a;
+    outline-offset: 3px;
+  }
+
+  .ny-promo__mini-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(246, 210, 122, 0.16);
+    color: #f6d27a;
+  }
+
+  .ny-promo__mini-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    line-height: 1.15;
+  }
+
+  .ny-promo__mini-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .ny-promo__mini-value {
+    font-size: 18px;
+    font-weight: 760;
+    letter-spacing: -0.03em;
+  }
+
+  .ny-promo__mini-arrow {
+    margin-left: 2px;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  :global(body.ny-promo-open) {
+    overflow: hidden;
+  }
+
+  @keyframes ny-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+    50% {
+      transform: translateY(10px) rotate(8deg);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .ny-promo {
+      padding: 16px;
+    }
+
+    .ny-promo__dialog {
+      max-height: calc(100dvh - 32px);
+      border-radius: 26px;
+    }
+
+    .ny-promo__inner {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding: 34px;
+    }
+
+    .ny-promo__offer {
+      padding: 24px;
+    }
+
+    .ny-promo__actions {
+      padding-top: 26px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ny-promo {
+      padding: 10px;
+    }
+
+    .ny-promo__dialog {
+      max-height: calc(100dvh - 20px);
+      border-radius: 22px;
+    }
+
+    .ny-promo__inner {
+      gap: 22px;
+      padding: 26px 20px 22px;
+    }
+
+    .ny-promo__brand {
+      padding-right: 38px;
+    }
+
+    .ny-promo__logo {
+      width: 96px;
+    }
+
+    .ny-promo__brand-label {
+      font-size: 9px;
+    }
+
+    .ny-promo__date {
+      margin-top: 20px;
+      font-size: 11.5px;
+    }
+
+    .ny-promo__title {
+      margin-top: 16px;
+      font-size: clamp(34px, 10vw, 46px);
+    }
+
+    .ny-promo__lead {
+      margin-top: 16px;
+      font-size: 15px;
+    }
+
+    .ny-promo__models {
+      margin-top: 20px;
+    }
+
+    .ny-promo__actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding-top: 22px;
+    }
+
+    .ny-promo__cta {
+      width: 100%;
+    }
+
+    .ny-promo__later {
+      width: 100%;
+      min-height: 40px;
+    }
+
+    .ny-promo__fine {
+      font-size: 10.5px;
+    }
+
+    .ny-promo__offer {
+      padding: 20px;
+      border-radius: 18px;
+    }
+
+    .ny-promo__discount {
+      font-size: 78px;
+    }
+
+    .ny-promo__gifts li {
+      font-size: 13px;
+    }
+
+    .ny-promo__close {
+      width: 38px;
+      height: 38px;
+    }
+
+    .ny-promo__close-row {
+      padding: 14px 14px 0;
+    }
+
+    .ny-promo__flake--one {
+      width: 100px;
+      left: -30px;
+      top: 12px;
+    }
+
+    .ny-promo__flake--two {
+      display: none;
+    }
+
+    .ny-promo__orbit--one {
+      width: 340px;
+      height: 340px;
+      right: -170px;
+      top: -190px;
+    }
+
+    .ny-promo__mini {
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      min-height: 52px;
+      padding: 6px 12px 6px 6px;
+      gap: 9px;
+    }
+
+    .ny-promo__mini--cookie {
+      bottom: calc(188px + env(safe-area-inset-bottom));
+    }
+
+    .ny-promo__mini-icon {
+      width: 38px;
+      height: 38px;
+    }
+
+    .ny-promo__mini-title {
+      font-size: 10px;
+    }
+
+    .ny-promo__mini-value {
+      font-size: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ny-promo,
+    .ny-promo__dialog,
+    .ny-promo__mini,
+    .ny-promo__close,
+    .ny-promo__cta,
+    .ny-promo__later {
+      transition: none !important;
+    }
+
+    .ny-promo__flake {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>('[data-ny-promo]');
+    const dialog = root?.querySelector<HTMLElement>('[data-ny-dialog]');
+    const mini = document.querySelector<HTMLButtonElement>('[data-ny-mini]');
+    if (!root || !dialog || !mini) return;
+
+    const STORAGE_KEY = 'kalerm-ny-promo-2026';
+    const cookieBanner = document.querySelector<HTMLElement>('#cookie-banner');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let autoTimer = 0;
+    let hideTimer = 0;
+    let lastFocus: HTMLElement | null = null;
+
+    const wasClosed = () => {
+      try {
+        return sessionStorage.getItem(STORAGE_KEY) === 'closed';
+      } catch {
+        return false;
+      }
+    };
+
+    const markClosed = () => {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, 'closed');
+      } catch {
+        /* sessionStorage может быть недоступен */
+      }
+    };
+
+    const syncCookieOffset = () => {
+      mini.classList.toggle(
+        'ny-promo__mini--cookie',
+        Boolean(cookieBanner?.classList.contains('is-visible')),
+      );
+    };
+
+    if (cookieBanner) {
+      new MutationObserver(syncCookieOffset).observe(cookieBanner, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    }
+
+    const getFocusable = () =>
+      Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.offsetParent !== null);
+
+    const open = () => {
+      window.clearTimeout(autoTimer);
+      window.clearTimeout(hideTimer);
+      lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+      mini.hidden = true;
+      mini.classList.remove('is-visible');
+      mini.setAttribute('aria-expanded', 'true');
+
+      root.hidden = false;
+      root.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('ny-promo-open');
+
+      requestAnimationFrame(() => {
+        root.classList.add('is-open');
+        dialog.focus({ preventScroll: true });
+      });
+    };
+
+    const showMini = () => {
+      mini.hidden = false;
+      syncCookieOffset();
+      requestAnimationFrame(() => {
+        mini.classList.add('is-visible');
+        mini.focus({ preventScroll: true });
+      });
+    };
+
+    const close = () => {
+      if (!root.classList.contains('is-open')) return;
+
+      root.classList.remove('is-open');
+      document.body.classList.remove('ny-promo-open');
+      markClosed();
+
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        root.hidden = true;
+        root.setAttribute('aria-hidden', 'true');
+        mini.setAttribute('aria-expanded', 'false');
+        showMini();
+      }, reduceMotion.matches ? 0 : 360);
+    };
+
+    mini.addEventListener('click', open);
+
+    root.querySelectorAll<HTMLElement>('[data-ny-close]').forEach((element) => {
+      element.addEventListener('click', close);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (!root.classList.contains('is-open')) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const focusable = getFocusable();
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    const cta = root.querySelector<HTMLAnchorElement>('[data-ny-cta]');
+    cta?.addEventListener('click', (event) => {
+      const href = cta.getAttribute('href') || '/#lead';
+      if (!href.startsWith('/#') || window.location.pathname !== '/') return;
+
+      event.preventDefault();
+      close();
+
+      const target = document.getElementById('lead');
+      if (target) {
+        window.setTimeout(
+          () => {
+            target.scrollIntoView({
+              behavior: reduceMotion.matches ? 'auto' : 'smooth',
+              block: 'start',
+            });
+            history.replaceState(null, '', href);
+          },
+          reduceMotion.matches ? 0 : 380,
+        );
+      }
+    });
+
+    if (!wasClosed()) {
+      autoTimer = window.setTimeout(open, 3000);
+    } else {
+      window.setTimeout(showMini, 900);
+    }
+  })();
+</script>
