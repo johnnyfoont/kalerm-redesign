@@ -12,6 +12,7 @@ const { product, index = 0 } = Astro.props;
 
 <article class="product-card reveal" style={`--reveal-delay:${index * 70}ms`}>
   <a class="product-card__media" href={`/catalog/${product.slug}`} aria-label={`Kalerm ${product.model}`}>
+    <span class="ny-card-badge"><Icon name="snowflake" size={13} /> Новогодняя акция</span>
     <span class="product-card__tag">{product.tagline}</span>
     <img src={product.image} alt={product.imageAlt} width="640" height="640" loading="lazy" />
   </a>
@@ -23,26 +24,24 @@ const { product, index = 0 } = Astro.props;
     <ul class="product-card__specs">
       {product.highlights.map((item) => <li>{item}</li>)}
     </ul>
+    <span class="product-card__price">{product.price}</span>
     <div class="product-card__foot">
-      <span class="product-card__price">{product.price}</span>
-      <div class="product-card__actions">
-        <button
-          class="product-card__cart"
-          type="button"
-          data-add-to-cart
-          data-slug={product.slug}
-          data-model={product.model}
-          data-title={product.title}
-          data-image={product.image}
-          data-price={product.price}
-          aria-label={`Добавить Kalerm ${product.model} в корзину`}
-        >
-          <Icon name="cart" size={14} /> В корзину
-        </button>
-        <a class="product-card__btn" href={`/catalog/${product.slug}`}>
-          Подробнее <Icon name="arrow-up-right" size={12} />
-        </a>
-      </div>
+      <button
+        class="product-card__cart"
+        type="button"
+        data-add-to-cart
+        data-slug={product.slug}
+        data-model={product.model}
+        data-title={product.title}
+        data-image={product.image}
+        data-price={product.price}
+        aria-label={`Добавить Kalerm ${product.model} в корзину`}
+      >
+        <Icon name="cart" size={14} /> В корзину
+      </button>
+      <a class="product-card__btn" href={`/catalog/${product.slug}`}>
+        Подробнее <Icon name="arrow-up-right" size={12} />
+      </a>
     </div>
   </div>
 </article>

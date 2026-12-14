@@ -79,6 +79,7 @@ const segmentMap: Record<string, string[]> = {
             .map(([key]) => key)
             .join(' ')}>
             <a class="catalog-item__media" href={`/catalog/${product.slug}`} aria-label={`Kalerm ${product.model}`}>
+              <span class="ny-card-badge"><Icon name="snowflake" size={13} /> Новогодняя акция</span>
               <img src={product.image} alt={product.imageAlt} width="700" height="700" loading="lazy" />
             </a>
             <div class="catalog-item__body">
@@ -90,26 +91,24 @@ const segmentMap: Record<string, string[]> = {
               <ul class="catalog-item__specs">
                 {product.highlights.map((item) => <li>{item}</li>)}
               </ul>
+              <span class="catalog-item__price">{product.price}</span>
               <div class="catalog-item__foot">
-                <span class="catalog-item__price">{product.price}</span>
-                <div class="catalog-item__actions">
-                  <button
-                    class="catalog-item__cart"
-                    type="button"
-                    data-add-to-cart
-                    data-slug={product.slug}
-                    data-model={product.model}
-                    data-title={product.title}
-                    data-image={product.image}
-                    data-price={product.price}
-                    aria-label={`Добавить Kalerm ${product.model} в корзину`}
-                  >
-                    <Icon name="cart" size={14} /> В корзину
-                  </button>
-                  <a class="link-arrow" href={`/catalog/${product.slug}`}>
-                    Характеристики <Icon name="arrow-up-right" size={14} />
-                  </a>
-                </div>
+                <button
+                  class="catalog-item__cart"
+                  type="button"
+                  data-add-to-cart
+                  data-slug={product.slug}
+                  data-model={product.model}
+                  data-title={product.title}
+                  data-image={product.image}
+                  data-price={product.price}
+                  aria-label={`Добавить Kalerm ${product.model} в корзину`}
+                >
+                  <Icon name="cart" size={14} /> В корзину
+                </button>
+                <a class="link-arrow" href={`/catalog/${product.slug}`}>
+                  Характеристики <Icon name="arrow-up-right" size={14} />
+                </a>
               </div>
             </div>
           </article>
