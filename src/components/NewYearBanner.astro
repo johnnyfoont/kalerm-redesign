@@ -17,26 +17,32 @@ import Icon from './Icon.astro';
         1–30 декабря 2026
       </div>
       <h2 class="ny-banner__title" id="ny-banner-title">
-        Новогодняя акция<br />
-        <span>Kalerm × Основа</span>
+        Новогодняя акция
       </h2>
+      <div class="ny-banner__logos" aria-label="Kalerm и Основа">
+        <img
+          src="/images/logo.svg"
+          alt="Kalerm"
+          width="540"
+          height="154"
+          class="ny-banner__logo ny-banner__logo--kalerm"
+        />
+        <span class="ny-banner__logo-x" aria-hidden="true">×</span>
+        <img
+          src="/images/partner-osnova.png"
+          alt="Основа FoodTech"
+          width="700"
+          height="136"
+          class="ny-banner__logo ny-banner__logo--osnova"
+          loading="lazy"
+        />
+      </div>
       <p class="ny-banner__text">
         Скидки до 70 000 рублей на кофемашины Kalerm, 10% на весь каталог и подарок от «Основы».
       </p>
     </div>
 
     <div class="ny-banner__aside">
-      <div class="ny-banner__partner">
-        <span class="ny-banner__partner-label">Партнёр акции</span>
-        <img
-          src="/images/partner-osnova.png"
-          alt="Основа FoodTech"
-          width="700"
-          height="136"
-          class="ny-banner__partner-logo"
-          loading="lazy"
-        />
-      </div>
       <button class="btn ny-banner__btn" type="button" data-ny-open>
         Открыть акцию
         <Icon name="arrow-up-right" size={16} />
@@ -171,8 +177,36 @@ import Icon from './Icon.astro';
     letter-spacing: -0.045em;
   }
 
-  .ny-banner__title span {
+  .ny-banner__logos {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .ny-banner__logo {
+    display: block;
+    width: auto;
+    flex: none;
+  }
+
+  .ny-banner__logo--kalerm {
+    height: 44px;
+    filter: brightness(0) invert(1);
+    opacity: 0.98;
+  }
+
+  .ny-banner__logo--osnova {
+    height: 34px;
+    opacity: 0.98;
+  }
+
+  .ny-banner__logo-x {
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1;
     color: #f6d27a;
+    transform: translateY(-1px);
   }
 
   .ny-banner__text {
@@ -186,33 +220,7 @@ import Icon from './Icon.astro';
   .ny-banner__aside {
     display: flex;
     align-items: center;
-    gap: 24px;
-  }
-
-  .ny-banner__partner {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-width: 190px;
-    padding: 18px 22px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-
-  .ny-banner__partner-label {
-    font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-    font-size: 9.5px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .ny-banner__partner-logo {
-    width: 180px;
-    height: auto;
+    gap: 0;
   }
 
   .ny-banner__btn {
@@ -243,11 +251,7 @@ import Icon from './Icon.astro';
     }
 
     .ny-banner__aside {
-      justify-content: space-between;
-    }
-
-    .ny-banner__partner {
-      min-width: 0;
+      justify-content: flex-start;
     }
   }
 
@@ -260,6 +264,23 @@ import Icon from './Icon.astro';
       font-size: clamp(30px, 9vw, 42px);
     }
 
+    .ny-banner__logos {
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .ny-banner__logo--kalerm {
+      height: clamp(28px, 8vw, 36px);
+    }
+
+    .ny-banner__logo--osnova {
+      height: clamp(22px, 6.5vw, 28px);
+    }
+
+    .ny-banner__logo-x {
+      font-size: 24px;
+    }
+
     .ny-banner__text {
       font-size: 14.5px;
     }
@@ -268,18 +289,6 @@ import Icon from './Icon.astro';
       flex-direction: column;
       align-items: stretch;
       gap: 14px;
-    }
-
-    .ny-banner__partner {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 14px 16px;
-    }
-
-    .ny-banner__partner-logo {
-      width: 150px;
     }
 
     .ny-banner__btn {

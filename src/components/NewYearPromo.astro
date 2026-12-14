@@ -84,8 +84,6 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
             <p class="ny-promo__offer-caption">в зависимости от модели кофемашины</p>
           </div>
 
-          <div class="ny-promo__offer-rule"></div>
-
           <ul class="ny-promo__gifts">
             <li>
               <span class="ny-promo__gift-icon"><Icon name="cup" size={16} /></span>
@@ -232,7 +230,6 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
     <span class="ny-promo__mini-title">Скидки до</span>
     <span class="ny-promo__mini-value">70 000 <small>рублей</small></span>
   </span>
-  <span class="ny-promo__mini-arrow"><Icon name="arrow-up-right" size={14} /></span>
 </button>
 
 <style>
@@ -441,6 +438,7 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
     height: auto;
     filter: brightness(0) invert(1);
     opacity: 0.96;
+    transform: translateY(-5px);
   }
 
   .ny-promo__brand-line {
@@ -571,34 +569,32 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
   .ny-promo__discount {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: 0.18em;
     margin-top: 6px;
-    font-size: clamp(54px, 5.6vw, 78px);
+    font-size: clamp(40px, 4.4vw, 54px);
     line-height: 0.95;
     font-weight: 760;
-    letter-spacing: -0.065em;
+    letter-spacing: -0.055em;
     white-space: nowrap;
   }
 
   .ny-promo__currency {
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: #f6d27a;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    color: inherit;
   }
 
   .ny-promo__offer-caption {
-    margin-top: 12px;
+    margin-top: 7px;
     max-width: 280px;
     font-size: 13px;
     line-height: 1.4;
     color: rgba(255, 255, 255, 0.62);
   }
 
-  .ny-promo__offer-rule {
-    height: 1px;
-    margin-bottom: 18px;
-    background: linear-gradient(90deg, rgba(246, 210, 122, 0.5), rgba(255, 255, 255, 0.08));
+  .ny-promo__offer-head {
+    margin-bottom: 16px;
   }
 
   .ny-promo__gifts {
@@ -640,8 +636,7 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
     justify-content: space-between;
     gap: 16px;
     margin-top: auto;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 14px;
   }
 
   .ny-promo__partner-label {
@@ -741,7 +736,7 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
     align-items: center;
     gap: 11px;
     min-height: 58px;
-    padding: 8px 16px 8px 8px;
+    padding: 8px 18px 8px 8px;
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
     background: linear-gradient(135deg, #d80012 0%, #9e000c 100%);
@@ -807,14 +802,9 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
   }
 
   .ny-promo__mini-value small {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0;
-  }
-
-  .ny-promo__mini-arrow {
-    margin-left: 2px;
-    color: rgba(255, 255, 255, 0.65);
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
   }
 
   :global(body.ny-promo-open) {
@@ -881,6 +871,7 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
 
     .ny-promo__logo {
       width: 96px;
+      transform: translateY(-4px);
     }
 
     .ny-promo__brand-label {
@@ -919,11 +910,7 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
     }
 
     .ny-promo__discount {
-      font-size: clamp(48px, 13vw, 62px);
-    }
-
-    .ny-promo__currency {
-      font-size: 13px;
+      font-size: clamp(34px, 10.2vw, 42px);
     }
 
     .ny-promo__gifts li {
@@ -1007,9 +994,6 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
       font-size: 15px;
     }
 
-    .ny-promo__mini-value small {
-      font-size: 10px;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
