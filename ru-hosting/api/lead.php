@@ -33,8 +33,12 @@ $CONFIG = [
     // URL вида https://company.bitrix24.ru/rest/1/abcd1234efgh5678/
     // Пока строка пустая — интеграция выключена, заявки идут только на почту.
     'bitrix_webhook'       => '',
-    'bitrix_entity'        => 'lead', // 'lead' — лид, 'deal' — сделка
-    'bitrix_category_id'   => 0,      // ID воронки; 0 — воронка по умолчанию
+    // Сайт создаёт обе карточки: сделку в воронке и лид в разделе «Лиды».
+    // Флаги оставлены, чтобы при необходимости можно было отключить одну из них.
+    'bitrix_create_deal'   => true,
+    'bitrix_create_lead'   => true,
+    'bitrix_lead_status_id' => 'NEW',
+    'bitrix_category_id'   => 13,      // ID воронки; 0 — воронка по умолчанию
     'bitrix_stage_id'      => '',     // стадия, например 'NEW' или 'C3:NEW'; пусто — первая
     'bitrix_assigned_by'   => 0,      // ID ответственного; 0 — по умолчанию
     'bitrix_source_id'     => 'WEB',  // источник в CRM
@@ -60,6 +64,16 @@ $CONFIG = [
         // 'service-cta' => 4,
     ],
 ];
+
+// Production-настройки (вебхук, воронка, ответственный, согласия, Calltouch)
+// лежат в api/config.php. Файл не хранится в Git и не перезаписывается деплоем.
+$configFile = __DIR__ . '/config.php';
+if (is_file($configFile)) {
+    $loadedConfig = require $configFile;
+    if (is_array($loadedConfig)) {
+        $CONFIG = array_merge($CONFIG, $loadedConfig);
+    }
+}
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -165,15 +179,24 @@ function bitrix_call(string $webhook, string $method, array $payload): ?array
 }
 
 /**
- * Создаёт лид или сделку в Битрикс24.
+ * Создаёт сделку в воронке и лид в разделе «Лиды».
  * Для сделки сначала создаётся контакт — в него попадают имя, телефон и почта,
- * а сделка привязывается к этому контакту.
- * Возвращает true, если CRM приняла заявку.
+ * а сделка привязывается к этому контакту. Лид создаётся независимо, со своим
+ * набором полей и теми же данными формы.
+ * Возвращает true, если CRM приняла хотя бы одну карточку.
  */
 function bitrix_send_lead(array $config, array $lead): bool
 {
     $webhook = (string) $config['bitrix_webhook'];
-    $isDeal  = $config['bitrix_entity'] === 'deal';
+    if ($webhook === '') {
+        return false;
+    }
+
+    $createDeal = !array_key_exists('bitrix_create_deal', $config) || !empty($config['bitrix_create_deal']);
+    $createLead = !array_key_exists('bitrix_create_lead', $config) || !empty($config['bitrix_create_lead']);
+    if (!$createDeal && !$createLead) {
+        return false;
+    }
 
     $category = (int) $config['bitrix_category_id'];
     $map = is_array($config['bitrix_category_by_source'] ?? null) ? $config['bitrix_category_by_source'] : [];
@@ -189,27 +212,39 @@ function bitrix_send_lead(array $config, array $lead): bool
         }
         $utmLine = implode(', ', $parts);
     }
+    $clickLine = '';
+    if (!empty($lead['click_ids']['yclid'])) {
+        $clickLine = 'yclid=' . $lead['click_ids']['yclid'];
+    }
+    if (!empty($lead['click_ids']['gclid'])) {
+        $clickLine .= ($clickLine !== '' ? ', ' : '') . 'gclid=' . $lead['click_ids']['gclid'];
+    }
 
     $comments = [];
     if ($lead['comment'] !== '') {
         $comments[] = 'Задача: ' . $lead['comment'];
     }
-    if ($isDeal) {
-        $comments[] = 'Имя: ' . $lead['name'];
-        $comments[] = 'Телефон: ' . $lead['phone'];
-        if ($lead['email'] !== '') {
-            $comments[] = 'Email: ' . $lead['email'];
-        }
+    $comments[] = 'Имя: ' . $lead['name'];
+    $comments[] = 'Телефон: ' . $lead['phone'];
+    if ($lead['email'] !== '') {
+        $comments[] = 'Email: ' . $lead['email'];
     }
     $comments[] = 'Страница: ' . $lead['page'];
+    if (!empty($lead['page_url']) && $lead['page_url'] !== $lead['page']) {
+        $comments[] = 'URL: ' . $lead['page_url'];
+    }
     $comments[] = 'Источник формы: ' . $lead['source'];
     if ($utmLine !== '') {
         $comments[] = 'UTM: ' . $utmLine;
     }
+    if ($clickLine !== '') {
+        $comments[] = 'Идентификатор рекламного клика: ' . $clickLine;
+    }
+    $commentText = implode("\n", $comments);
 
-    // Контакт для сделки: имя, телефон, почта.
+    // Контакт нужен только для сделки: лид хранит имя, телефон и почту сам.
     $contactId = 0;
-    if ($isDeal) {
+    if ($createDeal) {
         $contactFields = [
             'NAME'      => $lead['name'],
             'PHONE'     => [['VALUE' => $lead['phone'], 'VALUE_TYPE' => 'WORK']],
@@ -221,38 +256,11 @@ function bitrix_send_lead(array $config, array $lead): bool
         }
         $contact = bitrix_call($webhook, 'crm.contact.add', ['fields' => $contactFields]);
         if ($contact !== null) {
-            $contactId = (int) $contact['result'];
+            $contactId = (int) ($contact['result'] ?? 0);
         }
     }
 
-    $fields = [
-        'TITLE'              => 'Заявка с сайта — ' . $lead['name'],
-        'SOURCE_ID'          => (string) $config['bitrix_source_id'],
-        'SOURCE_DESCRIPTION' => $lead['page'] . ($utmLine !== '' ? ' | ' . $utmLine : ''),
-        'COMMENTS'           => implode("\n", $comments),
-        'OPENED'             => 'Y',
-    ];
-    if ($isDeal) {
-        if ($contactId > 0) {
-            $fields['CONTACT_ID'] = $contactId;
-        }
-    } else {
-        $fields['NAME']  = $lead['name'];
-        $fields['PHONE'] = [['VALUE' => $lead['phone'], 'VALUE_TYPE' => 'WORK']];
-        if ($lead['email'] !== '') {
-            $fields['EMAIL'] = [['VALUE' => $lead['email'], 'VALUE_TYPE' => 'WORK']];
-        }
-    }
-    if ($category > 0) {
-        $fields['CATEGORY_ID'] = $category;
-    }
-    if ((string) $config['bitrix_stage_id'] !== '') {
-        $fields['STATUS_ID'] = (string) $config['bitrix_stage_id'];
-    }
     $assigned = (int) $config['bitrix_assigned_by'];
-    if ($assigned > 0) {
-        $fields['ASSIGNED_BY_ID'] = $assigned;
-    }
     $utmFields = [
         'utm_source'   => 'UTM_SOURCE',
         'utm_medium'   => 'UTM_MEDIUM',
@@ -260,65 +268,158 @@ function bitrix_send_lead(array $config, array $lead): bool
         'utm_content'  => 'UTM_CONTENT',
         'utm_term'     => 'UTM_TERM',
     ];
-    foreach ($utmFields as $key => $field) {
-        if (isset($lead['utm'][$key])) {
-            $fields[$field] = $lead['utm'][$key];
+    $consentFields = [];
+    $consentOkField = (string) ($config['bitrix_consent_ok_field'] ?? '');
+    $consentAtField = (string) ($config['bitrix_consent_at_field'] ?? '');
+    $consentTextField = (string) ($config['bitrix_consent_text_field'] ?? '');
+    $mktOkField = (string) ($config['bitrix_mkt_ok_field'] ?? '');
+    $mktAtField = (string) ($config['bitrix_mkt_at_field'] ?? '');
+    $mktTextField = (string) ($config['bitrix_mkt_text_field'] ?? '');
+    $consentAt = date('c');
+    $consentText = (string) ($config['bitrix_consent_text'] ?? '');
+    foreach ([
+        $consentOkField => 1,
+        $consentAtField => $consentAt,
+        $consentTextField => $consentText,
+        $mktOkField => 1,
+        $mktAtField => $consentAt,
+        $mktTextField => $consentText,
+    ] as $field => $value) {
+        if ($field !== '' && $value !== '') {
+            $consentFields[$field] = $value;
         }
     }
 
-    // Согласие на обработку ПД и на рекламные материалы — в поля карточки сделки.
-    if ($isDeal) {
-        $consentOkField = (string) ($config['bitrix_consent_ok_field'] ?? '');
-        $consentAtField = (string) ($config['bitrix_consent_at_field'] ?? '');
-        $consentTextField = (string) ($config['bitrix_consent_text_field'] ?? '');
-        $mktOkField = (string) ($config['bitrix_mkt_ok_field'] ?? '');
-        $mktAtField = (string) ($config['bitrix_mkt_at_field'] ?? '');
-        $mktTextField = (string) ($config['bitrix_mkt_text_field'] ?? '');
-        $consentAt = date('c');
-        $consentText = (string) ($config['bitrix_consent_text'] ?? '');
-        if ($consentOkField !== '') {
-            $fields[$consentOkField] = 1;
+    $dealId = 0;
+    if ($createDeal) {
+        $fields = [
+            'TITLE'              => text_cut('Заявка с сайта — ' . $lead['name'], 255),
+            'SOURCE_ID'          => (string) $config['bitrix_source_id'],
+            'SOURCE_DESCRIPTION' => text_cut(
+                $lead['page']
+                . ($utmLine !== '' ? ' | ' . $utmLine : '')
+                . ($clickLine !== '' ? ' | ' . $clickLine : ''),
+                255
+            ),
+            'COMMENTS'           => $commentText,
+            'OPENED'             => 'Y',
+        ];
+        if ($contactId > 0) {
+            $fields['CONTACT_ID'] = $contactId;
         }
-        if ($consentAtField !== '') {
-            $fields[$consentAtField] = $consentAt;
+        if ($category > 0) {
+            $fields['CATEGORY_ID'] = $category;
         }
-        if ($consentTextField !== '' && $consentText !== '') {
-            $fields[$consentTextField] = $consentText;
+        if ((string) $config['bitrix_stage_id'] !== '') {
+            $fields['STATUS_ID'] = (string) $config['bitrix_stage_id'];
         }
-        if ($mktOkField !== '') {
-            $fields[$mktOkField] = 1;
+        if ($assigned > 0) {
+            $fields['ASSIGNED_BY_ID'] = $assigned;
         }
-        if ($mktAtField !== '') {
-            $fields[$mktAtField] = $consentAt;
+        foreach ($utmFields as $key => $field) {
+            if (isset($lead['utm'][$key])) {
+                $fields[$field] = $lead['utm'][$key];
+            }
         }
-        if ($mktTextField !== '' && $consentText !== '') {
-            $fields[$mktTextField] = $consentText;
+        foreach ($consentFields as $field => $value) {
+            $fields[$field] = $value;
+        }
+        if (!empty($lead['page_url'])) {
+            $fields['UF_CRM_KALERM_LANDING'] = $lead['page_url'];
+        }
+        if (!empty($lead['referrer'])) {
+            $fields['UF_CRM_KALERM_REF'] = $lead['referrer'];
+        }
+        if (!empty($lead['click_ids']['yclid'])) {
+            $fields['UF_CRM_KALERM_YCLID'] = $lead['click_ids']['yclid'];
+        }
+        if (!empty($lead['click_ids']['gclid'])) {
+            $fields['UF_CRM_KALERM_GCLID'] = $lead['click_ids']['gclid'];
+        }
+
+        $result = bitrix_call(
+            $webhook,
+            'crm.deal.add',
+            ['fields' => $fields, 'params' => ['REGISTER_SONET_EVENT' => 'Y']]
+        );
+        if ($result !== null) {
+            $dealId = (int) ($result['result'] ?? 0);
         }
     }
 
-    $method = $isDeal ? 'crm.deal.add' : 'crm.lead.add';
-    $result = bitrix_call(
-        $webhook,
-        $method,
-        ['fields' => $fields, 'params' => ['REGISTER_SONET_EVENT' => 'Y']]
-    );
+    $leadId = 0;
+    if ($createLead) {
+        $fields = [
+            'TITLE'              => text_cut('Заявка с сайта — ' . $lead['name'], 255),
+            'NAME'               => $lead['name'],
+            'PHONE'              => [['VALUE' => $lead['phone'], 'VALUE_TYPE' => 'WORK']],
+            'SOURCE_ID'          => (string) $config['bitrix_source_id'],
+            'SOURCE_DESCRIPTION' => text_cut(
+                $lead['page']
+                . ($utmLine !== '' ? ' | ' . $utmLine : '')
+                . ($clickLine !== '' ? ' | ' . $clickLine : ''),
+                255
+            ),
+            'COMMENTS'           => $commentText,
+            'STATUS_ID'          => (string) ($config['bitrix_lead_status_id'] ?? 'NEW'),
+            'OPENED'             => 'Y',
+        ];
+        if ($lead['email'] !== '') {
+            $fields['EMAIL'] = [['VALUE' => $lead['email'], 'VALUE_TYPE' => 'WORK']];
+        }
+        if ($assigned > 0) {
+            $fields['ASSIGNED_BY_ID'] = $assigned;
+        }
+        foreach ($utmFields as $key => $field) {
+            if (isset($lead['utm'][$key])) {
+                $fields[$field] = $lead['utm'][$key];
+            }
+        }
+        foreach ($consentFields as $field => $value) {
+            $fields[$field] = $value;
+        }
+        $landing = (string) ($lead['page_url'] ?? '');
+        if ($landing === '' && $lead['page'] !== '') {
+            $landing = 'https://kalerm.ru' . $lead['page'];
+        }
+        if ($landing !== '') {
+            $fields['UF_CRM_KALERM_LANDING'] = $landing;
+        }
+        if (!empty($lead['referrer'])) {
+            $fields['UF_CRM_KALERM_REF'] = $lead['referrer'];
+        }
+        if (!empty($lead['click_ids']['yclid'])) {
+            $fields['UF_CRM_KALERM_YCLID'] = $lead['click_ids']['yclid'];
+        }
+        if (!empty($lead['click_ids']['gclid'])) {
+            $fields['UF_CRM_KALERM_GCLID'] = $lead['click_ids']['gclid'];
+        }
 
-    // Комментарий из формы — отдельной записью в ленте сделки, чтобы он был
-    // на виду в карточке, а не только в поле «Комментарий».
-    if ($isDeal && $result !== null) {
-        $dealId = (int) ($result['result'] ?? 0);
-        if ($dealId > 0) {
+        $result = bitrix_call(
+            $webhook,
+            'crm.lead.add',
+            ['fields' => $fields, 'params' => ['REGISTER_SONET_EVENT' => 'Y']]
+        );
+        if ($result !== null) {
+            $leadId = (int) ($result['result'] ?? 0);
+        }
+    }
+
+    // Комментарий из формы — отдельной записью в ленте каждой карточки,
+    // чтобы он был на виду, а не только в поле «Комментарий».
+    foreach ([[$dealId, 'deal'], [$leadId, 'lead']] as [$entityId, $entityType]) {
+        if ($entityId > 0) {
             bitrix_call($webhook, 'crm.timeline.comment.add', [
                 'fields' => [
-                    'ENTITY_ID'   => $dealId,
-                    'ENTITY_TYPE' => 'deal',
-                    'COMMENT'     => implode("\n", $comments),
+                    'ENTITY_ID'   => $entityId,
+                    'ENTITY_TYPE' => $entityType,
+                    'COMMENT'     => $commentText,
                 ],
             ]);
         }
     }
 
-    return $result !== null;
+    return $dealId > 0 || $leadId > 0;
 }
 
 /**
@@ -351,9 +452,8 @@ function calltouch_send_lead(array $config, array $lead): bool
     if (!empty($lead['comment'])) {
         $data['comment'] = (string) $lead['comment'];
     }
-    $pageUrl = (string) ($lead['page_url'] ?? '');
-    if ($pageUrl !== '' && preg_match('#^https?://#i', $pageUrl)) {
-        $data['requestUrl'] = $pageUrl;
+    if (!empty($lead['page_url'])) {
+        $data['requestUrl'] = (string) $lead['page_url'];
     } elseif (!empty($lead['page'])) {
         $data['requestUrl'] = 'https://kalerm.ru' . $lead['page'];
     }
@@ -362,6 +462,12 @@ function calltouch_send_lead(array $config, array $lead): bool
         (string) ($lead['utm']['utm_medium'] ?? ''),
         (string) ($lead['utm']['utm_campaign'] ?? ''),
     ]);
+    if (!empty($lead['click_ids']['yclid'])) {
+        $tags[] = 'yclid:' . $lead['click_ids']['yclid'];
+    }
+    if (!empty($lead['click_ids']['gclid'])) {
+        $tags[] = 'gclid:' . $lead['click_ids']['gclid'];
+    }
     if ($tags) {
         $data['tags'] = implode(',', $tags);
     }
@@ -424,7 +530,8 @@ $email   = clean($body['email'] ?? '', 160);
 $comment = clean($body['comment'] ?? '', 2000);
 $source  = clean($body['source'] ?? 'site', 120) ?: 'site';
 $page    = clean($body['page'] ?? '', 200);
-$pageUrl = clean($body['page_url'] ?? '', 300);
+$pageUrl = clean($body['page_url'] ?? '', 500);
+$referrer = clean($body['referrer'] ?? '', 500);
 $ctSessionId = clean($body['ct_session_id'] ?? '', 40);
 $consent = !empty($body['consent']);
 $utm = [];
@@ -433,6 +540,15 @@ if (isset($body['utm']) && is_array($body['utm'])) {
         $utmValue = clean($body['utm'][$utmKey] ?? '', 120);
         if ($utmValue !== '') {
             $utm[$utmKey] = $utmValue;
+        }
+    }
+}
+$clickIds = [];
+if (isset($body['click_ids']) && is_array($body['click_ids'])) {
+    foreach (['yclid', 'gclid'] as $clickKey) {
+        $clickValue = clean($body['click_ids'][$clickKey] ?? '', 200);
+        if ($clickValue !== '') {
+            $clickIds[$clickKey] = $clickValue;
         }
     }
 }
@@ -497,11 +613,12 @@ $lead = [
     'source'    => $source,
     'page'      => $page,
     'page_url'  => $pageUrl,
+    'click_ids' => $clickIds,
     'ct_session_id' => $ctSessionId,
     'utm'       => $utm,
     'createdAt' => gmdate('c'),
     'ip'        => $ip,
-    'referer'   => clean($_SERVER['HTTP_REFERER'] ?? '', 300),
+    'referrer'  => $referrer !== '' ? $referrer : clean($_SERVER['HTTP_REFERER'] ?? '', 500),
     'userAgent' => clean($_SERVER['HTTP_USER_AGENT'] ?? '', 300),
 ];
 

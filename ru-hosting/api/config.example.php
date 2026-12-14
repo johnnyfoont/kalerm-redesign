@@ -14,6 +14,10 @@ return [
     'bitrix_stage_id'           => '',
     'bitrix_assigned_by'        => 0,
     'bitrix_source_id'          => 'WEB',
+    // Создавать обе карточки: сделку в воронке и лид в разделе «Лиды».
+    'bitrix_create_deal'        => true,
+    'bitrix_create_lead'        => true,
+    'bitrix_lead_status_id'     => 'NEW',
 
     // Поля согласий в карточке сделки.
     'bitrix_consent_ok_field'   => 'UF_CRM_KALERM_PD_OK',

@@ -344,20 +344,140 @@ function bitrix_add_order(array $config, array $order): ?array
         }
     }
 
+    $dealId = 0;
     $result = bitrix_call($webhook, 'crm.deal.add', [
         'fields' => $fields,
         'params' => ['REGISTER_SONET_EVENT' => 'Y'],
     ]);
+    if ($result !== null) {
+        $dealId = (int) ($result['result'] ?? 0);
+    }
+
+    // Параллельно создаём лид в разделе «Лиды». Он не заменяет сделку:
+    // менеджеры видят заказ в воронке, а колл-центр — входящий лид.
+    $leadId = bitrix_add_lead_order($config, $order, $comment);
+    if ($dealId <= 0 && $leadId <= 0) {
+        return null;
+    }
+
+    return [
+        'dealId'    => $dealId,
+        'leadId'    => $leadId,
+        'contactId' => $contactId,
+        'comment'   => $comment,
+    ];
+}
+
+/**
+ * Создаёт лид из заказа корзины с полным составом, доставкой, оплатой,
+ * согласиями и рекламными метками. Возвращает ID лида или 0.
+ */
+function bitrix_add_lead_order(array $config, array $order, string $comment): int
+{
+    $webhook = (string) ($config['bitrix_webhook'] ?? '');
+    if ($webhook === '') {
+        return 0;
+    }
+
+    $customer = $order['customer'];
+    $sourceId = (string) ($config['bitrix_source_id'] ?? 'WEB');
+    $utmLine = [];
+    foreach ($order['utm'] as $key => $value) {
+        $utmLine[] = $key . '=' . $value;
+    }
+    $clickLine = [];
+    foreach ($order['clickIds'] as $key => $value) {
+        $clickLine[] = $key . '=' . $value;
+    }
+
+    $fields = [
+        'TITLE'              => text_cut('Заказ с сайта ' . $order['orderId'] . ' — ' . $customer['name'], 255),
+        'NAME'               => $customer['name'],
+        'PHONE'              => [['VALUE' => $customer['phone'], 'VALUE_TYPE' => 'WORK']],
+        'SOURCE_ID'          => $sourceId,
+        'SOURCE_DESCRIPTION' => text_cut(implode(' | ', array_filter([
+            'Сайт kalerm.ru · Корзина · ' . $order['pageUrl'],
+            $utmLine ? implode(', ', $utmLine) : '',
+            $clickLine ? implode(', ', $clickLine) : '',
+        ])), 255),
+        'COMMENTS'           => $comment,
+        'STATUS_ID'          => (string) ($config['bitrix_lead_status_id'] ?? 'NEW'),
+        'OPENED'             => 'Y',
+    ];
+    if ($customer['email'] !== '') {
+        $fields['EMAIL'] = [['VALUE' => $customer['email'], 'VALUE_TYPE' => 'WORK']];
+    }
+    $assigned = (int) ($config['bitrix_assigned_by'] ?? 0);
+    if ($assigned > 0) {
+        $fields['ASSIGNED_BY_ID'] = $assigned;
+    }
+
+    $utmFields = [
+        'utm_source'   => 'UTM_SOURCE',
+        'utm_medium'   => 'UTM_MEDIUM',
+        'utm_campaign' => 'UTM_CAMPAIGN',
+        'utm_content'  => 'UTM_CONTENT',
+        'utm_term'     => 'UTM_TERM',
+    ];
+    foreach ($utmFields as $key => $field) {
+        if (isset($order['utm'][$key]) && $order['utm'][$key] !== '') {
+            $fields[$field] = $order['utm'][$key];
+        }
+    }
+
+    if ($order['pageUrl'] !== '') {
+        $fields['UF_CRM_KALERM_LANDING'] = $order['pageUrl'];
+    }
+    if ($order['referrer'] !== '') {
+        $fields['UF_CRM_KALERM_REF'] = $order['referrer'];
+    }
+    if (isset($order['clickIds']['yclid'])) {
+        $fields['UF_CRM_KALERM_YCLID'] = $order['clickIds']['yclid'];
+    }
+    if (isset($order['clickIds']['gclid'])) {
+        $fields['UF_CRM_KALERM_GCLID'] = $order['clickIds']['gclid'];
+    }
+
+    $consentAt = $order['consentAt'];
+    $consentText = (string) ($config['bitrix_consent_text'] ?? '');
+    if ($consentText !== '') {
+        $consentText .= ' Согласие получено при оформлении заказа ' . $order['orderId'] . '.';
+    }
+    $consentFields = [
+        'bitrix_consent_ok_field'   => 1,
+        'bitrix_consent_at_field'   => $consentAt,
+        'bitrix_consent_text_field' => $consentText,
+        'bitrix_mkt_ok_field'       => 1,
+        'bitrix_mkt_at_field'       => $consentAt,
+        'bitrix_mkt_text_field'     => $consentText,
+    ];
+    foreach ($consentFields as $configKey => $value) {
+        $field = (string) ($config[$configKey] ?? '');
+        if ($field !== '' && $value !== '') {
+            $fields[$field] = $value;
+        }
+    }
+
+    $result = bitrix_call($webhook, 'crm.lead.add', [
+        'fields' => $fields,
+        'params' => ['REGISTER_SONET_EVENT' => 'Y'],
+    ]);
     if ($result === null) {
-        return null;
+        return 0;
     }
 
-    $dealId = (int) ($result['result'] ?? 0);
-    if ($dealId <= 0) {
-        return null;
+    $leadId = (int) ($result['result'] ?? 0);
+    if ($leadId > 0) {
+        bitrix_call($webhook, 'crm.timeline.comment.add', [
+            'fields' => [
+                'ENTITY_ID'   => $leadId,
+                'ENTITY_TYPE' => 'lead',
+                'COMMENT'     => $comment,
+            ],
+        ]);
     }
 
-    return ['dealId' => $dealId, 'contactId' => $contactId, 'comment' => $comment];
+    return $leadId;
 }
 
 function bitrix_add_timeline(array $config, int $dealId, string $comment): void
@@ -670,6 +790,7 @@ $response = [
     'delivered' => true,
     'orderId'   => $orderId,
     'dealId'    => $result['dealId'],
+    'leadId'    => $result['leadId'],
 ];
 http_response_code(200);
 echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
