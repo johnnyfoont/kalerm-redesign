@@ -1,0 +1,300 @@
+---
+import Icon from './Icon.astro';
+---
+
+<section class="ny-banner" aria-labelledby="ny-banner-title">
+  <div class="ny-banner__decor" aria-hidden="true">
+    <span class="ny-banner__orbit ny-banner__orbit--one"></span>
+    <span class="ny-banner__orbit ny-banner__orbit--two"></span>
+    <span class="ny-banner__flake ny-banner__flake--one"><Icon name="snowflake" size={220} /></span>
+    <span class="ny-banner__flake ny-banner__flake--two"><Icon name="snowflake" size={96} /></span>
+  </div>
+
+  <div class="container ny-banner__inner">
+    <div class="ny-banner__copy">
+      <div class="ny-banner__eyebrow">
+        <span class="ny-banner__dot"></span>
+        1–30 декабря 2026
+      </div>
+      <h2 class="ny-banner__title" id="ny-banner-title">
+        Новогодняя акция<br />
+        <span>Kalerm × Основа</span>
+      </h2>
+      <p class="ny-banner__text">
+        Скидки до 70 000 рублей на кофемашины Kalerm, 10% на весь каталог и подарок от «Основы».
+      </p>
+    </div>
+
+    <div class="ny-banner__aside">
+      <div class="ny-banner__partner">
+        <span class="ny-banner__partner-label">Партнёр акции</span>
+        <img
+          src="/images/partner-osnova.png"
+          alt="Основа FoodTech"
+          width="700"
+          height="136"
+          class="ny-banner__partner-logo"
+          loading="lazy"
+        />
+      </div>
+      <button class="btn ny-banner__btn" type="button" data-ny-open>
+        Открыть акцию
+        <Icon name="arrow-up-right" size={16} />
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ny-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 56px 0;
+    color: #fff;
+    background:
+      radial-gradient(100% 140% at 90% 0%, rgba(255, 207, 130, 0.3) 0%, transparent 46%),
+      radial-gradient(80% 100% at 0% 100%, rgba(255, 255, 255, 0.12) 0%, transparent 50%),
+      linear-gradient(135deg, #c90014 0%, #a4000e 50%, #760008 100%);
+  }
+
+  .ny-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.18) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.12) 0 1px, transparent 1.5px);
+    background-size: 32px 32px, 48px 48px;
+    opacity: 0.26;
+  }
+
+  .ny-banner__decor {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .ny-banner__orbit {
+    position: absolute;
+    border: 1px solid rgba(246, 210, 122, 0.18);
+    border-radius: 50%;
+  }
+
+  .ny-banner__orbit--one {
+    width: 620px;
+    height: 620px;
+    right: -250px;
+    top: -390px;
+  }
+
+  .ny-banner__orbit--two {
+    width: 330px;
+    height: 330px;
+    right: -80px;
+    top: -190px;
+    border-color: rgba(255, 255, 255, 0.13);
+  }
+
+  .ny-banner__flake {
+    position: absolute;
+    display: block;
+    color: #f6d27a;
+    opacity: 0.16;
+  }
+
+  .ny-banner__flake svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ny-banner__flake--one {
+    width: 220px;
+    height: 220px;
+    left: -170px;
+    top: -130px;
+    transform: rotate(12deg);
+  }
+
+  .ny-banner__flake--two {
+    width: 96px;
+    height: 96px;
+    right: 23%;
+    bottom: -38px;
+    opacity: 0.12;
+    transform: rotate(-8deg);
+  }
+
+  .ny-banner__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .ny-banner__copy {
+    max-width: 760px;
+  }
+
+  .ny-banner__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .ny-banner__dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: #f6d27a;
+  }
+
+  .ny-banner__title {
+    margin-top: 14px;
+    font-size: clamp(32px, 4.2vw, 54px);
+    line-height: 1.02;
+    font-weight: 760;
+    letter-spacing: -0.045em;
+  }
+
+  .ny-banner__title span {
+    color: #f6d27a;
+  }
+
+  .ny-banner__text {
+    max-width: 620px;
+    margin-top: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .ny-banner__aside {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .ny-banner__partner {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 190px;
+    padding: 18px 22px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .ny-banner__partner-label {
+    font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .ny-banner__partner-logo {
+    width: 180px;
+    height: auto;
+  }
+
+  .ny-banner__btn {
+    height: 52px;
+    padding: 0 24px;
+    background: #fff;
+    color: #760008;
+    font-weight: 700;
+    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+  }
+
+  .ny-banner__btn:hover {
+    background: #f6d27a;
+    color: #5a0006;
+    transform: translateY(-1px);
+  }
+
+  .ny-banner__btn:focus-visible {
+    outline-color: #f6d27a;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 1100px) {
+    .ny-banner__inner {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .ny-banner__aside {
+      justify-content: space-between;
+    }
+
+    .ny-banner__partner {
+      min-width: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ny-banner {
+      padding: 38px 0;
+    }
+
+    .ny-banner__title {
+      font-size: clamp(30px, 9vw, 42px);
+    }
+
+    .ny-banner__text {
+      font-size: 14.5px;
+    }
+
+    .ny-banner__aside {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+    }
+
+    .ny-banner__partner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+    }
+
+    .ny-banner__partner-logo {
+      width: 150px;
+    }
+
+    .ny-banner__btn {
+      width: 100%;
+    }
+
+    .ny-banner__flake--one {
+      width: 150px;
+      height: 150px;
+      left: -105px;
+      top: -72px;
+    }
+
+    .ny-banner__flake--two {
+      display: none;
+    }
+  }
+</style>

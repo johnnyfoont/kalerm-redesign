@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Новогодняя акция Kalerm × Основа</title>
+  <style>
+    /* Демонстрационная страница — нужна только для просмотра. */
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #f5f5f2;
+      color: #101113;
+      font-family: 'Manrope', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    .kalerm-demo,
+    .kalerm-demo * { box-sizing: border-box; }
+    .kalerm-demo {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .kalerm-demo__note {
+      max-width: 860px;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border: 1px solid #e5e5e0;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #6b6b68;
+    }
+    .kalerm-demo__note b { color: #101113; }
+    .kalerm-demo__note code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #f5f5f2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #b4000f;
+    }
+  </style>
+</head>
+<body>
+
+<div class="kalerm-demo">
+  <div class="kalerm-demo__note">
+    <b>Код для партнёра «Основа».</b> Скопируйте блок между комментариями
+    <code>KALERM NY WIDGET START</code> и <code>KALERM NY WIDGET END</code> вместе со стилями
+    и скриптом. Кнопка «Получить скидку» ведёт на kalerm.ru с UTM-меткой
+    <code>utm_source=osnova</code>. Кнопка «Оставить заявку» открывает форму; после отправки
+    заявка уходит на kalerm.ru, затем пользователь переходит на сайт с UTM-меткой.
+  </div>
+
+  <!-- ================= KALERM NY WIDGET START ================= -->
+  <section class="kalerm-ny" id="kalerm-ny-widget">
+    <style>
+      .kalerm-ny {
+        --kalerm-red: #c90014;
+        --kalerm-red-dark: #740007;
+        --kalerm-gold: #f6d27a;
+        --kalerm-ink: #101113;
+        --kalerm-muted: #6b6b68;
+        --kalerm-line: #e5e5e0;
+        --kalerm-ease: cubic-bezier(.22, .8, .24, 1);
+        position: relative;
+        z-index: 1;
+        font-family: 'Manrope', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color: #fff;
+      }
+
+      .kalerm-ny,
+      .kalerm-ny * {
+        box-sizing: border-box;
+      }
+
+      .kalerm-ny__banner {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        width: 100%;
+        padding: 48px;
+        border-radius: 28px;
+        background:
+          radial-gradient(100% 150% at 92% 0%, rgba(255, 207, 130, .32) 0%, transparent 46%),
+          radial-gradient(80% 100% at 0% 100%, rgba(255, 255, 255, .12) 0%, transparent 52%),
+          linear-gradient(135deg, #c90014 0%, #a4000e 50%, #740007 100%);
+        box-shadow: 0 30px 70px -36px rgba(80, 0, 6, .55);
+      }
+
+      .kalerm-ny__banner::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+          radial-gradient(circle at 25% 25%, rgba(255, 255, 255, .2) 0 1px, transparent 1.6px),
+          radial-gradient(circle at 75% 75%, rgba(255, 255, 255, .13) 0 1px, transparent 1.5px);
+        background-size: 32px 32px, 48px 48px;
+        opacity: .28;
+      }
+
+      .kalerm-ny__decor {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        border-radius: inherit;
+        pointer-events: none;
+      }
+
+      .kalerm-ny__orbit {
+        position: absolute;
+        border: 1px solid rgba(246, 210, 122, .16);
+        border-radius: 50%;
+      }
+
+      .kalerm-ny__orbit--one {
+        width: 620px;
+        height: 620px;
+        right: -280px;
+        top: -380px;
+      }
+
+      .kalerm-ny__orbit--two {
+        width: 340px;
+        height: 340px;
+        right: -90px;
+        top: -170px;
+        border-color: rgba(255, 255, 255, .13);
+      }
+
+      .kalerm-ny__flake {
+        position: absolute;
+        color: var(--kalerm-gold);
+        opacity: .13;
+      }
+
+      .kalerm-ny__flake--one {
+        width: 190px;
+        right: 18%;
+        bottom: -84px;
+        transform: rotate(-10deg);
+      }
+
+      .kalerm-ny__flake--two {
+        width: 90px;
+        left: -30px;
+        top: 28px;
+        opacity: .1;
+        transform: rotate(14deg);
+      }
+
+      .kalerm-ny__inner {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .kalerm-ny__copy { min-width: 0; max-width: 720px; }
+
+      .kalerm-ny__brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .kalerm-ny__brand-logo {
+        display: block;
+        width: 104px;
+        height: auto;
+        filter: brightness(0) invert(1);
+        opacity: .96;
+      }
+
+      .kalerm-ny__brand-label {
+        padding-left: 12px;
+        border-left: 1px solid rgba(255, 255, 255, .28);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 9px;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, .62);
+      }
+
+      .kalerm-ny__eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 13px;
+        border: 1px solid rgba(255, 255, 255, .24);
+        border-radius: 999px;
+        background: rgba(30, 0, 2, .14);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10.5px;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, .82);
+      }
+
+      .kalerm-ny__eyebrow-dot {
+        width: 7px;
+        height: 7px;
+        flex: none;
+        border-radius: 50%;
+        background: var(--kalerm-gold);
+      }
+
+      .kalerm-ny__title {
+        margin: 18px 0 0;
+        font-size: clamp(32px, 4.4vw, 54px);
+        line-height: 1.02;
+        font-weight: 800;
+        letter-spacing: -.045em;
+        color: #fff;
+      }
+
+      .kalerm-ny__title span { color: var(--kalerm-gold); }
+
+      .kalerm-ny__text {
+        max-width: 590px;
+        margin: 16px 0 0;
+        font-size: 16px;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, .8);
+      }
+
+      .kalerm-ny__text b {
+        color: #fff;
+        font-weight: 700;
+      }
+
+      .kalerm-ny__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .kalerm-ny__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 11px;
+        border: 1px solid rgba(246, 210, 122, .24);
+        border-radius: 999px;
+        background: rgba(246, 210, 122, .1);
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: rgba(255, 255, 255, .86);
+      }
+
+      .kalerm-ny__chip svg {
+        flex: none;
+        color: var(--kalerm-gold);
+      }
+
+      .kalerm-ny__side {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 260px;
+      }
+
+      .kalerm-ny__partner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 18px;
+        border: 1px solid rgba(255, 255, 255, .2);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, .09);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+
+      .kalerm-ny__partner-label {
+        max-width: 92px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 9px;
+        line-height: 1.35;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, .6);
+      }
+
+      .kalerm-ny__partner-logo {
+        display: block;
+        width: 168px;
+        height: auto;
+        flex: none;
+      }
+
+      .kalerm-ny__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .kalerm-ny__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 52px;
+        padding: 0 20px;
+        border: 1px solid transparent;
+        border-radius: 13px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform .2s var(--kalerm-ease), background .2s var(--kalerm-ease),
+          color .2s var(--kalerm-ease), border-color .2s var(--kalerm-ease);
+      }
+
+      .kalerm-ny__btn svg { flex: none; }
+
+      .kalerm-ny__btn--primary {
+        background: #fff;
+        color: #760008;
+        box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .5);
+      }
+
+      .kalerm-ny__btn--primary:hover {
+        background: var(--kalerm-gold);
+        color: #5a0006;
+        transform: translateY(-1px);
+      }
+
+      .kalerm-ny__btn--ghost {
+        border-color: rgba(255, 255, 255, .28);
+        background: rgba(255, 255, 255, .06);
+        color: #fff;
+      }
+
+      .kalerm-ny__btn--ghost:hover {
+        border-color: rgba(255, 255, 255, .55);
+        background: rgba(255, 255, 255, .13);
+        transform: translateY(-1px);
+      }
+
+      .kalerm-ny__btn:focus-visible,
+      .kalerm-ny__close:focus-visible,
+      .kalerm-ny__field input:focus-visible,
+      .kalerm-ny__field textarea:focus-visible,
+      .kalerm-ny__consent input:focus-visible {
+        outline: 2px solid var(--kalerm-gold);
+        outline-offset: 3px;
+      }
+
+      .kalerm-ny__note {
+        margin: 0;
+        font-size: 10.5px;
+        line-height: 1.4;
+        text-align: center;
+        color: rgba(255, 255, 255, .55);
+      }
+
+      .kalerm-ny__modal {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .3s var(--kalerm-ease), visibility .3s var(--kalerm-ease);
+      }
+
+      .kalerm-ny__modal[hidden] { display: none !important; }
+
+      .kalerm-ny__modal.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      .kalerm-ny__backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(18, 8, 8, .64);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
+
+      .kalerm-ny__dialog {
+        position: relative;
+        width: min(100%, 570px);
+        max-height: calc(100dvh - 40px);
+        overflow: auto;
+        border-radius: 24px;
+        background: #fff;
+        color: var(--kalerm-ink);
+        box-shadow: 0 40px 100px -30px rgba(40, 0, 4, .7);
+        transform: translateY(18px) scale(.985);
+        transition: transform .35s var(--kalerm-ease);
+        scrollbar-width: thin;
+      }
+
+      .kalerm-ny__modal.is-open .kalerm-ny__dialog { transform: none; }
+
+      .kalerm-ny__modal-head {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 64px 18px 22px;
+        background:
+          radial-gradient(120% 160% at 90% 0%, rgba(255, 207, 130, .3) 0%, transparent 48%),
+          linear-gradient(135deg, #c90014 0%, #8e000b 100%);
+        color: #fff;
+      }
+
+      .kalerm-ny__modal-logo {
+        display: block;
+        width: 112px;
+        height: auto;
+        filter: brightness(0) invert(1);
+        opacity: .96;
+      }
+
+      .kalerm-ny__modal-label {
+        margin-right: 4px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 9px;
+        line-height: 1.2;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        text-align: right;
+        color: rgba(255, 255, 255, .68);
+      }
+
+      .kalerm-ny__close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, .28);
+        border-radius: 50%;
+        background: rgba(20, 0, 2, .2);
+        color: #fff;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        transition: background .2s var(--kalerm-ease), color .2s var(--kalerm-ease),
+          transform .2s var(--kalerm-ease);
+      }
+
+      .kalerm-ny__close:hover {
+        background: #fff;
+        color: #a4000e;
+        transform: rotate(90deg);
+      }
+
+      .kalerm-ny__modal-body { padding: 24px 26px 26px; }
+
+      .kalerm-ny__form-eyebrow {
+        display: block;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 9.5px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: #c90014;
+      }
+
+      .kalerm-ny__form-title {
+        margin: 8px 0 0;
+        font-size: 28px;
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -.035em;
+      }
+
+      .kalerm-ny__form-sub {
+        margin: 8px 0 0;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: var(--kalerm-muted);
+      }
+
+      .kalerm-ny__form {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .kalerm-ny__row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .kalerm-ny__field {
+        display: grid;
+        gap: 5px;
+      }
+
+      .kalerm-ny__field label {
+        font-size: 11.5px;
+        line-height: 1.2;
+        color: var(--kalerm-muted);
+      }
+
+      .kalerm-ny__field input,
+      .kalerm-ny__field textarea {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 13px;
+        border: 1px solid var(--kalerm-line);
+        border-radius: 11px;
+        background: #fff;
+        color: var(--kalerm-ink);
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color .2s var(--kalerm-ease), box-shadow .2s var(--kalerm-ease);
+      }
+
+      .kalerm-ny__field textarea {
+        min-height: 84px;
+        padding: 11px 13px;
+        resize: vertical;
+      }
+
+      .kalerm-ny__field input::placeholder,
+      .kalerm-ny__field textarea::placeholder { color: #a1a19d; }
+
+      .kalerm-ny__field input:focus,
+      .kalerm-ny__field textarea:focus {
+        outline: none;
+        border-color: var(--kalerm-ink);
+        box-shadow: 0 0 0 3px rgba(16, 17, 19, .06);
+      }
+
+      .kalerm-ny__field.is-error input,
+      .kalerm-ny__field.is-error textarea {
+        border-color: #d80012;
+        box-shadow: 0 0 0 3px rgba(216, 0, 18, .07);
+      }
+
+      .kalerm-ny__consent {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: var(--kalerm-muted);
+        cursor: pointer;
+      }
+
+      .kalerm-ny__consent input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        flex: none;
+        accent-color: #d80012;
+        cursor: pointer;
+      }
+
+      .kalerm-ny__consent.is-error { color: #b4000f; }
+
+      .kalerm-ny__consent a {
+        color: var(--kalerm-ink);
+        text-decoration: underline;
+        text-decoration-color: #cfcfc8;
+        text-underline-offset: 2px;
+      }
+
+      .kalerm-ny__consent a:hover { color: #d80012; }
+
+      .kalerm-ny__status {
+        display: none;
+        padding: 10px 12px;
+        border-radius: 9px;
+        background: #fbe9ea;
+        color: #a4000e;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .kalerm-ny__status.is-visible { display: block; }
+
+      .kalerm-ny__submit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 50px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--kalerm-ink);
+        color: #fff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .2s var(--kalerm-ease), transform .2s var(--kalerm-ease);
+      }
+
+      .kalerm-ny__submit:hover {
+        background: #d80012;
+        transform: translateY(-1px);
+      }
+
+      .kalerm-ny__submit:disabled {
+        opacity: .65;
+        cursor: wait;
+        transform: none;
+      }
+
+      .kalerm-ny__form-note {
+        margin: 0;
+        font-size: 10.5px;
+        line-height: 1.4;
+        text-align: center;
+        color: #8b8b87;
+      }
+
+      body.kalerm-ny-lock { overflow: hidden; }
+
+      @media (max-width: 1020px) {
+        .kalerm-ny__banner { padding: 38px; }
+        .kalerm-ny__inner { grid-template-columns: 1fr; gap: 28px; }
+        .kalerm-ny__side {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(220px, 1fr);
+          align-items: stretch;
+          min-width: 0;
+        }
+        .kalerm-ny__partner { min-height: 100%; }
+        .kalerm-ny__actions { justify-content: center; }
+      }
+
+      @media (max-width: 640px) {
+        .kalerm-ny__banner { padding: 28px 20px; border-radius: 22px; }
+        .kalerm-ny__brand { margin-bottom: 13px; }
+        .kalerm-ny__brand-logo { width: 90px; }
+        .kalerm-ny__title { font-size: clamp(27px, 8.2vw, 35px); }
+        .kalerm-ny__text { font-size: 14.5px; }
+        .kalerm-ny__side { grid-template-columns: 1fr; gap: 12px; }
+        .kalerm-ny__partner { justify-content: space-between; }
+        .kalerm-ny__partner-logo { width: 156px; }
+        .kalerm-ny__btn { min-height: 50px; }
+        .kalerm-ny__modal { padding: 10px; }
+        .kalerm-ny__dialog { max-height: calc(100dvh - 20px); border-radius: 20px; }
+        .kalerm-ny__modal-body { padding: 20px 18px 22px; }
+        .kalerm-ny__modal-head { padding: 16px 18px; }
+        .kalerm-ny__modal-logo { width: 96px; }
+        .kalerm-ny__modal-label { display: none; }
+        .kalerm-ny__form-title { font-size: 25px; }
+        .kalerm-ny__row { grid-template-columns: 1fr; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .kalerm-ny__modal,
+        .kalerm-ny__dialog,
+        .kalerm-ny__btn,
+        .kalerm-ny__close,
+        .kalerm-ny__submit { transition: none !important; }
+      }
+    </style>
+
+    <div class="kalerm-ny__banner">
+      <div class="kalerm-ny__decor" aria-hidden="true">
+        <span class="kalerm-ny__orbit kalerm-ny__orbit--one"></span>
+        <span class="kalerm-ny__orbit kalerm-ny__orbit--two"></span>
+        <svg class="kalerm-ny__flake kalerm-ny__flake--one" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+          <path d="M60 8v104M14 34l92 52M14 86l92-52" />
+          <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
+        </svg>
+        <svg class="kalerm-ny__flake kalerm-ny__flake--two" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+          <path d="M60 8v104M14 34l92 52M14 86l92-52" />
+          <path d="m60 20-8 9M60 20l8 9M60 100l-8-9M60 100l8-9M24 42l11 3M24 42l-3 11M96 78l-11-3M96 78l3-11M24 78l11-3M24 78l-3-11M96 42l-11 3M96 42l3 11" />
+        </svg>
+      </div>
+
+      <div class="kalerm-ny__inner">
+        <div class="kalerm-ny__copy">
+          <div class="kalerm-ny__brand">
+            <img
+              class="kalerm-ny__brand-logo"
+              src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NDAgMTU0IiB3aWR0aD0iNTQwIiBoZWlnaHQ9IjE1NCI+PHBhdGggZmlsbD0iIzExMTIxNCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMi4wLDE1Mi4wIEMwLjEsMTUwLjEgMC4wLDE0OC44IDAuMCwxMjMuMSBMLTAuMCw5Ni4xTDIuNyw5NC4wIEM1LjAsOTIuMiA2LjUsOTIuMCAxMy40LDkyLjIgTDIxLjUsOTIuNUwyMi4wLDEwMS4yIEwyMi41LDEwOS45TDMyLjAsMTAxLjkgQzM3LjIsOTcuNCA0Mi41LDkzLjQgNDMuOCw5Mi45IEM0Ni42LDkxLjggNjcuMCw5MS43IDY3LjAsOTIuOCBDNjcuMCw5My4yIDU5LjEsMTAwLjAgNDkuNSwxMDguMCBDMzkuOSwxMTYuMCAzMi4xLDEyMi43IDMyLjAsMTIzLjAgQzMyLjAsMTIzLjMgMzkuOCwxMzAuMSA0OS40LDEzOC4wIEM1OS4wLDE0Ni4wIDY2LjksMTUyLjggNjYuOSwxNTMuMiBDNjcuMCwxNTQuNSA0NS4xLDE1NC4xIDQyLjcsMTUyLjggQzQxLjUsMTUyLjIgMzYuNCwxNDguMSAzMS4zLDE0My44IEwyMi4xLDEzNS45TDIxLjgsMTQ0LjcgTDIxLjUsMTUzLjVMMTIuOCwxNTMuOCBDNS4xLDE1NC4wIDMuOCwxNTMuOCAyLjAsMTUyLjAgWiBNNzIuMCwxNTMuMiBDNzIuMCwxNTIuNyA3OS4wLDEzOS44IDg3LjUsMTI0LjQgQzk2LjAsMTA5LjEgMTAzLjAsOTUuNCAxMDMuMCw5NC4yIEMxMDMuMCw5MS44IDEwMy4xLDkxLjggMTEyLjUsOTIuMiBDMTIwLjYsOTIuNSAxMjIuMyw5Mi44IDEyNC4xLDk0LjcgQzEyNS40LDk1LjkgMTMzLjQsMTA5LjYgMTQyLjAsMTI1LjIgTDE1Ny43LDE1My41TDE0OC40LDE1My44IEMxNDMuMiwxNTMuOSAxMzguMSwxNTMuNiAxMzcuMSwxNTMuMCBDMTM2LjAsMTUyLjUgMTMwLjMsMTQzLjIgMTI0LjQsMTMyLjUgQzExOC41LDEyMS44IDExMy40LDExMy4wIDExMy4xLDExMy4wIEMxMTIuNywxMTMuMCAxMDguMCwxMjEuMiAxMDIuNSwxMzEuMSBDOTcuMCwxNDEuMSA5MS4yLDE1MC4zIDg5LjcsMTUxLjYgQzg3LjIsMTUzLjcgODUuOCwxNTQuMCA3OS40LDE1NC4wIEM3NS4zLDE1NC4wIDcyLjAsMTUzLjYgNzIuMCwxNTMuMiBaIE0xNjMuMCwxNTIuMCBDMTYxLjAsMTUwLjAgMTYxLjAsMTQ4LjkgMTYxLjIsMTIxLjIgTDE2MS41LDkyLjVMMTcyLjAsOTIuNSBMMTgyLjUsOTIuNUwxODIuOCwxMTUuMiBMMTgzLjAsMTM4LjBMMjA1LjgsMTM4LjIgTDIyOC41LDEzOC41TDIyOC44LDE0Ni4yIEwyMjkuMSwxNTQuMEwxOTcuMCwxNTQuMCBDMTY2LjMsMTU0LjAgMTY0LjksMTUzLjkgMTYzLjAsMTUyLjAgWiBNMzY5LjIsMTUyLjQgQzM2Ny4wLDE1MC45IDM2Ny4wLDE1MC43IDM2Ny4wLDEyMy4xIEMzNjcuMCw5OC40IDM2Ny4yLDk1LjEgMzY4LjcsOTMuOSBDMzcwLjgsOTIuMSA0MTguOCw5MS4zIDQyNC45LDkzLjAgQzQzOS4xLDk2LjggNDQyLjMsMTE1LjcgNDMwLjAsMTIzLjMgQzQyOC4xLDEyNC41IDQyNC45LDEyNS43IDQyMi44LDEyNi4wIEw0MTkuMCwxMjYuNUw0MzEuMCwxMzkuNSBDNDM3LjUsMTQ2LjcgNDQyLjksMTUyLjggNDQzLjAsMTUzLjIgQzQ0My4wLDE1My43IDQzNy43LDE1NC4wIDQzMS4zLDE1NC4wIEw0MTkuNSwxNTQuMEw0MTMuNywxNDcuOCBDMzk3LjEsMTMwLjIgMzk1LjAsMTI3LjQgMzk1LjAsMTIzLjYgTDM5NS4wLDEyMC4wTDQwNC40LDEyMC4wIEM0MTIuMywxMjAuMCA0MTQuMSwxMTkuNyA0MTYuNCwxMTcuOSBDNDE5LjgsMTE1LjIgNDIwLjAsMTEwLjIgNDE2LjcsMTA3LjEgQzQxNC40LDEwNS4xIDQxMy41LDEwNS4wIDQwMS40LDEwNS4yIEwzODguNSwxMDUuNUwzODguMiwxMjkuOCBMMzg4LjAsMTU0LjBMMzc5LjcsMTU0LjAgQzM3My44LDE1NC4wIDM3MC44LDE1My41IDM2OS4yLDE1Mi40IFogTTQ0OS4wLDE1Mi4wIEM0NDcuMSwxNTAuMSA0NDcuMCwxNDguOCA0NDcuMCwxMjMuMSBMNDQ3LjAsOTYuMUw0NDkuNiw5NC4xIEM0NTEuOCw5Mi40IDQ1My43LDkyLjAgNDU5LjksOTIuMCBDNDY0LjEsOTIuMCA0NjguMCw5Mi40IDQ2OC42LDkyLjggQzQ2OS4yLDkzLjIgNDc0LjgsMTAwLjIgNDgxLjAsMTA4LjUgQzQ4Ny4zLDExNi44IDQ5Mi45LDEyMy41IDQ5My42LDEyMy41IEM0OTQuMywxMjMuNSA0OTkuOSwxMTYuOCA1MDYuMSwxMDguNSBDNTEyLjMsMTAwLjIgNTE3LjgsOTMuMiA1MTguNCw5Mi44IEM1MTkuMCw5Mi40IDUyMi45LDkyLjAgNTI3LjEsOTIuMCBDNTMzLjMsOTIuMCA1MzUuMiw5Mi40IDUzNy40LDk0LjEgTDU0MC4wLDk2LjFMNTQwLjAsMTIzLjEgQzU0MC4wLDE1NS45IDU0MC43LDE1NC4yIDUyNy4yLDE1My44IEw1MTguNSwxNTMuNUw1MTguMCwxMzUuNyBMNTE3LjUsMTE3LjlMNTA4LjEsMTMwLjUgQzQ5NC4xLDE0OS4zIDQ5My4xLDE0OS4zIDQ3OS4yLDEzMC44IEw0NjkuNSwxMTcuOUw0NjkuMCwxMzUuNyBMNDY4LjUsMTUzLjVMNDU5LjgsMTUzLjggQzQ1Mi4xLDE1NC4wIDQ1MC44LDE1My44IDQ0OS4wLDE1Mi4wIFoiLz48cGF0aCBmaWxsPSIjRDgwMDEyIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yNjIuMywxNTIuNiBDMjU2LjMsMTUwLjcgMjUxLjYsMTQ3LjUgMjQ3LjEsMTQyLjQgQzI0MC45LDEzNS40IDIzOS41LDEzMC4wIDIzOS41LDExMy41IEwyMzkuNSw5OS41TDI4Mi4yLDk5LjIgTDMyNS4wLDk5LjBMMzI1LjAsMTAxLjYgTDMyNS4wLDEwNC4yTDMyOC4yLDEwMi4yIEMzMzUuOCw5Ny43IDM0My44LDk4LjggMzQ5LjUsMTA1LjEgQzM1My41LDEwOS42IDM1NC40LDExMi40IDM1My43LDExOC43IEMzNTMuMiwxMjMuNiAzNTEuMCwxMjcuMiAzNDYuNiwxMzAuNCBDMzQyLjUsMTMzLjUgMzMyLjMsMTMzLjQgMzI4LjAsMTMwLjIgQzMyNi4zLDEyOC45IDMyNC43LDEyOC4wIDMyNC42LDEyOC4yIEMzMjQuNSwxMjguMyAzMjMuOCwxMzAuNCAzMjMuMSwxMzIuNyBDMzIwLjgsMTM5LjkgMzE1LjIsMTQ2LjEgMzA3LjYsMTUwLjAgTDMwMC43LDE1My41TDI4My42LDE1My43IEMyNzEuNSwxNTMuOSAyNjUuMywxNTMuNiAyNjIuMywxNTIuNiBaIE0zMDMuNSwxNDMuNiBDMzEzLjUsMTM5LjAgMzE3LjEsMTMyLjEgMzE3LjMsMTE3LjYgTDMxNy41LDEwNy41TDI4Mi4xLDEwNy4yIEwyNDYuOCwxMDcuMEwyNDcuMiwxMTguMiBDMjQ3LjYsMTMwLjYgMjQ4LjYsMTMzLjQgMjU0LjIsMTM5LjAgQzI2MC4zLDE0NS4xIDI2My42LDE0Ni4wIDI4Mi4wLDE0Ni4wIEMyOTcuMiwxNDYuMCAyOTguOSwxNDUuOCAzMDMuNSwxNDMuNiBaIE0zNDMuNywxMjIuOCBDMzQ2LjcsMTIwLjAgMzQ3LjUsMTE1LjggMzQ1LjYsMTEyLjEgQzM0Mi41LDEwNi4xIDMzNS43LDEwNS4xIDMzMC45LDEwOS45IEMzMjIuNCwxMTguNSAzMzQuOCwxMzEuMSAzNDMuNywxMjIuOCBaIE0yNzYuNSw4Mi4xIEMyNzEuMCw3Ny4zIDI2NS4yLDcxLjUgMjYzLjcsNjkuMyBDMjU5LjcsNjMuNCAyNTcuMCw1NS43IDI1Ny4wLDQ5LjggQzI1Ny4wLDQ1LjAgMjU3LjMsNDQuNCAyNjEuOCw0MC4xIEMyNjQuNCwzNy42IDI2OS43LDMzLjIgMjczLjUsMzAuNSBDMjgyLjQsMjQuMCAyODYuMSwxNy44IDI4Ni44LDcuOSBDMjg3LjAsNC4xIDI4Ny42LDEuMCAyODcuOSwxLjAgQzI4OC4zLDEuMCAyOTAuNywzLjEgMjkzLjIsNS44IEwyOTcuOSwxMC41TDI5Ni45LDE1LjUgQzI5NS41LDIyLjcgMjkwLjUsMzAuMyAyODEuNiwzOC41IEMyNzQuNCw0NS4yIDI3Mi45LDQ4LjAgMjc2LjMsNDguMCBDMjc4LjYsNDguMCAyOTIuMywzNC42IDI5Ni4xLDI4LjggQzI5OC4xLDI1LjcgMzAwLjMsMjEuMCAzMDAuOSwxOC41IEMzMDEuNSwxNi4wIDMwMi40LDE0LjAgMzAyLjksMTQuMCBDMzA0LjYsMTQuMCAzMTAuMCwyMS4xIDMxMC4wLDIzLjQgQzMxMC4wLDMwLjAgMjk3LjksNDYuMSAyODcuNSw1My4xIEMyODMuOCw1NS42IDI4My4wLDU3LjcgMjg1LjUsNTguNiBDMjg5LjEsNjAuMCAzMDYuOSw0My4yIDMxMS41LDM0LjAgQzMxNC4wLDI5LjAgMzE0LjMsMjguNyAzMTUuNiwzMC41IEMzMTkuMSwzNS4yIDMxOC42LDQ1LjIgMzE0LjcsNTAuMyBDMzEzLjQsNTIuMSAzMDguNiw1NS42IDMwNC4yLDU4LjMgQzI5MS40LDY1LjggMjg4LjcsNzAuMCAyODcuMiw4My43IEwyODYuNSw5MC45TDI3Ni41LDgyLjEgWiIvPjwvc3ZnPg=="
+              alt="Kalerm"
+              width="540"
+              height="154"
+            />
+            <span class="kalerm-ny__brand-label">Новогодняя акция</span>
+          </div>
+          <div class="kalerm-ny__eyebrow">
+            <span class="kalerm-ny__eyebrow-dot"></span>
+            1–30 декабря 2026
+          </div>
+          <h2 class="kalerm-ny__title">
+            Новогодняя акция<br />
+            <span>Kalerm × Основа</span>
+          </h2>
+          <p class="kalerm-ny__text">
+            Скидки <b>до 70 000 рублей</b> на кофемашины Kalerm, <b>10%</b> на весь каталог
+            и подарок от «Основы».
+          </p>
+          <div class="kalerm-ny__chips">
+            <span class="kalerm-ny__chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M4.2 6.5l15.6 11"/><path d="M4.2 17.5l15.6-11"/></svg>
+              Скидка 10% на весь каталог
+            </span>
+            <span class="kalerm-ny__chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7Z"/><path d="M12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z"/></svg>
+              Подарок от «Основы»
+            </span>
+          </div>
+        </div>
+
+        <div class="kalerm-ny__side">
+          <div class="kalerm-ny__partner">
+            <span class="kalerm-ny__partner-label">Партнёр акции</span>
+            <img
+              class="kalerm-ny__partner-logo"
+              src="data:image/png;base64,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"
+              alt="Основа FoodTech"
+              width="700"
+              height="136"
+            />
+          </div>
+          <div class="kalerm-ny__actions">
+            <a
+              class="kalerm-ny__btn kalerm-ny__btn--primary"
+              href="https://kalerm.ru/?utm_source=osnova&amp;utm_medium=partner&amp;utm_campaign=kalerm_ny_2026&amp;utm_content=banner"
+            >
+              Получить скидку
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+            </a>
+            <button class="kalerm-ny__btn kalerm-ny__btn--ghost" type="button" data-kalerm-ny-open>
+              Оставить заявку
+            </button>
+          </div>
+          <p class="kalerm-ny__note">Официальный дистрибьютор Kalerm в России</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="kalerm-ny__modal" id="kalerm-ny-modal" hidden aria-hidden="true">
+      <div class="kalerm-ny__backdrop" data-kalerm-ny-close></div>
+      <div class="kalerm-ny__dialog" role="dialog" aria-modal="true" aria-labelledby="kalerm-ny-form-title" tabindex="-1">
+        <div class="kalerm-ny__modal-head">
+          <img class="kalerm-ny__modal-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NDAgMTU0IiB3aWR0aD0iNTQwIiBoZWlnaHQ9IjE1NCI+PHBhdGggZmlsbD0iIzExMTIxNCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMi4wLDE1Mi4wIEMwLjEsMTUwLjEgMC4wLDE0OC44IDAuMCwxMjMuMSBMLTAuMCw5Ni4xTDIuNyw5NC4wIEM1LjAsOTIuMiA2LjUsOTIuMCAxMy40LDkyLjIgTDIxLjUsOTIuNUwyMi4wLDEwMS4yIEwyMi41LDEwOS45TDMyLjAsMTAxLjkgQzM3LjIsOTcuNCA0Mi41LDkzLjQgNDMuOCw5Mi45IEM0Ni42LDkxLjggNjcuMCw5MS43IDY3LjAsOTIuOCBDNjcuMCw5My4yIDU5LjEsMTAwLjAgNDkuNSwxMDguMCBDMzkuOSwxMTYuMCAzMi4xLDEyMi43IDMyLjAsMTIzLjAgQzMyLjAsMTIzLjMgMzkuOCwxMzAuMSA0OS40LDEzOC4wIEM1OS4wLDE0Ni4wIDY2LjksMTUyLjggNjYuOSwxNTMuMiBDNjcuMCwxNTQuNSA0NS4xLDE1NC4xIDQyLjcsMTUyLjggQzQxLjUsMTUyLjIgMzYuNCwxNDguMSAzMS4zLDE0My44IEwyMi4xLDEzNS45TDIxLjgsMTQ0LjcgTDIxLjUsMTUzLjVMMTIuOCwxNTMuOCBDNS4xLDE1NC4wIDMuOCwxNTMuOCAyLjAsMTUyLjAgWiBNNzIuMCwxNTMuMiBDNzIuMCwxNTIuNyA3OS4wLDEzOS44IDg3LjUsMTI0LjQgQzk2LjAsMTA5LjEgMTAzLjAsOTUuNCAxMDMuMCw5NC4yIEMxMDMuMCw5MS44IDEwMy4xLDkxLjggMTEyLjUsOTIuMiBDMTIwLjYsOTIuNSAxMjIuMyw5Mi44IDEyNC4xLDk0LjcgQzEyNS40LDk1LjkgMTMzLjQsMTA5LjYgMTQyLjAsMTI1LjIgTDE1Ny43LDE1My41TDE0OC40LDE1My44IEMxNDMuMiwxNTMuOSAxMzguMSwxNTMuNiAxMzcuMSwxNTMuMCBDMTM2LjAsMTUyLjUgMTMwLjMsMTQzLjIgMTI0LjQsMTMyLjUgQzExOC41LDEyMS44IDExMy40LDExMy4wIDExMy4xLDExMy4wIEMxMTIuNywxMTMuMCAxMDguMCwxMjEuMiAxMDIuNSwxMzEuMSBDOTcuMCwxNDEuMSA5MS4yLDE1MC4zIDg5LjcsMTUxLjYgQzg3LjIsMTUzLjcgODUuOCwxNTQuMCA3OS40LDE1NC4wIEM3NS4zLDE1NC4wIDcyLjAsMTUzLjYgNzIuMCwxNTMuMiBaIE0xNjMuMCwxNTIuMCBDMTYxLjAsMTUwLjAgMTYxLjAsMTQ4LjkgMTYxLjIsMTIxLjIgTDE2MS41LDkyLjVMMTcyLjAsOTIuNSBMMTgyLjUsOTIuNUwxODIuOCwxMTUuMiBMMTgzLjAsMTM4LjBMMjA1LjgsMTM4LjIgTDIyOC41LDEzOC41TDIyOC44LDE0Ni4yIEwyMjkuMSwxNTQuMEwxOTcuMCwxNTQuMCBDMTY2LjMsMTU0LjAgMTY0LjksMTUzLjkgMTYzLjAsMTUyLjAgWiBNMzY5LjIsMTUyLjQgQzM2Ny4wLDE1MC45IDM2Ny4wLDE1MC43IDM2Ny4wLDEyMy4xIEMzNjcuMCw5OC40IDM2Ny4yLDk1LjEgMzY4LjcsOTMuOSBDMzcwLjgsOTIuMSA0MTguOCw5MS4zIDQyNC45LDkzLjAgQzQzOS4xLDk2LjggNDQyLjMsMTE1LjcgNDMwLjAsMTIzLjMgQzQyOC4xLDEyNC41IDQyNC45LDEyNS43IDQyMi44LDEyNi4wIEw0MTkuMCwxMjYuNUw0MzEuMCwxMzkuNSBDNDM3LjUsMTQ2LjcgNDQyLjksMTUyLjggNDQzLjAsMTUzLjIgQzQ0My4wLDE1My43IDQzNy43LDE1NC4wIDQzMS4zLDE1NC4wIEw0MTkuNSwxNTQuMEw0MTMuNywxNDcuOCBDMzk3LjEsMTMwLjIgMzk1LjAsMTI3LjQgMzk1LjAsMTIzLjYgTDM5NS4wLDEyMC4wTDQwNC40LDEyMC4wIEM0MTIuMywxMjAuMCA0MTQuMSwxMTkuNyA0MTYuNCwxMTcuOSBDNDE5LjgsMTE1LjIgNDIwLjAsMTEwLjIgNDE2LjcsMTA3LjEgQzQxNC40LDEwNS4xIDQxMy41LDEwNS4wIDQwMS40LDEwNS4yIEwzODguNSwxMDUuNUwzODguMiwxMjkuOCBMMzg4LjAsMTU0LjBMMzc5LjcsMTU0LjAgQzM3My44LDE1NC4wIDM3MC44LDE1My41IDM2OS4yLDE1Mi40IFogTTQ0OS4wLDE1Mi4wIEM0NDcuMSwxNTAuMSA0NDcuMCwxNDguOCA0NDcuMCwxMjMuMSBMNDQ3LjAsOTYuMUw0NDkuNiw5NC4xIEM0NTEuOCw5Mi40IDQ1My43LDkyLjAgNDU5LjksOTIuMCBDNDY0LjEsOTIuMCA0NjguMCw5Mi40IDQ2OC42LDkyLjggQzQ2OS4yLDkzLjIgNDc0LjgsMTAwLjIgNDgxLjAsMTA4LjUgQzQ4Ny4zLDExNi44IDQ5Mi45LDEyMy41IDQ5My42LDEyMy41IEM0OTQuMywxMjMuNSA0OTkuOSwxMTYuOCA1MDYuMSwxMDguNSBDNTEyLjMsMTAwLjIgNTE3LjgsOTMuMiA1MTguNCw5Mi44IEM1MTkuMCw5Mi40IDUyMi45LDkyLjAgNTI3LjEsOTIuMCBDNTMzLjMsOTIuMCA1MzUuMiw5Mi40IDUzNy40LDk0LjEgTDU0MC4wLDk2LjFMNTQwLjAsMTIzLjEgQzU0MC4wLDE1NS45IDU0MC43LDE1NC4yIDUyNy4yLDE1My44IEw1MTguNSwxNTMuNUw1MTguMCwxMzUuNyBMNTE3LjUsMTE3LjlMNTA4LjEsMTMwLjUgQzQ5NC4xLDE0OS4zIDQ5My4xLDE0OS4zIDQ3OS4yLDEzMC44IEw0NjkuNSwxMTcuOUw0NjkuMCwxMzUuNyBMNDY4LjUsMTUzLjVMNDU5LjgsMTUzLjggQzQ1Mi4xLDE1NC4wIDQ1MC44LDE1My44IDQ0OS4wLDE1Mi4wIFoiLz48cGF0aCBmaWxsPSIjRDgwMDEyIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yNjIuMywxNTIuNiBDMjU2LjMsMTUwLjcgMjUxLjYsMTQ3LjUgMjQ3LjEsMTQyLjQgQzI0MC45LDEzNS40IDIzOS41LDEzMC4wIDIzOS41LDExMy41IEwyMzkuNSw5OS41TDI4Mi4yLDk5LjIgTDMyNS4wLDk5LjBMMzI1LjAsMTAxLjYgTDMyNS4wLDEwNC4yTDMyOC4yLDEwMi4yIEMzMzUuOCw5Ny43IDM0My44LDk4LjggMzQ5LjUsMTA1LjEgQzM1My41LDEwOS42IDM1NC40LDExMi40IDM1My43LDExOC43IEMzNTMuMiwxMjMuNiAzNTEuMCwxMjcuMiAzNDYuNiwxMzAuNCBDMzQyLjUsMTMzLjUgMzMyLjMsMTMzLjQgMzI4LjAsMTMwLjIgQzMyNi4zLDEyOC45IDMyNC43LDEyOC4wIDMyNC42LDEyOC4yIEMzMjQuNSwxMjguMyAzMjMuOCwxMzAuNCAzMjMuMSwxMzIuNyBDMzIwLjgsMTM5LjkgMzE1LjIsMTQ2LjEgMzA3LjYsMTUwLjAgTDMwMC43LDE1My41TDI4My42LDE1My43IEMyNzEuNSwxNTMuOSAyNjUuMywxNTMuNiAyNjIuMywxNTIuNiBaIE0zMDMuNSwxNDMuNiBDMzEzLjUsMTM5LjAgMzE3LjEsMTMyLjEgMzE3LjMsMTE3LjYgTDMxNy41LDEwNy41TDI4Mi4xLDEwNy4yIEwyNDYuOCwxMDcuMEwyNDcuMiwxMTguMiBDMjQ3LjYsMTMwLjYgMjQ4LjYsMTMzLjQgMjU0LjIsMTM5LjAgQzI2MC4zLDE0NS4xIDI2My42LDE0Ni4wIDI4Mi4wLDE0Ni4wIEMyOTcuMiwxNDYuMCAyOTguOSwxNDUuOCAzMDMuNSwxNDMuNiBaIE0zNDMuNywxMjIuOCBDMzQ2LjcsMTIwLjAgMzQ3LjUsMTE1LjggMzQ1LjYsMTEyLjEgQzM0Mi41LDEwNi4xIDMzNS43LDEwNS4xIDMzMC45LDEwOS45IEMzMjIuNCwxMTguNSAzMzQuOCwxMzEuMSAzNDMuNywxMjIuOCBaIE0yNzYuNSw4Mi4xIEMyNzEuMCw3Ny4zIDI2NS4yLDcxLjUgMjYzLjcsNjkuMyBDMjU5LjcsNjMuNCAyNTcuMCw1NS43IDI1Ny4wLDQ5LjggQzI1Ny4wLDQ1LjAgMjU3LjMsNDQuNCAyNjEuOCw0MC4xIEMyNjQuNCwzNy42IDI2OS43LDMzLjIgMjczLjUsMzAuNSBDMjgyLjQsMjQuMCAyODYuMSwxNy44IDI4Ni44LDcuOSBDMjg3LjAsNC4xIDI4Ny42LDEuMCAyODcuOSwxLjAgQzI4OC4zLDEuMCAyOTAuNywzLjEgMjkzLjIsNS44IEwyOTcuOSwxMC41TDI5Ni45LDE1LjUgQzI5NS41LDIyLjcgMjkwLjUsMzAuMyAyODEuNiwzOC41IEMyNzQuNCw0NS4yIDI3Mi45LDQ4LjAgMjc2LjMsNDguMCBDMjc4LjYsNDguMCAyOTIuMywzNC42IDI5Ni4xLDI4LjggQzI5OC4xLDI1LjcgMzAwLjMsMjEuMCAzMDAuOSwxOC41IEMzMDEuNSwxNi4wIDMwMi40LDE0LjAgMzAyLjksMTQuMCBDMzA0LjYsMTQuMCAzMTAuMCwyMS4xIDMxMC4wLDIzLjQgQzMxMC4wLDMwLjAgMjk3LjksNDYuMSAyODcuNSw1My4xIEMyODMuOCw1NS42IDI4My4wLDU3LjcgMjg1LjUsNTguNiBDMjg5LjEsNjAuMCAzMDYuOSw0My4yIDMxMS41LDM0LjAgQzMxNC4wLDI5LjAgMzE0LjMsMjguNyAzMTUuNiwzMC41IEMzMTkuMSwzNS4yIDMxOC42LDQ1LjIgMzE0LjcsNTAuMyBDMzEzLjQsNTIuMSAzMDguNiw1NS42IDMwNC4yLDU4LjMgQzI5MS40LDY1LjggMjg4LjcsNzAuMCAyODcuMiw4My43IEwyODYuNSw5MC45TDI3Ni41LDgyLjEgWiIvPjwvc3ZnPg==" alt="Kalerm" width="540" height="154" />
+          <span class="kalerm-ny__modal-label">Новогодняя<br />акция</span>
+          <button class="kalerm-ny__close" type="button" aria-label="Закрыть форму" data-kalerm-ny-close>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="kalerm-ny__modal-body">
+          <span class="kalerm-ny__form-eyebrow">Kalerm × Основа</span>
+          <h3 class="kalerm-ny__form-title" id="kalerm-ny-form-title">Получить скидку</h3>
+          <p class="kalerm-ny__form-sub">Оставьте контакты — подберём модель и рассчитаем вашу выгоду.</p>
+
+          <form class="kalerm-ny__form" id="kalerm-ny-form" novalidate>
+            <div class="kalerm-ny__row">
+              <div class="kalerm-ny__field">
+                <label for="kalerm-ny-name">Имя</label>
+                <input id="kalerm-ny-name" type="text" name="name" placeholder="Как к вам обращаться" autocomplete="name" required />
+              </div>
+              <div class="kalerm-ny__field">
+                <label for="kalerm-ny-phone">Телефон</label>
+                <input id="kalerm-ny-phone" type="tel" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required />
+              </div>
+            </div>
+
+            <div class="kalerm-ny__field">
+              <label for="kalerm-ny-email">Email</label>
+              <input id="kalerm-ny-email" type="email" name="email" placeholder="name@company.ru" autocomplete="email" />
+            </div>
+
+            <div class="kalerm-ny__field">
+              <label for="kalerm-ny-comment">Задача</label>
+              <textarea id="kalerm-ny-comment" name="comment" placeholder="Какая модель интересует или сколько чашек в день нужно"></textarea>
+            </div>
+
+            <label class="kalerm-ny__consent">
+              <input type="checkbox" name="consent" required />
+              <span>
+                Согласен на обработку персональных данных и получение рекламных материалов в соответствии с
+                <a href="https://kalerm.ru/privacy" target="_blank" rel="noopener">политикой</a> и
+                <a href="https://kalerm.ru/consent" target="_blank" rel="noopener">согласием</a>.
+              </span>
+            </label>
+
+            <div class="kalerm-ny__status" id="kalerm-ny-status" role="status" aria-live="polite"></div>
+
+            <button class="kalerm-ny__submit" type="submit">
+              Отправить и получить скидку
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+            </button>
+
+            <p class="kalerm-ny__form-note">После отправки вы перейдёте на kalerm.ru с UTM-меткой партнёра.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ================= KALERM NY WIDGET END ================= -->
+</div>
+
+<script>
+  (() => {
+    const root = document.getElementById('kalerm-ny-widget');
+    if (!root) return;
+
+    const modal = root.querySelector('#kalerm-ny-modal');
+    const dialog = modal ? modal.querySelector('.kalerm-ny__dialog') : null;
+    const form = root.querySelector('#kalerm-ny-form');
+    const status = root.querySelector('#kalerm-ny-status');
+    const submit = form ? form.querySelector('button[type="submit"]') : null;
+    const openers = root.querySelectorAll('[data-kalerm-ny-open]');
+    const closers = root.querySelectorAll('[data-kalerm-ny-close]');
+    if (!modal || !dialog || !form || !status || !submit) return;
+
+    const UTM = 'utm_source=osnova&utm_medium=partner&utm_campaign=kalerm_ny_2026';
+    const KALERM_FORM_URL = 'https://kalerm.ru/?' + UTM + '&utm_content=form';
+    const KALERM_API = 'https://kalerm.ru/api/lead';
+    let lastFocus = null;
+
+    const setStatus = (message) => {
+      status.textContent = message || '';
+      status.classList.toggle('is-visible', Boolean(message));
+    };
+
+    const setError = (field, hasError) => {
+      field.closest('.kalerm-ny__field, .kalerm-ny__consent')?.classList.toggle('is-error', hasError);
+    };
+
+    const open = () => {
+      lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      modal.hidden = false;
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('kalerm-ny-lock');
+      requestAnimationFrame(() => {
+        modal.classList.add('is-open');
+        dialog.focus({ preventScroll: true });
+      });
+    };
+
+    const close = () => {
+      if (!modal.classList.contains('is-open')) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('kalerm-ny-lock');
+      window.setTimeout(() => {
+        modal.hidden = true;
+        lastFocus?.focus({ preventScroll: true });
+      }, 320);
+    };
+
+    openers.forEach((button) => button.addEventListener('click', open));
+    closers.forEach((button) => button.addEventListener('click', close));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+        event.preventDefault();
+        close();
+      }
+    });
+
+    form.addEventListener('input', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLElement) setError(target, false);
+      setStatus('');
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      setStatus('');
+
+      const name = form.querySelector('input[name="name"]');
+      const phone = form.querySelector('input[name="phone"]');
+      const email = form.querySelector('input[name="email"]');
+      const comment = form.querySelector('textarea[name="comment"]');
+      const consent = form.querySelector('input[name="consent"]');
+
+      let valid = true;
+      if (!name || name.value.trim().length < 2) {
+        setError(name, true);
+        valid = false;
+      }
+      const digits = phone ? phone.value.replace(/\D/g, '') : '';
+      if (!phone || digits.length < 11) {
+        setError(phone, true);
+        valid = false;
+      }
+      if (email && email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+        setError(email, true);
+        valid = false;
+      }
+      if (!consent || !consent.checked) {
+        setError(consent, true);
+        valid = false;
+      }
+
+      if (!valid) {
+        setStatus('Проверьте, пожалуйста, поля формы и согласие на обработку данных.');
+        return;
+      }
+
+      const payload = {
+        name: name.value.trim(),
+        phone: phone.value.trim(),
+        email: email ? email.value.trim() : '',
+        comment: comment ? comment.value.trim() : '',
+        source: 'osnova-ny-2026',
+        page: '/partner/osnova',
+        page_url: window.location.href.slice(0, 300),
+        website: '',
+        consent: true,
+        utm: {
+          utm_source: 'osnova',
+          utm_medium: 'partner',
+          utm_campaign: 'kalerm_ny_2026',
+          utm_content: 'form',
+        },
+        click_ids: {},
+        referrer: document.referrer.slice(0, 300),
+        ct_session_id: '',
+      };
+
+      const originalLabel = submit.innerHTML;
+      submit.disabled = true;
+      submit.textContent = 'Отправляем…';
+
+      try {
+        await fetch(KALERM_API, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(payload),
+          keepalive: true,
+        });
+      } catch (error) {
+        // Если заявку отправить не удалось, всё равно переводим на kalerm.ru:
+        // клиент сможет оставить заявку там, а UTM-метка сохранит источник.
+      }
+
+      submit.disabled = false;
+      submit.innerHTML = originalLabel;
+      window.location.href = KALERM_FORM_URL;
+    });
+  })();
+</script>
+
+</body>
+</html>
