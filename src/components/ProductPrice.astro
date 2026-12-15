@@ -1,0 +1,24 @@
+---
+import { getPromoPrice } from '../data/promo';
+
+interface Props {
+  model: string;
+  variant?: 'card' | 'hero';
+}
+
+const { model, variant = 'card' } = Astro.props;
+const price = getPromoPrice(model);
+---
+
+{price && (
+  <div
+    class:list={['ny-product-price', `ny-product-price--${variant}`]}
+    aria-label={`Новогодняя цена: ${price.current}. Розничная цена: ${price.retail}.`}
+  >
+    <span class="ny-product-price__label" aria-hidden="true">Новогодняя цена</span>
+    <div class="ny-product-price__values" aria-hidden="true">
+      <strong class="ny-product-price__current">{price.current}</strong>
+      <s class="ny-product-price__retail">{price.retail}</s>
+    </div>
+  </div>
+)}

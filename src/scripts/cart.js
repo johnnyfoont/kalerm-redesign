@@ -3,6 +3,13 @@
 (() => {
   const STORAGE_KEY = 'kalerm_cart_v1';
   const MAX_QTY = 10;
+  const NY_PRICES = {
+    E30: '76 550 ₽',
+    X580: '255 164 ₽',
+    P700: '318 956 ₽',
+    O203: '701 703 ₽',
+  };
+  const showNyPrices = document.documentElement.dataset.nyPrices === 'true';
 
   const safeParse = (value, fallback) => {
     try {
@@ -16,12 +23,13 @@
   const normalizeItem = (item) => {
     if (!item || typeof item !== 'object' || !item.slug) return null;
     const qty = Number(item.qty);
+    const model = String(item.model || item.slug);
     return {
       slug: String(item.slug),
-      model: String(item.model || item.slug),
+      model,
       title: String(item.title || `Kalerm ${item.model || item.slug}`),
       image: String(item.image || ''),
-      price: String(item.price || 'Цена по запросу'),
+      price: showNyPrices && NY_PRICES[model] ? NY_PRICES[model] : String(item.price || 'Цена по запросу'),
       qty: Number.isFinite(qty) ? Math.min(MAX_QTY, Math.max(1, Math.round(qty))) : 1,
     };
   };

@@ -1,0 +1,18 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<img
+  src="/images/ny-tree.webp"
+  alt=""
+  width="720"
+  height="995"
+  class={className}
+  decoding="async"
+  fetchpriority="high"
+  aria-hidden="true"
+/>

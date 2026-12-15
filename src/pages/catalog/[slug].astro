@@ -5,6 +5,8 @@ import ProductCard from '../../components/ProductCard.astro';
 import LeadForm from '../../components/LeadForm.astro';
 import SeoText from '../../components/SeoText.astro';
 import { products } from '../../data/site';
+import ProductPrice from '../../components/ProductPrice.astro';
+import { getPromoPrice } from '../../data/promo';
 import { breadcrumbSchema } from '../../lib/seo';
 
 export function getStaticPaths() {
@@ -16,6 +18,7 @@ export function getStaticPaths() {
 
 const { product } = Astro.props;
 const others = products.filter((p) => p.slug !== product.slug).slice(0, 3);
+const promoPrice = getPromoPrice(product.model);
 
 const schema = {
   '@context': 'https://schema.org',
@@ -28,12 +31,13 @@ const schema = {
   offers: {
     '@type': 'Offer',
     priceCurrency: 'RUB',
+    ...(promoPrice ? { price: promoPrice.currentAmount, priceValidUntil: '2026-12-30' } : {}),
     availability: 'https://schema.org/InStock',
     url: new URL(Astro.url.pathname, Astro.site).toString(),
     priceSpecification: {
       '@type': 'PriceSpecification',
       valueAddedTaxIncluded: true,
-      description: 'Цена по запросу',
+      description: promoPrice ? `Новогодняя цена, с НДС. 1 кг кофе в подарок.` : 'Цена по запросу',
     },
   },
 };
@@ -84,10 +88,17 @@ const schema = {
             ))}
           </div>
 
-          <div class="product-hero__price">
-            <b>{product.price}</b>
-            <span>зависит от комплектации и условий поставки</span>
-          </div>
+          {promoPrice ? (
+            <div class="product-hero__promo-price">
+              <ProductPrice model={product.model} variant="hero" />
+              <span>Цена с НДС · 1 кг кофе в подарок · до 30 декабря</span>
+            </div>
+          ) : (
+            <div class="product-hero__price">
+              <b>{product.price}</b>
+              <span>зависит от комплектации и условий поставки</span>
+            </div>
+          )}
 
           <div class="product-hero__actions">
             <button
@@ -98,7 +109,7 @@ const schema = {
               data-model={product.model}
               data-title={product.title}
               data-image={product.image}
-              data-price={product.price}
+              data-price={promoPrice?.current ?? product.price}
             >
               В корзину <Icon name="cart" size={16} />
             </button>

@@ -1,11 +1,11 @@
 ---
 import Icon from './Icon.astro';
-import GiftBoxes from './GiftBoxes.astro';
+import ChristmasTree from './ChristmasTree.astro';
 ---
 
 <section class="ny-banner" aria-labelledby="ny-banner-title">
   <div class="ny-banner__decor" aria-hidden="true">
-    <GiftBoxes class="ny-banner__gifts" />
+    <ChristmasTree class="ny-banner__tree" />
   </div>
 
   <div class="container ny-banner__inner">
@@ -83,16 +83,14 @@ import GiftBoxes from './GiftBoxes.astro';
     overflow: hidden;
   }
 
-  :global(.ny-banner__gifts) {
+  :global(.ny-banner__tree) {
     position: absolute;
-    top: 50%;
-    right: -24px;
+    top: -10px;
+    right: clamp(-150px, -8vw, -80px);
     display: block;
-    width: clamp(320px, 36vw, 520px);
-    height: 100%;
-    object-fit: cover;
-    object-position: center right;
-    transform: translateY(-50%);
+    width: clamp(420px, 50vw, 720px);
+    height: auto;
+    object-fit: contain;
   }
 
   .ny-banner__inner {
@@ -200,14 +198,14 @@ import GiftBoxes from './GiftBoxes.astro';
   }
 
   @media (max-width: 1024px) {
-    :global(.ny-banner__gifts) {
-      right: -16px;
-      width: 340px;
+    :global(.ny-banner__tree) {
+      right: -90px;
+      width: 420px;
     }
   }
 
   @media (max-width: 980px) {
-    :global(.ny-banner__gifts) {
+    :global(.ny-banner__tree) {
       display: none;
     }
   }

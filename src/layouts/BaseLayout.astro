@@ -9,6 +9,7 @@ import Footer from '../components/Footer.astro';
 import NewYearPromo from '../components/NewYearPromo.astro';
 import AfterHoursNotice from '../components/AfterHoursNotice.astro';
 import { site } from '../data/site';
+import { promoPricesEnabled } from '../data/promo';
 
 interface Props {
   title: string;
@@ -62,7 +63,7 @@ const schemaBlocks = [orgSchema, ...(schema ? (Array.isArray(schema) ? schema : 
 ---
 
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-ny-prices={String(promoPricesEnabled)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

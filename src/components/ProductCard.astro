@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
+import ProductPrice from './ProductPrice.astro';
 import type { Product } from '../data/site';
+import { getPromoPrice } from '../data/promo';
 
 interface Props {
   product: Product;
@@ -8,6 +10,7 @@ interface Props {
 }
 
 const { product, index = 0 } = Astro.props;
+const promoPrice = getPromoPrice(product.model);
 ---
 
 <article class="product-card reveal" style={`--reveal-delay:${index * 70}ms`}>
@@ -24,7 +27,7 @@ const { product, index = 0 } = Astro.props;
     <ul class="product-card__specs">
       {product.highlights.map((item) => <li>{item}</li>)}
     </ul>
-    <span class="product-card__price">{product.price}</span>
+    {promoPrice ? <ProductPrice model={product.model} /> : <span class="product-card__price">{product.price}</span>}
     <div class="product-card__foot">
       <button
         class="product-card__cart"
@@ -34,7 +37,7 @@ const { product, index = 0 } = Astro.props;
         data-model={product.model}
         data-title={product.title}
         data-image={product.image}
-        data-price={product.price}
+        data-price={promoPrice?.current ?? product.price}
         aria-label={`Добавить Kalerm ${product.model} в корзину`}
       >
         <Icon name="cart" size={14} /> В корзину

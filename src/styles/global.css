@@ -1229,6 +1229,74 @@ ol {
   color: var(--muted);
 }
 
+.ny-product-price {
+  display: grid;
+  align-content: end;
+  gap: 5px;
+  min-height: 49px;
+  margin-top: 14px;
+}
+
+.ny-product-price__label {
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--red);
+}
+
+.ny-product-price__values {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.ny-product-price__current {
+  font-size: 23px;
+  font-weight: 760;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  color: var(--red);
+}
+
+.ny-product-price__retail {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-decoration-thickness: 1px;
+}
+
+.product-hero__promo-price {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.product-hero__promo-price .ny-product-price {
+  min-height: 0;
+  margin-top: 0;
+  gap: 7px;
+}
+
+.product-hero__promo-price .ny-product-price__label {
+  font-size: 11.5px;
+}
+
+.product-hero__promo-price .ny-product-price__current {
+  font-size: 34px;
+}
+
+.product-hero__promo-price .ny-product-price__retail {
+  font-size: 17px;
+}
+
+.product-hero__promo-price > span {
+  display: block;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
 .product-card__btn {
   display: inline-flex;
   align-items: center;
