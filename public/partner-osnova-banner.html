@@ -48,8 +48,9 @@
   <div class="kalerm-demo__note">
     <b>Код для партнёра «Основа».</b> Скопируйте блок между комментариями
     <code>KALERM NY WIDGET START</code> и <code>KALERM NY WIDGET END</code> вместе со стилями
-    и скриптом. Кнопка «Оставить заявку» открывает форму; после отправки заявка уходит
-    на kalerm.ru, затем пользователь переходит на сайт с UTM-меткой <code>utm_source=osnova</code>.
+    и скриптом. Кнопка «Оставить заявку» сразу открывает kalerm.ru с UTM-метками
+    источника «Основа Фудтэк»: <code>utm_source=osnova</code>, <code>utm_medium=partner</code>,
+    <code>utm_campaign=kalerm_ny_2026</code>, <code>utm_content=banner</code>.
   </div>
 
   <!-- ================= KALERM NY WIDGET START ================= -->
@@ -684,9 +685,9 @@
 
         <div class="kalerm-ny__side">
           <div class="kalerm-ny__actions">
-            <button class="kalerm-ny__btn kalerm-ny__btn--primary" type="button" data-kalerm-ny-open>
+            <a class="kalerm-ny__btn kalerm-ny__btn--primary" href="https://kalerm.ru/?utm_source=osnova&utm_medium=partner&utm_campaign=kalerm_ny_2026&utm_content=banner">
               Оставить заявку
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -769,7 +770,7 @@
     if (!modal || !dialog || !form || !status || !submit) return;
 
     const UTM = 'utm_source=osnova&utm_medium=partner&utm_campaign=kalerm_ny_2026';
-    const KALERM_FORM_URL = 'https://kalerm.ru/?' + UTM + '&utm_content=form';
+    const KALERM_FORM_URL = 'https://kalerm.ru/?' + UTM + '&utm_content=banner';
     const KALERM_API = 'https://kalerm.ru/api/lead';
     let lastFocus = null;
 
