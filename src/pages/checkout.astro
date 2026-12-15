@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
+import { promoPricesEnabled } from '../data/promo';
 ---
 
 <BaseLayout
@@ -305,7 +306,9 @@ import { site } from '../data/site';
               </div>
             </div>
             <p class="cart-summary__note">
-              Итоговая стоимость зависит от комплектации. Мы согласуем её перед оплатой.
+              {promoPricesEnabled
+                ? 'Цены с НДС, предоплата 100%. Условия доставки подтвердит менеджер перед оплатой.'
+                : 'Итоговая стоимость зависит от комплектации. Мы согласуем её перед оплатой.'}
             </p>
             <a class="link-arrow" href="/cart">
               <Icon name="arrow-left" size={14} /> Изменить корзину

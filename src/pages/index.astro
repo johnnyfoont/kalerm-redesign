@@ -6,6 +6,7 @@ import CTA from '../components/CTA.astro';
 import NewYearBanner from '../components/NewYearBanner.astro';
 import SeoText from '../components/SeoText.astro';
 import { faq, features, processSteps, products, solutions } from '../data/site';
+import { promoPricesEnabled } from '../data/promo';
 
 const stripItems = [
   'P700 — до 200 чашек в сутки',
@@ -170,8 +171,9 @@ const schema = {
           <h2 class="h2" style="margin-top: 16px;">Профессиональные кофемашины Kalerm</h2>
         </div>
         <p class="section__aside">
-          Сравните нагрузку, экран и объём зернового бункера. Стоимость рассчитывается
-          под комплектацию.
+          {promoPricesEnabled
+            ? 'Сравните нагрузку, экран и объём зернового бункера. Новогодние цены действуют до 30 декабря, 1 кг кофе в подарок.'
+            : 'Сравните нагрузку, экран и объём зернового бункера. Стоимость рассчитывается под комплектацию.'}
         </p>
       </div>
 
