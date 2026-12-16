@@ -76,7 +76,12 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
 
         <aside class="ny-promo__offer" aria-label="Условия новогодней акции">
           <div class="ny-promo__offer-head">
-            <span class="ny-promo__offer-eyebrow">Ваша выгода</span>
+            <div class="ny-promo__models" aria-label="Модели, участвующие в акции">
+              <span class="ny-promo__model">Kalerm E30</span>
+              <span class="ny-promo__model">Kalerm X580</span>
+              <span class="ny-promo__model">Kalerm P700</span>
+              <span class="ny-promo__model">Kalerm O203</span>
+            </div>
             <div class="ny-promo__offer-title">Скидки до</div>
             <div class="ny-promo__discount">
               70 000 <span class="ny-promo__currency">рублей</span>
@@ -558,6 +563,32 @@ const uid = `nyf-${Math.random().toString(36).slice(2, 8)}`;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: #f6d27a;
+  }
+
+  .ny-promo__models {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .ny-promo__model {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 8px 10px;
+    border: 1px solid rgba(246, 210, 122, 0.36);
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(246, 210, 122, 0.12), rgba(255, 255, 255, 0.035));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.94);
+    font-family: 'Manrope Variable', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
   }
 
   .ny-promo__offer-title {
