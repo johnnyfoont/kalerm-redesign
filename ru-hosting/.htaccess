@@ -81,3 +81,10 @@ ErrorDocument 404 /404.html
     Deny from all
   </IfModule>
 </FilesMatch>
+
+# HTML-макет письма: запрет индексации страницы и вложений
+<IfModule mod_headers.c>
+  <If "%{REQUEST_URI} =~ m#^/email(?:/|$)#">
+    Header always set X-Robots-Tag "noindex, nofollow"
+  </If>
+</IfModule>
