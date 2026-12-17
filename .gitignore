@@ -14,3 +14,8 @@ kalerm-ru-hosting.zip
 ru-hosting/kalerm-leads/
 ru-hosting/kalerm-regru.zip
 ru-hosting/api/config.php
+
+# Private notification runtime configuration and state (uploaded separately).
+ru-hosting/api/notifications-config.php
+ru-hosting/api/notifications-state.php*
+ru-hosting/api/notifications-status-cache.php*

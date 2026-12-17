@@ -88,3 +88,22 @@ jobs:
             -T ru-hosting/api/lead.php \
             "ftp://$FTP_HOST/api/lead.php"
           echo "api/lead.php uploaded"
+
+      - name: Upload notification handlers
+        env:
+          REGRU_FTP_HOST: ${{ secrets.REGRU_FTP_HOST }}
+          REGRU_FTP_USER: ${{ secrets.REGRU_FTP_USER }}
+          REGRU_FTP_PASSWORD: ${{ secrets.REGRU_FTP_PASSWORD }}
+        run: |
+          FTP_HOST="${REGRU_FTP_HOST#ftp://}"
+          FTP_HOST="${FTP_HOST%/}"
+          for file in notifications.php crm-event.php calltouch-webhook.php notifications-baseline.php notifications-config.example.php .htaccess; do
+            echo "Uploading api/$file"
+            curl --fail --silent --show-error \
+              --ssl-reqd --ftp-pasv --insecure \
+              --retry 8 --retry-delay 3 --retry-all-errors \
+              --connect-timeout 15 --max-time 120 \
+              --user "$REGRU_FTP_USER:$REGRU_FTP_PASSWORD" \
+              -T "ru-hosting/api/$file" "ftp://$FTP_HOST/api/$file"
+          done
+          echo "Notification handlers uploaded; private configuration is not overwritten"

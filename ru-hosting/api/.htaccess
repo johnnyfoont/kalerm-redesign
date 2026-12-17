@@ -8,3 +8,17 @@
     Deny from all
   </IfModule>
 </FilesMatch>
+
+<FilesMatch "^(notifications-config|notifications-state|notifications-status-cache)(\.php)?(\.lock)?$|^notifications-baseline\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-store" "expr=%{REQUEST_URI} =~ m#^/api/(crm-event|calltouch-webhook)\.php#"
+</IfModule>
