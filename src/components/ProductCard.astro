@@ -16,6 +16,7 @@ const { product, index = 0 } = Astro.props;
     <img src={product.image} alt={product.imageAlt} width="640" height="640" loading="lazy" />
   </a>
   <div class="product-card__body">
+    <span class="product-card__ny-tag"><Icon name="snowflake" size={12} stroke={1.5} />Новогодняя акция</span>
     <a href={`/catalog/${product.slug}`}>
       <h3 class="product-card__model">Kalerm {product.model}</h3>
     </a>
@@ -46,3 +47,26 @@ const { product, index = 0 } = Astro.props;
     </div>
   </div>
 </article>
+
+<style>
+  .product-card__ny-tag {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 5px;
+    margin: 0 0 8px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: #fff2ef;
+    color: #a4000e;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0;
+  }
+
+  .product-card__ny-tag :global(svg) {
+    flex: none;
+    color: #b58a35;
+  }
+</style>
