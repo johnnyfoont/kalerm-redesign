@@ -48,9 +48,19 @@ try {
             $isNew = $old === null && $action === 'add';
             if ($old === null) $oldForMessage = null;
             else $oldForMessage = $old;
-            kny_crm_notification($isNew ? 'added' : 'updated', $entity, $current, $oldForMessage);
+            $hasChanges = $oldForMessage === null || $oldForMessage['stage'] !== $current['stage']
+                || $oldForMessage['assigned'] !== $current['assigned']
+                || $oldForMessage['title'] !== $current['title']
+                || $oldForMessage['comment'] !== $current['comment'];
+            if ($isNew && empty(kny_config()['crm_add_notifications'])) {
+                $skipped = 'add_notifications_disabled';
+            } elseif (!$hasChanges) {
+                $skipped = 'no_tracked_changes';
+            } else {
+                kny_crm_notification($isNew ? 'added' : 'updated', $entity, $current, $oldForMessage);
+                $sent = true;
+            }
             $state['entities'][$key] = $current;
-            $sent = true;
             kny_save_state($state);
         });
         kny_response(['ok' => true, 'entity' => $entity, 'id' => $id, 'action' => $toRecycleBin ? 'deleted_to_recycle_bin' : $action, 'notified' => $sent, 'skipped' => $skipped]);

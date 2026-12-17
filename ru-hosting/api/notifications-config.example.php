@@ -8,6 +8,7 @@ return [
     'telegram_bot_token' => '',
     'telegram_chat_ids' => [],
     'crm_event_token' => '', // auth[application_token] from the NEW outbound CRM webhook
+    'crm_add_notifications' => false, // existing site Telegram notifications already cover new submissions
     'calltouch_site_id' => '85505',
     'calltouch_webhook_token' => '', // independent secret for the Calltouch URL
     'calltouch_poll_enabled' => true, // false until the URL is configured in CT
