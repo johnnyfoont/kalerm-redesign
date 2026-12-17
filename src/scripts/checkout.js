@@ -703,6 +703,7 @@ const initCheckout = () => {
     const items = cart.getItems();
     const delivery = getChecked('delivery') || 'courier';
     const payment = getChecked('payment') || 'invoice';
+    const attribution = safeJson(window.sessionStorage.getItem('kalerm_attribution'), {});
 
     return {
       orderId,
@@ -744,6 +745,11 @@ const initCheckout = () => {
       consent: true,
       consentAt: new Date().toISOString(),
       pageUrl: window.location.href,
+      pageTitle: document.title,
+      landingUrl: attribution.url || window.location.href,
+      landingPage: attribution.page || window.location.pathname,
+      landingTitle: attribution.title || document.title,
+      landingReferrer: attribution.referrer || document.referrer || '',
       referrer: document.referrer || '',
       utm: safeJson(window.sessionStorage.getItem('kalerm_utm'), {}),
       clickIds: safeJson(window.sessionStorage.getItem('kalerm_click_ids'), {}),

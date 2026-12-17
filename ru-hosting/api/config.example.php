@@ -8,6 +8,13 @@
  */
 
 return [
+    // Telegram: заполняется только в api/config.php на сервере.
+    // Файл не попадает в публичный репозиторий и не перезаписывается деплоем.
+    'telegram_enabled'          => true,
+    'telegram_bot_token'        => '',
+    'telegram_chat_id'          => '',
+    'telegram_chat_ids'         => [], // Дополнительные пользователи и группы
+
     // Входящий вебхук Битрикс24 с правами CRM.
     'bitrix_webhook'            => 'https://multiliga.bitrix24.ru/rest/375/ВАШ_КОД/',
     'bitrix_category_id'        => 13, // воронка «Kalerm»

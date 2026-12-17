@@ -14,7 +14,12 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/telegram.php';
+
 $CONFIG = [
+    'telegram_enabled'         => true,
+    'telegram_bot_token'       => '',
+    'telegram_chat_id'         => '',
     'bitrix_webhook'            => '',
     'bitrix_category_id'        => 13,
     'bitrix_stage_id'           => '',
@@ -758,6 +763,11 @@ $pageUrl = clean_url($body['pageUrl'] ?? '', 500);
 if ($pageUrl === '') {
     $pageUrl = 'https://kalerm.ru/checkout';
 }
+$landingUrl = clean_url($body['landingUrl'] ?? $body['landing_url'] ?? '', 500);
+if ($landingUrl === '') {
+    $landingUrl = $pageUrl;
+}
+$landingReferrer = clean_url($body['landingReferrer'] ?? $body['landing_referrer'] ?? '', 500);
 
 $order = [
     'orderId'    => $orderId,
@@ -769,6 +779,11 @@ $order = [
     'consent'    => true,
     'consentAt'  => $consentAt,
     'pageUrl'    => $pageUrl,
+    'pageTitle'  => clean($body['pageTitle'] ?? $body['page_title'] ?? '', 200),
+    'landingUrl' => $landingUrl,
+    'landingPage'=> clean($body['landingPage'] ?? $body['landing_page'] ?? '', 200),
+    'landingTitle'=> clean($body['landingTitle'] ?? $body['landing_title'] ?? '', 200),
+    'landingReferrer' => $landingReferrer,
     'utm'        => $utm,
     'clickIds'   => $clickIds,
     'ctSessionId'=> clean($body['ctSessionId'] ?? $body['ct_session_id'] ?? '', 64),
@@ -827,6 +842,7 @@ if (function_exists('fastcgi_finish_request')) {
     flush();
 }
 
+telegram_send_notification($CONFIG, telegram_order_message($order));
 bitrix_add_timeline($CONFIG, (int) $result['dealId'], (string) $result['comment']);
 calltouch_send_order($CONFIG, $order);
 exit;

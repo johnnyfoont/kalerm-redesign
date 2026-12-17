@@ -10,6 +10,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/telegram.php';
+
 $CONFIG = [
     // Куда присылать заявки
     'email_to'   => 'info@kalerm.ru',
@@ -24,10 +26,11 @@ $CONFIG = [
     // Не чаще одной заявки с одного IP в N секунд
     'rate_limit_seconds' => 60,
 
-    // Уведомления в Telegram (необязательно): создайте бота у @BotFather,
-    // узнайте chat_id и заполните оба поля.
+    // Уведомления в Telegram: токен и chat_id задаются только в api/config.php.
+    'telegram_enabled'    => true,
     'telegram_bot_token' => '',
     'telegram_chat_id'   => '',
+    'telegram_chat_ids'  => [],
 
     // Битрикс24 (необязательно): входящий вебхук с правами CRM.
     // URL вида https://company.bitrix24.ru/rest/1/abcd1234efgh5678/
@@ -119,6 +122,12 @@ function clean($value, int $max = 500): string
     $value = strip_tags($value);
     $value = trim(preg_replace('/\s+/u', ' ', $value) ?? '');
     return text_cut($value, $max);
+}
+
+function clean_url($value, int $max = 500): string
+{
+    $url = clean($value, $max);
+    return preg_match('#^https?://#i', $url) === 1 ? $url : '';
 }
 
 /**
@@ -555,6 +564,17 @@ $source  = clean($body['source'] ?? 'site', 120) ?: 'site';
 $page    = clean($body['page'] ?? '', 200);
 $pageUrl = clean($body['page_url'] ?? '', 500);
 $referrer = clean($body['referrer'] ?? '', 500);
+$pageTitle = clean($body['page_title'] ?? '', 200);
+$landingUrl = clean_url($body['landing_url'] ?? '', 500);
+$landingPage = clean($body['landing_page'] ?? '', 200);
+$landingTitle = clean($body['landing_title'] ?? '', 200);
+$landingReferrer = clean_url($body['landing_referrer'] ?? '', 500);
+if ($landingUrl === '') {
+    $landingUrl = preg_match('#^https?://#i', $pageUrl) === 1 ? $pageUrl : '';
+}
+if ($landingPage === '') {
+    $landingPage = $page;
+}
 $ctSessionId = clean($body['ct_session_id'] ?? '', 40);
 $consent = !empty($body['consent']);
 $utm = [];
@@ -636,6 +656,11 @@ $lead = [
     'source'    => $source,
     'page'      => $page,
     'page_url'  => $pageUrl,
+    'page_title' => $pageTitle,
+    'landing_url' => $landingUrl,
+    'landing_page' => $landingPage,
+    'landing_title' => $landingTitle,
+    'landing_referrer' => $landingReferrer,
     'click_ids' => $clickIds,
     'ct_session_id' => $ctSessionId,
     'utm'       => $utm,
@@ -670,37 +695,12 @@ $headers = implode("\r\n", [
 ]);
 $mailed = @mail($CONFIG['email_to'], $subject, $text, $headers);
 
-// Telegram
-$telegramSent = false;
-if (
-    $CONFIG['telegram_bot_token'] !== ''
-    && $CONFIG['telegram_chat_id'] !== ''
-    && function_exists('curl_init')
-) {
-    $url = 'https://api.telegram.org/bot' . $CONFIG['telegram_bot_token'] . '/sendMessage';
-    $payload = http_build_query([
-        'chat_id' => $CONFIG['telegram_chat_id'],
-        'text'    => $text,
-    ]);
-    $ch = curl_init($url);
-    if ($ch !== false) {
-        curl_setopt_array($ch, [
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => $payload,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 5,
-        ]);
-    $telegramSent = @curl_exec($ch) !== false;
-        curl_close($ch);
-    }
-}
-
 $bitrixConfigured = (string) $CONFIG['bitrix_webhook'] !== '';
 
-// Заявка уже сохранена в файл или отправлена письмом/в Telegram — отвечаем
+// Заявка уже сохранена в файл или отправлена письмом — отвечаем
 // человеку сразу, а сделку в Битрикс24 создаём после ответа, чтобы он не ждал
 // CRM (на хостинге с php-fpm для этого есть fastcgi_finish_request).
-if ($saved || $mailed || $telegramSent) {
+if ($saved || $mailed) {
     http_response_code(200);
     echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);
 
@@ -714,6 +714,7 @@ if ($saved || $mailed || $telegramSent) {
         flush();
     }
 
+    telegram_send_notification($CONFIG, telegram_lead_message($lead));
     if ($bitrixConfigured) {
         bitrix_send_lead($CONFIG, $lead);
     }
@@ -723,6 +724,7 @@ if ($saved || $mailed || $telegramSent) {
 
 // Ни файла, ни письма, ни Telegram — последний шанс сохранить заявку в CRM.
 if ($bitrixConfigured && bitrix_send_lead($CONFIG, $lead)) {
+    telegram_send_notification($CONFIG, telegram_lead_message($lead));
     respond(['ok' => true]);
 }
 

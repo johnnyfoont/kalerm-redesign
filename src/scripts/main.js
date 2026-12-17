@@ -46,6 +46,29 @@ const readClickIds = () => {
   }
 };
 
+/* Первую страницу визита и внешний источник сохраняем до перехода к форме.
+   UTM и click IDs уже сохраняются в sessionStorage отдельными функциями. */
+const ATTRIBUTION_KEY = 'kalerm_attribution';
+const readAttribution = () => {
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem(ATTRIBUTION_KEY) || '{}') || {};
+    if (!stored.url) {
+      stored.url = window.location.href.slice(0, 300);
+      stored.page = window.location.pathname;
+      stored.title = document.title.slice(0, 200);
+      stored.referrer = document.referrer.slice(0, 500);
+      stored.startedAt = new Date().toISOString();
+      window.sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(stored));
+    }
+    return stored;
+  } catch (error) {
+    return {};
+  }
+};
+readUtm();
+readClickIds();
+readAttribution();
+
 /* Сессия Calltouch — чтобы связать заявку с рекламным источником звонка */
 const CALLTOUCH_MOD_ID = 'gt34z9yh';
 const readCtSession = () => {
@@ -284,6 +307,7 @@ qsa('.js-lead-form').forEach((form) => {
     const consent = qs('input[name="consent"]', form);
 
     let valid = true;
+    const attribution = readAttribution();
     if (!name || name.value.trim().length < 2) {
       setFieldError(name, true);
       valid = false;
@@ -315,6 +339,11 @@ qsa('.js-lead-form').forEach((form) => {
       source: form.dataset.source || 'site',
       page: window.location.pathname,
       page_url: window.location.href.slice(0, 300),
+      page_title: document.title.slice(0, 200),
+      landing_url: attribution.url || window.location.href.slice(0, 300),
+      landing_page: attribution.page || window.location.pathname,
+      landing_title: attribution.title || document.title.slice(0, 200),
+      landing_referrer: attribution.referrer || document.referrer.slice(0, 500),
       website: qs('input[name="website"]', form)?.value || '',
       consent: true,
       utm: readUtm(),
