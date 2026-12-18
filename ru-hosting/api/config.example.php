@@ -22,12 +22,12 @@ return [
     'bitrix_assigned_by'        => 0,
     'bitrix_default_assigned_by' => 200, // Наталья Мусина; используется, если bitrix_assigned_by = 0
     'bitrix_source_id'          => 'WEB',
-    // Создавать обе карточки: сделку в воронке и лид в разделе «Лиды».
-    'bitrix_create_deal'        => true,
+    // Формы и корзина создают только лид; сделки создаёт колл-центр.
+    'bitrix_create_deal'        => false,
     'bitrix_create_lead'        => true,
     'bitrix_lead_status_id'     => 'NEW',
 
-    // Поля согласий в карточках сделки и лида.
+    // Поля согласий в карточке лида.
     'bitrix_consent_ok_field'   => 'UF_CRM_KALERM_PD_OK',
     'bitrix_consent_at_field'   => 'UF_CRM_KALERM_PD_AT',
     'bitrix_consent_text_field' => 'UF_CRM_KALERM_PD_TEXT',

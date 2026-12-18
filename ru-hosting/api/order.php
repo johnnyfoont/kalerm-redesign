@@ -26,6 +26,8 @@ $CONFIG = [
     'bitrix_assigned_by'        => 0,
     'bitrix_default_assigned_by' => 200, // Наталья Мусина; используется, если bitrix_assigned_by = 0
     'bitrix_source_id'          => 'WEB',
+    'bitrix_create_deal'        => false,
+    'bitrix_create_lead'        => true,
     'bitrix_consent_ok_field'   => 'UF_CRM_KALERM_PD_OK',
     'bitrix_consent_at_field'   => 'UF_CRM_KALERM_PD_AT',
     'bitrix_consent_text_field' => 'UF_CRM_KALERM_PD_TEXT',
@@ -257,6 +259,22 @@ function bitrix_add_order(array $config, array $order): ?array
     $customer = $order['customer'];
     $sourceId = (string) ($config['bitrix_source_id'] ?? 'WEB');
     $assigned = bitrix_resolve_assigned_by($config);
+
+    // New website orders create a lead only. Preserve the legacy deal branch
+    // for explicit compatibility, but default to false for every handler.
+    $createDeal = !empty($config['bitrix_create_deal']);
+    if (!$createDeal) {
+        $leadId = bitrix_add_lead_order($config, $order, $comment);
+        if ($leadId <= 0) {
+            return null;
+        }
+        return [
+            'dealId' => 0,
+            'leadId' => $leadId,
+            'contactId' => 0,
+            'comment' => $comment,
+        ];
+    }
 
     $contactFields = [
         'NAME'      => $customer['name'],

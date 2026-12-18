@@ -188,18 +188,15 @@ const bitrixAdd = async (env, lead) => {
   const webhook = env.BITRIX_WEBHOOK_URL || BITRIX_TEST.webhook;
   if (!webhook) return false;
 
-  const isDeal = (env.BITRIX_ENTITY || BITRIX_TEST.entity) === 'deal';
   const sourceId = env.BITRIX_SOURCE_ID || 'WEB';
   const utmLine = UTM_KEYS.filter((key) => lead.utm[key])
     .map((key) => `${key}=${lead.utm[key]}`)
     .join(', ');
-  const category = Number(env.BITRIX_CATEGORY_ID || BITRIX_TEST.categoryId || 0);
+  // BITRIX_ENTITY and the deal category cannot switch new site forms to deals.
+  const category = Number(env.BITRIX_LEAD_CATEGORY_ID || 0);
 
   const comments = [
     lead.comment ? `Задача: ${lead.comment}` : '',
-    isDeal ? `Имя: ${lead.name}` : '',
-    isDeal ? `Телефон: ${lead.phone}` : '',
-    isDeal && lead.email ? `Email: ${lead.email}` : '',
     `Страница: ${lead.page}`,
     `Источник формы: ${lead.source}`,
     utmLine ? `UTM: ${utmLine}` : '',
@@ -207,37 +204,18 @@ const bitrixAdd = async (env, lead) => {
     .filter(Boolean)
     .join('\n');
 
-  let contactId = 0;
-  if (isDeal) {
-    const contactFields = {
-      NAME: lead.name,
-      PHONE: [{ VALUE: lead.phone, VALUE_TYPE: 'WORK' }],
-      SOURCE_ID: sourceId,
-      OPENED: 'Y',
-    };
-    if (lead.email) contactFields.EMAIL = [{ VALUE: lead.email, VALUE_TYPE: 'WORK' }];
-    const contact = await bitrixCall(webhook, 'crm.contact.add', {
-      fields: contactFields,
-    });
-    if (contact) contactId = Number(contact.result) || 0;
-  }
-
   const fields = {
-    TITLE: `Заявка с сайта — ${lead.name}`,
+    TITLE: lead.title || `Заявка с сайта — ${lead.name}`,
+    NAME: lead.name,
+    PHONE: [{ VALUE: lead.phone, VALUE_TYPE: 'WORK' }],
     SOURCE_ID: sourceId,
     SOURCE_DESCRIPTION: [lead.page, utmLine].filter(Boolean).join(' | '),
     COMMENTS: comments,
+    STATUS_ID: env.BITRIX_LEAD_STATUS_ID || 'NEW',
     OPENED: 'Y',
   };
-  if (isDeal) {
-    if (contactId > 0) fields.CONTACT_ID = contactId;
-  } else {
-    fields.NAME = lead.name;
-    fields.PHONE = [{ VALUE: lead.phone, VALUE_TYPE: 'WORK' }];
-    if (lead.email) fields.EMAIL = [{ VALUE: lead.email, VALUE_TYPE: 'WORK' }];
-  }
+  if (lead.email) fields.EMAIL = [{ VALUE: lead.email, VALUE_TYPE: 'WORK' }];
   if (category > 0) fields.CATEGORY_ID = category;
-  if (env.BITRIX_STAGE_ID) fields.STATUS_ID = env.BITRIX_STAGE_ID;
   const assigned = Number(env.BITRIX_ASSIGNED_BY || 0);
   if (assigned > 0) fields.ASSIGNED_BY_ID = assigned;
   const utmFields = {
@@ -251,30 +229,31 @@ const bitrixAdd = async (env, lead) => {
     if (lead.utm[key]) fields[field] = lead.utm[key];
   });
 
-  // Согласие на обработку ПД и на рекламные материалы — в пользовательские поля сделки.
-  if (isDeal) {
-    const consentAt = new Date().toISOString();
-    const consentText =
-      'Согласен на обработку персональных данных и получение рекламных материалов ' +
-      'в соответствии с политикой (https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent)';
-    fields[env.BITRIX_CONSENT_OK_FIELD || 'UF_CRM_KALERM_PD_OK'] = 1;
-    fields[env.BITRIX_CONSENT_AT_FIELD || 'UF_CRM_KALERM_PD_AT'] = consentAt;
-    fields[env.BITRIX_CONSENT_TEXT_FIELD || 'UF_CRM_KALERM_PD_TEXT'] = consentText;
-    fields[env.BITRIX_MKT_OK_FIELD || 'UF_CRM_KALERM_MKT_OK'] = 1;
-    fields[env.BITRIX_MKT_AT_FIELD || 'UF_CRM_KALERM_MKT_AT'] = consentAt;
-    fields[env.BITRIX_MKT_TEXT_FIELD || 'UF_CRM_KALERM_MKT_TEXT'] = consentText;
-  }
+  // Согласия, UTM и рекламные идентификаторы сохраняются в самом лиде.
+  const consentAt = lead.consentAt || new Date().toISOString();
+  const consentText =
+    'Согласен на обработку персональных данных и получение рекламных материалов ' +
+    'в соответствии с политикой (https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent)';
+  fields[env.BITRIX_CONSENT_OK_FIELD || 'UF_CRM_KALERM_PD_OK'] = 1;
+  fields[env.BITRIX_CONSENT_AT_FIELD || 'UF_CRM_KALERM_PD_AT'] = consentAt;
+  fields[env.BITRIX_CONSENT_TEXT_FIELD || 'UF_CRM_KALERM_PD_TEXT'] = consentText;
+  fields[env.BITRIX_MKT_OK_FIELD || 'UF_CRM_KALERM_MKT_OK'] = 1;
+  fields[env.BITRIX_MKT_AT_FIELD || 'UF_CRM_KALERM_MKT_AT'] = consentAt;
+  fields[env.BITRIX_MKT_TEXT_FIELD || 'UF_CRM_KALERM_MKT_TEXT'] = consentText;
+  if (lead.pageUrl) fields.UF_CRM_KALERM_LANDING = lead.pageUrl;
+  if (lead.referrer) fields.UF_CRM_KALERM_REF = lead.referrer;
+  if (lead.clickIds?.yclid) fields.UF_CRM_KALERM_YCLID = lead.clickIds.yclid;
+  if (lead.clickIds?.gclid) fields.UF_CRM_KALERM_GCLID = lead.clickIds.gclid;
 
-  const method = isDeal ? 'crm.deal.add' : 'crm.lead.add';
-  const result = await bitrixCall(webhook, method, {
+  const result = await bitrixCall(webhook, 'crm.lead.add', {
     fields,
     params: { REGISTER_SONET_EVENT: 'Y' },
   });
 
-  // Комментарий из формы — отдельной записью в ленте сделки.
-  if (isDeal && result && result.result) {
+  // Полный комментарий, состав и адрес заказа — в ленте лида.
+  if (result && result.result) {
     await bitrixCall(webhook, 'crm.timeline.comment.add', {
-      fields: { ENTITY_ID: Number(result.result), ENTITY_TYPE: 'deal', COMMENT: comments },
+      fields: { ENTITY_ID: Number(result.result), ENTITY_TYPE: 'lead', COMMENT: comments },
     });
   }
 
@@ -282,107 +261,26 @@ const bitrixAdd = async (env, lead) => {
 };
 
 /**
- * Заказ из корзины — отдельная сделка с полным составом заказа.
- * В комментарий сделки и ленту попадают товары, контакты, компания, ИНН,
+ * Заказ из корзины — лид с полным составом заказа.
+ * В комментарий лида и ленту попадают товары, контакты, компания, ИНН,
  * адрес и точка на карте, доставка, оплата, согласие и рекламные метки.
  */
 const bitrixAddOrder = async (env, order) => {
-  const webhook = env.BITRIX_WEBHOOK_URL || BITRIX_TEST.webhook;
-  if (!webhook) return false;
-
-  const sourceId = env.BITRIX_SOURCE_ID || 'WEB';
-  const category = Number(env.BITRIX_CATEGORY_ID || BITRIX_TEST.categoryId || 0);
   const comments = orderComment(order);
-
-  const contactFields = {
-    NAME: order.customer.name,
-    PHONE: [{ VALUE: order.customer.phone, VALUE_TYPE: 'WORK' }],
-    SOURCE_ID: sourceId,
-    OPENED: 'Y',
-  };
-  if (order.customer.email) {
-    contactFields.EMAIL = [{ VALUE: order.customer.email, VALUE_TYPE: 'WORK' }];
-  }
-  const contactComment = [
-    order.customer.company ? `Компания: ${order.customer.company}` : '',
-    order.customer.inn ? `ИНН: ${order.customer.inn}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n');
-  if (contactComment) contactFields.COMMENTS = contactComment;
-
-  const contact = await bitrixCall(webhook, 'crm.contact.add', {
-    fields: contactFields,
+  return bitrixAdd(env, {
+    name: order.customer.name,
+    phone: order.customer.phone,
+    email: order.customer.email,
+    title: `Заказ с сайта ${order.orderId} — ${order.customer.name}`.slice(0, 255),
+    comment: comments,
+    source: 'site-cart',
+    page: '/checkout',
+    pageUrl: order.pageUrl || 'https://kalerm.ru/checkout/',
+    referrer: order.referrer,
+    utm: order.utm || {},
+    clickIds: order.clickIds || {},
+    consentAt: order.consentAt,
   });
-  const contactId = contact ? Number(contact.result) || 0 : 0;
-
-  const utmLine = UTM_KEYS.filter((key) => order.utm && order.utm[key])
-    .map((key) => `${key}=${order.utm[key]}`)
-    .join(', ');
-  const clickLine = Object.entries(order.clickIds || {})
-    .filter(([, value]) => value)
-    .map(([key, value]) => `${key}=${value}`)
-    .join(', ');
-
-  const fields = {
-    TITLE: `Заказ с сайта ${order.orderId} — ${order.customer.name}`,
-    SOURCE_ID: sourceId,
-    SOURCE_DESCRIPTION: [`Сайт kalerm.ru · Корзина · ${order.pageUrl || '/checkout'}`, utmLine]
-      .filter(Boolean)
-      .join(' | ')
-      .slice(0, 255),
-    COMMENTS: comments,
-    OPENED: 'Y',
-  };
-  if (contactId > 0) fields.CONTACT_ID = contactId;
-  if (category > 0) fields.CATEGORY_ID = category;
-  if (env.BITRIX_STAGE_ID) fields.STATUS_ID = env.BITRIX_STAGE_ID;
-  const assigned = Number(env.BITRIX_ASSIGNED_BY || 0);
-  if (assigned > 0) fields.ASSIGNED_BY_ID = assigned;
-
-  const utmFields = {
-    utm_source: 'UTM_SOURCE',
-    utm_medium: 'UTM_MEDIUM',
-    utm_campaign: 'UTM_CAMPAIGN',
-    utm_content: 'UTM_CONTENT',
-    utm_term: 'UTM_TERM',
-  };
-  Object.entries(utmFields).forEach(([key, field]) => {
-    if (order.utm && order.utm[key]) fields[field] = order.utm[key];
-  });
-  if (order.pageUrl) fields.UF_CRM_KALERM_LANDING = order.pageUrl;
-  if (order.referrer) fields.UF_CRM_KALERM_REF = order.referrer;
-  if (order.clickIds?.yclid) fields.UF_CRM_KALERM_YCLID = order.clickIds.yclid;
-  if (order.clickIds?.gclid) fields.UF_CRM_KALERM_GCLID = order.clickIds.gclid;
-
-  const consentAt = order.consentAt || new Date().toISOString();
-  const consentText =
-    'Согласен на обработку персональных данных и получение рекламных материалов ' +
-    'в соответствии с политикой (https://kalerm.ru/privacy) и согласием (https://kalerm.ru/consent). ' +
-    `Согласие получено при оформлении заказа ${order.orderId}.`;
-  fields[env.BITRIX_CONSENT_OK_FIELD || 'UF_CRM_KALERM_PD_OK'] = 1;
-  fields[env.BITRIX_CONSENT_AT_FIELD || 'UF_CRM_KALERM_PD_AT'] = consentAt;
-  fields[env.BITRIX_CONSENT_TEXT_FIELD || 'UF_CRM_KALERM_PD_TEXT'] = consentText;
-  fields[env.BITRIX_MKT_OK_FIELD || 'UF_CRM_KALERM_MKT_OK'] = 1;
-  fields[env.BITRIX_MKT_AT_FIELD || 'UF_CRM_KALERM_MKT_AT'] = consentAt;
-  fields[env.BITRIX_MKT_TEXT_FIELD || 'UF_CRM_KALERM_MKT_TEXT'] = consentText;
-
-  const result = await bitrixCall(webhook, 'crm.deal.add', {
-    fields,
-    params: { REGISTER_SONET_EVENT: 'Y' },
-  });
-
-  if (result && result.result) {
-    await bitrixCall(webhook, 'crm.timeline.comment.add', {
-      fields: {
-        ENTITY_ID: Number(result.result),
-        ENTITY_TYPE: 'deal',
-        COMMENT: comments,
-      },
-    });
-  }
-
-  return result !== null;
 };
 
 // Заявка в журнал Calltouch: привязываем к сессии посетителя, чтобы был виден

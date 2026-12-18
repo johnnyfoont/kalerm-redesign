@@ -36,9 +36,8 @@ $CONFIG = [
     // URL вида https://company.bitrix24.ru/rest/1/abcd1234efgh5678/
     // Пока строка пустая — интеграция выключена, заявки идут только на почту.
     'bitrix_webhook'       => '',
-    // Сайт создаёт обе карточки: сделку в воронке и лид в разделе «Лиды».
-    // Флаги оставлены, чтобы при необходимости можно было отключить одну из них.
-    'bitrix_create_deal'   => true,
+    // Новые заявки сайта создают только лид. Перевод в сделку выполняет CRM.
+    'bitrix_create_deal'   => false,
     'bitrix_create_lead'   => true,
     'bitrix_lead_status_id' => 'NEW',
     'bitrix_category_id'   => 13,      // ID воронки; 0 — воронка по умолчанию
@@ -188,13 +187,7 @@ function bitrix_call(string $webhook, string $method, array $payload): ?array
     return null;
 }
 
-/**
- * Создаёт сделку в воронке и лид в разделе «Лиды».
- * Для сделки сначала создаётся контакт — в него попадают имя, телефон и почта,
- * а сделка привязывается к этому контакту. Лид создаётся независимо, со своим
- * набором полей и теми же данными формы.
- * Возвращает true, если CRM приняла хотя бы одну карточку.
- */
+/** Создаёт лид с данными формы. Создание сделки отключено по умолчанию. */
 function bitrix_resolve_assigned_by(array $config): int
 {
     $assigned = (int) ($config['bitrix_assigned_by'] ?? 0);
@@ -211,7 +204,7 @@ function bitrix_send_lead(array $config, array $lead): bool
         return false;
     }
 
-    $createDeal = !array_key_exists('bitrix_create_deal', $config) || !empty($config['bitrix_create_deal']);
+    $createDeal = !empty($config['bitrix_create_deal']);
     $createLead = !array_key_exists('bitrix_create_lead', $config) || !empty($config['bitrix_create_lead']);
     if (!$createDeal && !$createLead) {
         return false;
